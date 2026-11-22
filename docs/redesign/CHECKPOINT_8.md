@@ -50,6 +50,21 @@ Nothing is committed. Each step ends green on `typecheck`, `lint`, `check:rules`
 | Screens, group by group                                                | steps 5+                           |
 | Light on, `userInterfaceStyle: 'automatic'`, lint rule against `color` | last                               |
 
+## Step 2 — Typography (done, not yet committed)
+
+- `displayRank` added (Cinzel 20 · 500, reuses `Cinzel-Medium`); `body` 13.5 → 14 (leading kept at 1.65, so line height at 1× is
+  23 and at 2× is 46, tests updated).
+- The four sub-11 px roles are gone: `labelMicro` and `labelNano` → `labelSmall` (11), `numericTiny` and `numericMicro` →
+  `numericSmall` (11.5), at all 20 call sites. The font files are unchanged, so `REQUIRED_FONT_ASSETS` and the font tests did not move.
+  A new test fails if any role goes below 11 px.
+- `radius.xl` dropped; its only user, `ViewerCard`, takes `lg`.
+- **Visible effect on today's screens, small and temporary:** the old uppercase micro-labels are 1–1.5 px bigger and lose their
+  letter-spacing, and the season label loses its spacing, until each screen is redrawn (strings become sentence case in the
+  screen steps, decision 10). `numericSmall` carries a leading of 1.6 where `numericTiny` had none: rows using it may be a few
+  px taller.
+- Green: typecheck, lint, format, both Jest projects (99 suites, 1538 tests). Not run: `check:rules`, coverage, the app on a device.
+- The advisor was not consulted on this step: it is a mechanical remap with no new design choice.
+
 ## Parere di Fable (advisor) — step 1
 
 Consulted 2026-11-22 on the step as built. It checked every hex and alpha of `themes.ts` against the CP5 table (all match) and
