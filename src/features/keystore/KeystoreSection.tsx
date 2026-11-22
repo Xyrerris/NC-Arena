@@ -101,7 +101,7 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
   const { proof } = keystore;
   return (
     <View style={styles.block} testID="keystore">
-      <ArenaText variant="labelNano" tone="accent" style={styles.eyebrow}>
+      <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
         {SECTION_TITLE}
       </ArenaText>
       <ArenaText variant="bodyCaption" tone="subtle">

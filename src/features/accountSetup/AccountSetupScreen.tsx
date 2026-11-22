@@ -203,7 +203,7 @@ interface SecretProps {
 function Secret({ label, value, note, testID }: SecretProps) {
   return (
     <View style={styles.secret}>
-      <ArenaText variant="labelMicro" tone="muted">
+      <ArenaText variant="labelSmall" tone="muted">
         {label.toUpperCase()}
       </ArenaText>
       <ArenaText

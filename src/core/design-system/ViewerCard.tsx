@@ -38,7 +38,7 @@ export function ViewerCard({
     <View style={styles.root} testID={testID}>
       <View style={styles.header}>
         <View style={styles.identity}>
-          <ArenaText variant="labelNano" tone="accent" style={styles.eyebrow}>
+          <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
             {designStrings.viewerCard.eyebrow}
           </ArenaText>
           <ArenaText variant="titleLarge" tone="primary">
@@ -50,7 +50,7 @@ export function ViewerCard({
           accessibilityLabel={designStrings.viewerCard.rankA11y(rank)}
           style={styles.rank}
         >
-          <ArenaText variant="labelNano" tone="subtle">
+          <ArenaText variant="labelSmall" tone="subtle">
             {designStrings.viewerCard.rank}
           </ArenaText>
           <ArenaText variant="numericLarge" tone="accent">
@@ -64,14 +64,14 @@ export function ViewerCard({
         accessibilityLabel={designStrings.viewerCard.combatPowerA11y(combatPowerExact)}
         style={styles.power}
       >
-        <ArenaText variant="labelNano" tone="subtle" style={styles.eyebrow}>
+        <ArenaText variant="labelSmall" tone="subtle" style={styles.eyebrow}>
           {designStrings.viewerCard.combatPower}
         </ArenaText>
         <View style={styles.powerValues}>
           <ArenaText variant="numericHero" tone="primary" style={styles.powerExact}>
             {combatPowerExact}
           </ArenaText>
-          <ArenaText variant="numericTiny" tone="subtle">
+          <ArenaText variant="numericSmall" tone="subtle">
             {combatPowerShort}
           </ArenaText>
         </View>
@@ -90,7 +90,7 @@ export function ViewerCard({
 const styles = StyleSheet.create({
   root: {
     backgroundColor: color.raised,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: color.decorative.accentEdge,
     padding: space[18],

@@ -79,7 +79,7 @@ export function FormField({
         "editable label" finding — and it made every label a second, identical stop ("HP"
         twice) beside the field it described.
       */}
-      <ArenaText variant="labelMicro" tone="muted" nativeID={labelId}>
+      <ArenaText variant="labelSmall" tone="muted" nativeID={labelId}>
         {label.toUpperCase()}
       </ArenaText>
 

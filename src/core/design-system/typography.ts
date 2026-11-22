@@ -66,6 +66,8 @@ export const typeScale = {
   displaySmall: style('display', 20, '700'),
   /** The player name on the detail screen. */
   displayName: style('display', 30, '500', { leading: 1.15 }),
+  /** The roster's rank numeral. Reuses Cinzel-Medium, already required by `displayName`. */
+  displayRank: style('display', 20, '500'),
 
   titleLarge: style('body', 22, '600'),
   titleMedium: style('body', 16, '600'),
@@ -75,10 +77,10 @@ export const typeScale = {
   label: style('body', 12, '600'),
   labelSmall: style('body', 11, '600'),
   labelStrong: style('body', 11, '700'),
-  labelMicro: style('body', 10, '500', { letterSpacing: 1.2 }),
-  labelNano: style('body', 9.5, '500', { letterSpacing: 1 }),
+  // No role below 11 px: `labelMicro` (10), `labelNano` (9.5), `numericTiny` and `numericMicro`
+  // (10.5) were retired in the redesign (CHECKPOINT_5 §2) because they clip at 200 % font scale.
 
-  body: style('body', 13.5, '400', { leading: 1.65 }),
+  body: style('body', 14, '400', { leading: 1.65 }),
   bodyMedium: style('body', 14, '400'),
   bodySmall: style('body', 12, '400', { leading: 1.5 }),
   bodyCaption: style('body', 11, '400'),
@@ -90,9 +92,6 @@ export const typeScale = {
   numericMedium: style('numeric', 13, '500'),
   /** Exact stat values in a list row. */
   numericSmall: style('numeric', 11.5, '400', { leading: 1.6 }),
-  numericTiny: style('numeric', 10.5, '400'),
-  /** The season label. */
-  numericMicro: style('numeric', 10.5, '500', { letterSpacing: 1.26 }),
 } as const;
 
 export type TypeRole = keyof typeof typeScale;

@@ -430,7 +430,7 @@ function ItemLine({ line }: { line: ItemLineUi }) {
   if (line.kind === 'heading') {
     return (
       <View style={styles.itemHeading}>
-        <ArenaText variant="labelNano" tone="accent" accessibilityRole="header">
+        <ArenaText variant="labelSmall" tone="accent" accessibilityRole="header">
           {line.text}
         </ArenaText>
       </View>

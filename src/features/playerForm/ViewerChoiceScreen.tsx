@@ -193,7 +193,7 @@ const CandidateRow = memo(function CandidateRow({
       </View>
 
       {candidate.isCurrent ? (
-        <ArenaText variant="labelNano" tone="accent">
+        <ArenaText variant="labelSmall" tone="accent">
           {playerFormStrings.thisIsYou}
         </ArenaText>
       ) : null}

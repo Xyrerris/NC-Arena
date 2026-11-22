@@ -130,7 +130,7 @@ function RosterHeader({
           {rosterStrings.title}
         </ArenaText>
         {header.seasonLabel === null ? null : (
-          <ArenaText variant="numericMicro" tone="accent" testID="roster-season">
+          <ArenaText variant="numericSmall" tone="accent" testID="roster-season">
             {header.seasonLabel}
           </ArenaText>
         )}

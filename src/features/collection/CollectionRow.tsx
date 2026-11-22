@@ -28,7 +28,7 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
         <ArenaText variant="titleMedium" tone="primary">
           {row.title}
         </ArenaText>
-        <ArenaText variant="numericMicro" tone="subtle">
+        <ArenaText variant="numericSmall" tone="subtle">
           {row.itemCountLabel}
         </ArenaText>
       </View>
@@ -63,12 +63,12 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
             testID={`collection-requirement-${row.collectionId}-${item.key}`}
           >
             <SkillMark shown={item.needsSkill} />
-            <ArenaText variant="numericMicro" tone="subtle" style={styles.itemText}>
+            <ArenaText variant="numericSmall" tone="subtle" style={styles.itemText}>
               {item.label}
             </ArenaText>
             {item.ownedText === null ? null : (
               <ArenaText
-                variant="numericMicro"
+                variant="numericSmall"
                 tone={item.owned ? 'accent' : 'subtle'}
                 testID={`collection-owned-${row.collectionId}-${item.key}`}
               >

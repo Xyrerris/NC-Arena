@@ -182,7 +182,7 @@ export function Catalogue() {
           <ArenaText variant="numericSmall" tone="muted">
             {statFormatter.exact(VALKROS.atk)}
           </ArenaText>
-          <ArenaText variant="numericTiny" tone="subtle">
+          <ArenaText variant="numericSmall" tone="subtle">
             {statFormatter.exact(VALKROS.atk)}
           </ArenaText>
         </Section>
@@ -194,7 +194,7 @@ export function Catalogue() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <ArenaText variant="labelNano" tone="accent" style={styles.sectionTitle}>
+      <ArenaText variant="labelSmall" tone="accent" style={styles.sectionTitle}>
         {title.toUpperCase()}
       </ArenaText>
       {children}

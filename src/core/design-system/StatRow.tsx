@@ -26,14 +26,14 @@ export function StatRow({ label, exact, short, testID }: StatRowProps) {
     // One swipe stop per stat rather than three, which is the Phase 6 grouping requirement
     // done up front — it costs nothing here and is a rewrite later.
     <View accessible accessibilityLabel={`${label}, ${exact}`} style={styles.root} testID={testID}>
-      <ArenaText variant="labelMicro" tone="subtle" style={styles.label}>
+      <ArenaText variant="labelSmall" tone="subtle" style={styles.label}>
         {label}
       </ArenaText>
       <View style={styles.values}>
         <ArenaText variant="numericMedium" tone="primary" style={styles.exact}>
           {exact}
         </ArenaText>
-        <ArenaText variant="numericTiny" tone="subtle">
+        <ArenaText variant="numericSmall" tone="subtle">
           {short}
         </ArenaText>
       </View>

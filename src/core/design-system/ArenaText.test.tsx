@@ -78,11 +78,11 @@ describe('ArenaText', () => {
         </ArenaText>
       </>,
     );
-    // `body` is 13.5 px at 1.65 leading. The scale is read from the environment rather
+    // `body` is 14 px at 1.65 leading. The scale is read from the environment rather
     // than assumed: jest-expo runs at fontScale 2, which means every one of these tests is
     // already a 200 % check — the case ROADMAP.md Phase 1 cares about most.
     const { fontScale } = Dimensions.get('window');
-    expect(styleOf('leaded').lineHeight).toBe(Math.round(13.5 * 1.65 * fontScale));
+    expect(styleOf('leaded').lineHeight).toBe(Math.round(14 * 1.65 * fontScale));
     expect(styleOf('unleaded').lineHeight).toBeUndefined();
   });
 });

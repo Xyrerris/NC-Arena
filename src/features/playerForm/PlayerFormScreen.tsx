@@ -208,7 +208,7 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
               the user with no way to notice the app has the wrong player as their avatar.
             */}
             {state.mode.kind === 'viewer' ? (
-              <ArenaText variant="labelNano" tone="accent" style={styles.eyebrow}>
+              <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
                 {VIEWER_EYEBROW}
               </ArenaText>
             ) : null}

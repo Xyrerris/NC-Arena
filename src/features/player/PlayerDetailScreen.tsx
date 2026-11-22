@@ -194,7 +194,7 @@ function DetailBody({ state, onSelectTab, onRetry, onAdjust }: DetailBodyProps) 
 function DetailHeader({ header }: { header: PlayerHeaderUi }) {
   return (
     <View style={styles.header}>
-      <ArenaText variant="labelNano" tone="subtle" testID="player-rank">
+      <ArenaText variant="labelSmall" tone="subtle" testID="player-rank">
         {header.rankLabel}
       </ArenaText>
       <ArenaText variant="displayName" tone="primary" accessibilityRole="header">
@@ -210,7 +210,7 @@ function DetailHeader({ header }: { header: PlayerHeaderUi }) {
         accessibilityLabel={playerStrings.combatPowerA11y(header.combatPowerExact)}
         style={styles.power}
       >
-        <ArenaText variant="labelNano" tone="subtle">
+        <ArenaText variant="labelSmall" tone="subtle">
           {playerStrings.combatPowerAbbr}
         </ArenaText>
         <ArenaText variant="numericHero" tone="accent" style={styles.powerExact}>
@@ -268,7 +268,7 @@ function VersusTab({ versus, onAdjust }: VersusTabProps) {
     <View style={styles.tab} testID="player-versus-tab">
       <View style={styles.h2h} testID="player-head-to-head">
         <View style={styles.h2hText}>
-          <ArenaText variant="labelNano" tone="subtle">
+          <ArenaText variant="labelSmall" tone="subtle">
             {playerStrings.headToHead}
           </ArenaText>
           <ArenaText variant="bodySmall" tone="body">
@@ -358,7 +358,7 @@ function StepperRow({
   const noun = outcome === 'WIN' ? 'win' : 'loss';
   return (
     <View style={styles.stepRow}>
-      <ArenaText variant="labelNano" tone="subtle" style={styles.stepLabel}>
+      <ArenaText variant="labelSmall" tone="subtle" style={styles.stepLabel}>
         {label}
       </ArenaText>
       <StepButton

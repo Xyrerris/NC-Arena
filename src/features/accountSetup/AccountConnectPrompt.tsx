@@ -25,7 +25,7 @@ export function AccountConnectPrompt({ onConnect }: AccountConnectPromptProps) {
 
   return (
     <View style={styles.box} testID="account-connect">
-      <ArenaText variant="labelMicro" tone="muted">
+      <ArenaText variant="labelSmall" tone="muted">
         {OFFLINE_TITLE.toUpperCase()}
       </ArenaText>
       <ArenaText variant="bodySmall" tone="subtle">

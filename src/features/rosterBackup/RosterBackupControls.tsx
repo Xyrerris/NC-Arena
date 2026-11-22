@@ -60,7 +60,7 @@ export function RosterBackupControls({ file }: RosterBackupControlsProps) {
 
   return (
     <View style={styles.block} testID="roster-backup">
-      <ArenaText variant="labelNano" tone="accent" style={styles.eyebrow}>
+      <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
         {SECTION_TITLE}
       </ArenaText>
 

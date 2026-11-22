@@ -61,7 +61,7 @@ export function CompareBar({ label, mine, theirs, delta, opponentAhead, testID }
       testID={testID}
     >
       <View style={styles.header}>
-        <ArenaText variant="labelMicro" tone="subtle" style={styles.label}>
+        <ArenaText variant="labelSmall" tone="subtle" style={styles.label}>
           {label}
         </ArenaText>
         <View style={styles.delta}>
@@ -131,7 +131,7 @@ function Side({ caption, exact, short, fraction, fill }: SideProps) {
           <ArenaText variant="numericSmall" tone="primary" style={styles.exact}>
             {exact}
           </ArenaText>
-          <ArenaText variant="numericTiny" tone="subtle">
+          <ArenaText variant="numericSmall" tone="subtle">
             {short}
           </ArenaText>
         </View>
