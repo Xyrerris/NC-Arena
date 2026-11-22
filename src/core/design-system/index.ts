@@ -21,6 +21,15 @@ export { StatRow, type StatRowProps } from './StatRow';
 export { ViewerCard, type ViewerCardProps } from './ViewerCard';
 
 export { color, layout, radius, space, type Radius, type Space } from './tokens';
+export {
+  colorSchemes,
+  darkScheme,
+  lightScheme,
+  resolveScheme,
+  type ColorScheme,
+  type SchemeName,
+} from './themes';
+export { useTheme, type Theme } from './useTheme';
 export { FONTS_BUNDLED, FONT_ASSETS } from './fontAssets';
 export {
   REQUIRED_FONT_ASSETS,
