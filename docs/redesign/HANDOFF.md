@@ -6,8 +6,10 @@ rules), then this.
 
 ## Where we are
 
-Checkpoints 1–4 are done and approved. **No application code has changed for the redesign yet** — the only code
-change is the FlashList fix below. Checkpoint 5 (design system, `CHECKPOINT_5.md`) is approved with all 11 decisions. Checkpoint 6 (screen mockups, `CHECKPOINT_6.md`, `mockups/screens.html`) is **in progress: only the roster is drawn**. Before the form screens: the census of helper texts hidden until focus (CHECKPOINT_5 §7, item 8).
+**Updated 2026-11-20 (end of day 2).** Checkpoints 1–5 are done and approved. **Checkpoint 6 is fully drawn** (every
+screen and state, `CHECKPOINT_6.md`, `mockups/screens.html`, sections 1–10) and **all its decisions are answered**
+(`CHECKPOINT_6_DECISIONS.md`). **No application code has changed for the redesign yet.** Next: Checkpoint 7, the advisor's
+quality review of the mockups, then your approval; the plan for it is in `HANDOFF_checkpoint7.md` (for a new session).
 
 | Checkpoint            | Document                                                               | Status                              |
 | --------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
@@ -16,6 +18,8 @@ change is the FlashList fix below. Checkpoint 5 (design system, `CHECKPOINT_5.md
 | 3 Three directions    | `CHECKPOINT_3.md`, `mockups/directions.html`                           | approved: hybrid B+A                |
 | 4 Decisions           | `CHECKPOINT_4.md`, `PROPOSAL_bottom_bar.md`, `mockups/bottom-bar.html` | approved, incl. bottom bar Option 1 |
 | 5 Design system       | `CHECKPOINT_5.md`                                                      | approved (1–11)                     |
+| 6 Screen mockups      | `CHECKPOINT_6.md`, `CHECKPOINT_6_DECISIONS.md`, `mockups/screens.html` | drawn; decisions answered           |
+| 7 Mockup approval     | `CHECKPOINT_7.md`                                                      | approved 2026-11-22; next: CP 8     |
 
 ## Decisions already made (do not reopen without the owner)
 
@@ -85,5 +89,7 @@ Requirements that came out of the work and must be in it:
 ## Open items
 
 - List fix confirmed on the physical device (2026-11-20); the 200 % bar is still to check.
-- PR #7 (`fix/roster-flashlist-2.3.2` → `main`) is open; merging it is the owner's call.
+- PR #7 (`fix/roster-flashlist-2.3.2` → `main`) is **merged** (`06b52aa`, 2026-11-20, checked with `gh`).
+- Checkpoint 6 is fully drawn. The decisions still to answer, those already taken and the follow-through are in
+  [CHECKPOINT_6_DECISIONS.md](CHECKPOINT_6_DECISIONS.md); Checkpoint 7 (advisor review, then approval) comes after.
 - Hooks in this environment ask for a short "facts" statement before creating or editing files; give it, retry.

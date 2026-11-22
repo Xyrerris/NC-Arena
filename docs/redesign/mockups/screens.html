@@ -781,6 +781,18 @@
         background: var(--accent-wash-faint);
         box-shadow: inset 3px 0 0 var(--accent);
       }
+      /* From 1.5x the "This is you" tag drops under the name instead of overflowing the row. */
+      [data-stack='1'] .cand {
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr;
+      }
+      [data-stack='1'] .cand .tag {
+        grid-column: 2;
+        margin-top: 2px;
+      }
+      /* Detail hero only: the exact CP stops growing at 1.5x (maxFontSizeMultiplier) so it never clips. OWNER QUESTION in CHECKPOINT_7. */
+      [data-stack='1'] .dhero {
+        font-size: calc(22px * 1.5);
+      }
       .tag {
         display: inline-flex;
         align-items: center;
@@ -1047,6 +1059,45 @@
       .sheet .ffield {
         padding: 0;
       }
+      /* The one filled action of a sheet sits outside the scrolling body, so it is always on screen.
+         At 1x it reads as the end of the content; from 1.5x it gets its own hairline and surface. */
+      .sheet .pin {
+        flex: none;
+        padding: 10px var(--gutter) 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background: var(--raised);
+      }
+      .sheet .bd:has(+ .pin) {
+        padding-bottom: 6px;
+      }
+      .sheet .pin .btnrow {
+        align-self: stretch;
+      }
+      [data-stack='1'] .sheet .pin {
+        border-top: 1px solid var(--divider);
+      }
+      [data-stack='1'] .sheet .pin > .btn-primary,
+      [data-stack='1'] .sheet .pin .btnrow .btn-primary,
+      [data-stack='1'] .sheet .pin .btnrow .btn-danger {
+        width: 100%;
+      }
+      /* A sheet is not a screen: its title is Barlow at every scale, capped at 1.3x. */
+      .sheet .hd .t-heading {
+        font: 700 calc(20px * min(var(--fs), 1.3)) / 1.2 var(--body-font);
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .errinline {
+        display: none;
+      }
+      [data-stack='1'] .errinline {
+        display: block;
+      }
+      [data-stack='1'] .errfixed {
+        display: none;
+      }
 
       /* /me sections (stage 5): hairline-separated blocks instead of boxed cards. */
       .msec {
@@ -1092,7 +1143,7 @@
         gap: 4px 16px;
       }
 
-      /* Group 10: You as a settings hub (alternate). */
+      /* Group 10: You as a settings hub (approved). */
       .srow {
         display: flex;
         align-items: center;
@@ -1264,9 +1315,14 @@
     <div class="screens" id="sheet-screens"></div>
 
     <h2 class="group">9 · You, account, boot and the remaining notices</h2>
+    <p class="t-caption" style="max-width: 780px; margin: 0 0 8px">
+      Content reference. The container of the You figures here (every section stacked on one screen,
+      the form’s Save above) is superseded by section 10: each section is its own page. The account
+      gate, boot failure, not found and the notices stand as drawn.
+    </p>
     <div class="screens" id="account-screens"></div>
 
-    <h2 class="group">10 · Alternate, needs approval: You as a settings hub</h2>
+    <h2 class="group">10 · Approved (owner, 2026-11-20): You as a settings hub</h2>
     <div class="screens" id="you-screens"></div>
 
     <script>
@@ -1312,9 +1368,12 @@
         <span class="trail">${rec(p[3])}<span class="t-caption">${p[4]} pts</span></span></div>`;
 
       const appBar = (o = {}) =>
-        `<div class="appbar"><span class="t-heading">Arena</span>${o.noSeason ? '' : '<span class="season">SEASON 14</span>'}<span class="iconbtn" aria-label="New player">${ic('plus')}</span></div>`;
+        `<div class="appbar"><span class="t-heading">Arena</span>${o.noSeason ? '' : '<span class="season">SEASON 14</span>'}<span class="iconbtn" style="color:var(--text-strong)" aria-label="You">${ic('person')}</span><span class="iconbtn" aria-label="New player">${ic('plus')}</span></div>`;
       const syncStrip = `<div class="syncstrip t-caption" style="color:var(--accent)">Syncing…</div>`;
-      const errStrip = `<div class="syncstrip errs"><div class="banner" style="padding-left:0;padding-right:0"><span class="t">${ic('alert')}<span class="t-caption" style="color:var(--negative)">Could not reach the server. Showing what was read last.</span></span><span class="btn-quiet">Retry</span></div></div>`;
+      const errStripOf = (cls) =>
+        `<div class="syncstrip errs ${cls}"><div class="banner" style="padding-left:0;padding-right:0"><span class="t">${ic('alert')}<span class="t-caption" style="color:var(--negative)">Could not reach the server. Showing what was read last.</span></span><span class="btn-quiet">Retry</span></div></div>`;
+      const errStrip = errStripOf('errfixed');
+      const errInline = errStripOf('errinline');
       const header = (opts = {}) => `
         <div class="gutter"><div class="season season-list">SEASON 14</div>
         <div class="t-caption listmeta">${opts.noUpdated ? '' : 'Updated 4 minutes ago · '}${opts.count ?? '9 registered players'}</div></div>
@@ -1342,8 +1401,8 @@
           'Roster — ready',
         ) +
         fig(
-          'Failed sync: the message and its retry are fixed under the bar, above a list that stays usable (as today).',
-          `${appBar()}${errStrip}<div class="scroll">${header()}
+          'Failed sync: below 1.5× the message and its retry are fixed under the bar, above a list that stays usable (as today). From 1.5× (the stacked layout) they scroll with the list, so the fixed chrome stays small (set the font scale to 2× to see it).',
+          `${appBar()}${errStrip}<div class="scroll">${errInline}${header()}
           <div class="list">${players.slice(0, 6).map(row).join('')}</div></div>${bar('Arena')}`,
           'Roster — sync failed',
         ) +
@@ -1395,7 +1454,7 @@
         <div style="font:500 calc(30px*var(--fs))/1.15 var(--display-font);margin-top:4px">Xyrerris</div>
         <div class="t-caption" style="margin-top:2px">Lv. 74 · #a984</div>
         <div style="margin-top:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
-          <span class="t-labelsm muted">CP</span><span class="t-num-hero accent">2,911,004,802</span><span class="t-caption">2.91B</span></div></div>`;
+          <span class="t-labelsm muted">CP</span><span class="t-num-hero accent dhero">2,911,004,802</span><span class="t-caption">2.91B</span></div></div>`;
       const tabs = (on) =>
         `<div class="tabs"><span class="tb ${on === 0 ? 'on' : ''}">Stats</span><span class="tb ${on === 1 ? 'on' : ''}">Vs you</span></div>`;
       const stats = [
@@ -1499,9 +1558,9 @@
           'Form — error',
         ) +
         pfig(
-          '<b style="display:inline">Alternate — needs your approval (sticky Save).</b> Same form with Save pinned above the keyboard/bottom edge. Visual-only default is the first figure.',
+          '<b style="display:inline">Approved (owner, 2026-11-20) with the sheets’ pinned action: sticky Save.</b> One rule for every form (new, edit, scan, error, remove dialog, Your player): Save is pinned above the keyboard and the bottom edge. “Remove player” stays in the content, last, as negative text. This figure is the empty new-player form.',
           `${topBar(cancel)}<div class="scroll">${formBody({ title: 'New player', submit: 'Add player' }).replace(/<div class="actions">.*?<\/div>/s, '')}</div><div class="stickybar"><span class="btn-primary">Add player</span></div>`,
-          'Form — sticky Save (alternate)',
+          'Form — sticky Save (approved)',
         ) +
         pfig(
           'Remove confirmation: a dialog on a scrim, `raised`, destructive choice as text. Wording as today.',
@@ -1528,7 +1587,8 @@
         );
 
       // ===== phase 3: Collection and Upgrade =====
-      const sbar = (title) => `<div class="appbar"><span class="t-heading">${title}</span></div>`;
+      const sbar = (title, o = {}) =>
+        `<div class="appbar"><span class="t-heading">${title}</span>${o.noYou ? '' : `<span class="iconbtn" style="color:var(--text-strong)" aria-label="You">${ic('person')}</span>`}</div>`;
       const chipEl = (c, on) =>
         `<span class="chipbox"><span class="chip ${on ? 'on' : ''}">${on ? ic('check') : ''}${c}</span></span>`;
       const chipRow = (list, onIdx = 0) =>
@@ -1664,12 +1724,12 @@
                   .join('')}`,
             )
             .join('')}
-          <div class="gutter t-labelsm" style="padding-top:16px;color:var(--accent)">Items Costume…</div>
+          <div class="gutter t-labelsm" style="padding-top:16px;color:var(--accent)">Costumes</div>
           <div style="padding:8px var(--gutter);min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--divider)"><span class="t-body">40100012 · helps 2 collections</span></div></div>${bar('Collection')}`,
           'Collection — Items view',
         ) +
         fig(
-          'Empty state, centred and quiet, as the roster’s: a view whose filters leave nothing (“Nothing here”). Items with nothing left reads “Nothing left to find / Every collection in the list is unlocked.” <b style="display:inline">To flag:</b> the family heading reads “Items Costume…”, which looks truncated; its wording is a copy decision for you.',
+          'Empty state, centred and quiet, as the roster’s: a view whose filters leave nothing (“Nothing here”). Items with nothing left reads “Nothing left to find / Every collection in the list is unlocked.” <b style="display:inline">Decided (owner, 2026-11-20):</b> the family heading reads “Costumes” (as built it read “Items Costume…”, which looked truncated).',
           `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 0)}${filterHead(false)}<div class="center"><span class="t-sub">Nothing here</span><span class="t-body" style="line-height:1.45">No collection matches this filter.</span></div></div>${bar('Collection')}`,
           'Collection — empty (filtered)',
         ) +
@@ -1744,22 +1804,22 @@
           'Upgrade — before reading (as built)',
         ) +
         fig(
-          '<span class="alt">ALTERNATE — NEEDS APPROVAL</span><br>Minimal, as the owner asked (2026-11-20). Before a read only what scopes it: Grade 7 beside Find (with a caption that changing it clears what was read) and “Ceilings and bargains” as one collapsed line with Edit. The view filters (grade, slot, Only raised) and Plan an upgrade appear only after a read (next figures). The summary line is new copy.',
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>Minimal, as the owner asked (2026-11-20). Before a read only what scopes it: Grade 7 beside Find (with a caption that changing it clears what was read) and “Ceilings and bargains” as one collapsed line with Edit. The view filters (grade, slot, Only raised) and Plan an upgrade appear only after a read (next figures). The summary line is new copy.',
           `${sbar('Upgrade')}<div class="scroll">${upIntro}
           <div class="gutter" style="padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="btn-primary">Find material</span>${g7(true)}</div>
           <div class="gutter t-caption" style="padding-top:2px">Changing grade 7 clears what has been read.</div>
           <div class="cfg" style="margin-top:6px"><div class="filterhead" style="border-top:1px solid var(--divider)"><span class="t-label">Ceilings and bargains <span class="muted">· default</span></span><span class="t-label" style="color:var(--accent)">Edit</span></div></div>
           ${idleNote}</div>${bar('Upgrade')}`,
-          'Upgrade — before reading (alternate)',
+          'Upgrade — before reading (approved)',
         ) +
         fig(
-          '<span class="alt">ALTERNATE — NEEDS APPROVAL</span><br>The calculation block expanded: for each grade a ceiling and a bargain field, with their placeholders (the defaults) and the hints, which carry the current value and therefore stay visible. Same fields as today, grouped by grade instead of two separate lists.',
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The calculation block expanded: for each grade a ceiling and a bargain field, with their placeholders (the defaults) and the hints, which carry the current value and therefore stay visible. Same fields as today, grouped by grade instead of two separate lists.',
           `${sbar('Upgrade')}<div class="scroll"><div class="cfg"><div class="filterhead"><span class="t-label">Ceilings and bargains <span class="muted">· custom: grade 8</span></span><span class="t-label" style="color:var(--accent)">Reset</span></div></div>
           ${[9, 8, 7].map((g, i) => `<div class="lvl t-label">Grade ${g}</div>${cfgField(`Ceiling, NCG per Gexp`, ['2.4', '3.1', '3.8'][i], `Now ${['2.4', '3.1', '3.8'][i]}. Leave empty for the default.`, g === 8 ? '3.5' : '')}${cfgField(`Bargain threshold, NCG per Gexp`, ['1.6', '2.0', '2.6'][i], `An offer at or under this is a bargain. Now ${['1.6', '2.0', '2.6'][i]}. Leave empty for the default.`, '')}`).join('')}</div>${bar('Upgrade')}`,
-          'Upgrade — calculation block open (alternate)',
+          'Upgrade — calculation block open (approved)',
         ) +
         fig(
-          '<span class="alt">ALTERNATE — NEEDS APPROVAL (with option B)</span><br>After a read: “Find” becomes “Read again” and secondary, so the purchase bar holds the only filled action. The notices about thresholds stay next to the list (“over the ceiling, not listed”), with “Add all bargains”. The bar: title, note, Buy, Clear at 1×; from 1.5× only title + Buy + Clear (the note moves to the review sheet).',
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20) · with purchase-bar option B</span><br>After a read: “Find” becomes “Read again” and secondary, so the purchase bar holds the only filled action. The notices about thresholds stay next to the list (“over the ceiling, not listed”), with “Add all bargains”. The bar: title, note, Buy, Clear at 1×; from 1.5× only title + Buy + Clear (the note moves to the review sheet).',
           `${sbar('Upgrade')}<div class="scroll"><div class="gutter" style="padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="btn-secondary">Read again</span>${g7(true)}</div>
           <div class="progress"><div class="t-caption" style="color:var(--accent)">Read 23 of 23 items.</div></div>
           <div class="cfg" style="margin-top:6px"><div class="filterhead" style="border-top:1px solid var(--divider)"><span class="t-label">Ceilings and bargains <span class="muted">· default</span></span><span class="t-label" style="color:var(--accent)">Edit</span></div></div>
@@ -1767,7 +1827,7 @@
           <div class="gutter t-caption" style="padding-top:2px">2 offers are over the ceiling and not listed.</div>
           <div class="gutter" style="padding-top:4px"><span class="btn-quiet">Add all bargains (1)</span></div>
           ${upRows.map(upRow).join('')}</div>${sel(1, '2,450', { noBalance: true })}${bar('Upgrade')}`,
-          'Upgrade — results with a selection (alternate)',
+          'Upgrade — results with a selection (approved)',
         ) +
         fig(
           'A read with failures (as built, restyled): the count with a text retry, the notice as `negative` text with an icon.',
@@ -1788,10 +1848,10 @@
         'Rewards: ATK +120, HIT +60',
         '1 of 2 already in your bag',
       )}</div>${bar('Collection')}`;
-      const sheetFig = (cap, title, body, label) =>
+      const sheetFig = (cap, title, body, label, pin = '', close = true) =>
         fig(
           cap,
-          `${under}<div class="sheetwrap"><div class="sheet"><div class="hd"><span class="t-heading">${title}</span><span class="btn-quiet">Close</span></div><div class="bd">${body}</div></div></div>`,
+          `${under}<div class="sheetwrap"><div class="sheet"><div class="hd"><span class="t-heading">${title}</span>${close ? '<span class="btn-quiet">Close</span>' : ''}</div><div class="bd">${body}</div>${pin ? `<div class="pin">${pin}</div>` : ''}</div></div>`,
           label,
         );
       const lrow = (price, detail, on = false) =>
@@ -1858,19 +1918,19 @@
           'Purchase card, <b style="display:inline">live mode</b>, before paying: the one filled action carries the price. Pressing it does not pay; it opens the confirmation (next figure). No passphrase is asked here.',
           'Before buying',
           `<span class="t-body">Valkyrie Blade +12 · Fire</span>${pcardOffer}
-          <span class="btn-primary" style="align-self:flex-start">Buy for real (1,200 NCG)</span>
-          <span class="t-caption">Real purchase: this spends NCG from the account of your keystore.</span>${backLink}`,
+          <span class="t-caption">Real purchase: this spends NCG from the account of your keystore.</span>`,
           'Purchase card — live',
+          `<div class="btnrow"><span class="btn-primary">Buy for real (1,200 NCG)</span><span class="btn-quiet">Back</span></div>`,
         ) +
         sheetFig(
           'The confirmation, at the moment of paying: the warning in negative text with an icon, the passphrase, and the only button that pays, carrying the amount. Cancel is a text action. Copy as built.',
           'Before buying',
           `<span class="t-body">Valkyrie Blade +12 · Fire</span>
           ${msg('neg', 'You are about to pay 1,200 NCG for Valkyrie Blade +12 · Fire. The payment cannot be undone once it is sent.')}
-          ${pass}
-          <div class="btnrow"><span class="btn-primary">Confirm and pay 1,200 NCG</span>
-          <span class="btn-quiet">Cancel</span></div>`,
+          ${pass}`,
           'Purchase card — confirm',
+          `<div class="btnrow"><span class="btn-primary">Confirm and pay 1,200 NCG</span><span class="btn-quiet">Cancel</span></div>`,
+          false,
         ) +
         sheetFig(
           'Purchase card, other states in one figure: checking (accent, live), gone, wrong passphrase, sent, confirmed, refused by the chain, “unknown” (must not be bought again) and no keystore. Negative text always has the icon; the confirmed line is accent text. After a confirmed or in-flight purchase no button offers to buy again.',
@@ -1882,7 +1942,7 @@
           ${msg('acc', 'Bought. The chain executed it (transaction 0x3f1a2b…d4e5). The piece is in your avatar’s inventory.')}
           ${msg('neg', 'The chain refused it, so nothing was bought: insufficient balance.')}
           ${msg('neg', 'The send got no clear answer. Do not buy this piece again until you have looked at your inventory and your balance (transaction 0x3f1a2b…d4e5).')}
-          ${msg('', 'Import your keystore on the You tab to try this.')}`,
+          ${msg('', 'Import your keystore on the You screen to try this.')}`,
           'Purchase card — states',
         ) +
         sheetFig(
@@ -1892,19 +1952,18 @@
           <span class="t-caption">Batch limit: 5,000 NCG</span>
           <span class="t-caption" style="line-height:1.45">Bought in groups of up to 10, in this order. Each piece is checked again, and each group is one payment that is settled before the next. If a piece was sold meanwhile, the group is split to find it.</span>
           <div class="lrow"><span class="t-body">Valkyrie Blade +12 · Fire</span></div><div class="lrow"><span class="t-body">Arena Cloak +9 · Water</span></div><div class="lrow"><span class="t-body">Iron Helm +6 · Land</span></div>
-          <span class="t-caption">1 selected offer left out: only single pieces of equipment can be bought from here so far.</span>
-          <span class="btn-primary" style="align-self:flex-start">Buy the selection for real (3,540 NCG)</span>`,
+          <span class="t-caption">1 selected offer left out: only single pieces of equipment can be bought from here so far.</span>`,
           'Batch sheet — ready',
+          `<span class="btn-primary">Buy the selection for real (3,540 NCG)</span>`,
         ) +
         sheetFig(
-          'Batch confirmation, as the purchase card’s: the warning (count, total, groups of up to 10, nothing undone, the rest not bought if something fails), the passphrase, the paying button with the total, Cancel as text.',
+          'Batch confirmation, as the purchase card’s (the count and total live in the warning, so the summary line is not repeated: the passphrase field stays above the pinned action at 2×): the warning (count, total, groups of up to 10, nothing undone, the rest not bought if something fails), the passphrase, the paying button with the total, Cancel as text.',
           'Buy the selection',
-          `<span class="t-sub">3 pieces · 3,540 NCG in all</span>
-          ${msg('neg', 'You are about to pay 3,540 NCG for 3 pieces, in groups of up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.')}
-          ${pass}
-          <div class="btnrow"><span class="btn-primary">Confirm and pay 3,540 NCG</span>
-          <span class="btn-quiet">Cancel</span></div>`,
+          `${msg('neg', 'You are about to pay 3,540 NCG for 3 pieces, in groups of up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.')}
+          ${pass}`,
           'Batch sheet — confirm',
+          `<div class="btnrow"><span class="btn-primary">Confirm and pay 3,540 NCG</span><span class="btn-quiet">Cancel</span></div>`,
+          false,
         ) +
         sheetFig(
           'Batch stopped: each line gains its state (bought in accent, refused with its reason in negative with an icon, not attempted in muted); the result lines say where it stopped and what was spent. Dry-run wording (“checked and signed, nothing sent”) uses the same layout.',
@@ -1922,9 +1981,9 @@
           'Buy the selection',
           `${msg('', 'Checking and signing… this can take a few seconds.')}
           ${msg('neg', 'Wrong passphrase, or the keystore was changed.')}
-          ${msg('neg', 'No batch limit is set, so no selection can be bought. Set one on the You tab.')}
+          ${msg('neg', 'No batch limit is set, so no selection can be bought. Set one on the You screen.')}
           ${msg('', 'Nothing in the selection can be bought from here yet.')}
-          ${msg('', 'Import your keystore on the You tab to try this.')}`,
+          ${msg('', 'Import your keystore on the You screen to try this.')}`,
           'Batch sheet — other states',
         ) +
         sheetFig(
@@ -1946,9 +2005,9 @@
           <span class="t-caption">The upgrade itself costs 600 NCG.</span>
           <span class="t-body" style="color:var(--text-strong)">About 4,650 NCG in all.</span>
           <span class="t-caption">1 upgrade action (50 pieces at most each).</span>
-          <span class="t-caption">120 Gexp would be left over.</span>
-          <span class="btn-primary" style="align-self:flex-start">Select these pieces</span>`,
+          <span class="t-caption">120 Gexp would be left over.</span>`,
           'Planner — plan',
+          `<span class="btn-primary">Select these pieces</span>`,
         ) +
         sheetFig(
           'Planner, the other cases: reading the bag, no avatar, the bag could not be read (with a secondary “Read again”), nothing can be raised, nothing in this slot, and a plan the offers cannot reach (“fall … short”) with the select action disabled.',
@@ -1958,9 +2017,9 @@
           ${msg('neg', 'Could not reach the node to read your bag. Check the connection.')}<span class="btn-secondary" style="align-self:flex-start">Read again</span>
           ${msg('', 'No piece of grade 7 or more in your bag can be raised any further.')}
           ${msg('', 'No piece of this slot can be raised.')}
-          ${msg('neg', 'The offers in range fall 900 Gexp short of this level: raise a ceiling or read grade 7.')}
-          <span class="btn-primary" style="align-self:flex-start;opacity:.45">Select these pieces</span>`,
+          ${msg('neg', 'The offers in range fall 900 Gexp short of this level: raise a ceiling or read grade 7.')}`,
           'Planner — other states',
+          `<span class="btn-primary" style="opacity:.45">Select these pieces</span>`,
         );
 
       // ===== stage 5: /me sections, account, boot, remaining notices =====
@@ -1994,10 +2053,10 @@
         );
 
       // A sheet over a /me screen (owner, 2026-11-20): decisions and warnings leave the page.
-      const msheet = (cap, under, title, body, label, close = true) =>
+      const msheet = (cap, under, title, body, label, close = true, pin = '') =>
         fig(
           cap,
-          `${mtop}<div class="scroll">${under}</div><div class="sheetwrap"><div class="sheet"><div class="hd"><span class="t-heading">${title}</span>${close ? '<span class="btn-quiet">Close</span>' : ''}</div><div class="bd">${body}</div></div></div>`,
+          `${mtop}<div class="scroll">${under}</div><div class="sheetwrap"><div class="sheet"><div class="hd"><span class="t-heading">${title}</span>${close ? '<span class="btn-quiet">Close</span>' : ''}</div><div class="bd">${body}</div>${pin ? `<div class="pin">${pin}</div>` : ''}</div></div>`,
           label,
         );
       const identityLine = `<span class="t-body" style="color:var(--text-strong)">Xyrerris · level 494</span>`;
@@ -2020,7 +2079,7 @@
 
       document.getElementById('account-screens').innerHTML =
         mfig(
-          'The footer of <b style="display:inline">You</b>, drawn as sections separated by hairlines, not boxed cards: a label (sentence case, label role, replaces the uppercase eyebrow), one caption, the controls. No filled action: each section’s button is secondary, because the screen’s one filled action is the form’s Save above. Avatar section, idle. The hint stays (it says that choosing somebody else clears it).',
+          'A <b style="display:inline">You</b> section (it lives on its own page in section 10), drawn as sections separated by hairlines, not boxed cards: a label (sentence case, label role, replaces the uppercase eyebrow), one caption, the controls. In this container the button is secondary; on its own page (section 10) “Save avatar” is that page’s one filled action. Avatar section, idle. The hint stays (it says that choosing somebody else clears it).',
           avatarSect(),
           'You — avatar section',
         ) +
@@ -2028,9 +2087,10 @@
           'After “Save avatar”, what used to appear under the button now opens in a sheet. The address was found: “Is this you?”, the identity, “Yes, this is me” as the one filled action and “Change” as text (it cancels and keeps the field). Copy as built; only the container changes.',
           avatarSect(),
           'Is this you?',
-          `${identityLine}<div class="btnrow"><span class="btn-primary">Yes, this is me</span><span class="btn-quiet">Change</span></div>`,
+          identityLine,
           'You — avatar, confirm sheet',
           false,
+          `<div class="btnrow"><span class="btn-primary">Yes, this is me</span><span class="btn-quiet">Change</span></div>`,
         ) +
         msheet(
           'The check could not run (offline, or the node did not answer): the message, “Save without checking” as the choice to go on (secondary, because it skips the safeguard), and “Cancel” as text. The sheet has no filled action: nothing here is the recommended path.',
@@ -2081,9 +2141,10 @@
           'Turning real purchases on asks in a sheet: the warning in negative text with an icon, “Yes, turn them on” as negative text (it arms paying, it does not pay) and “Cancel” as text. Copy as built; only the container moves.',
           purchSect(false),
           'Turn on real purchases?',
-          `${line('neg', 'With real purchases on, confirming a purchase pays NCG from your account and cannot be undone. Set a low limit first, and try a cheap piece.')}<div class="btnrow"><span class="btn-danger">Yes, turn them on</span><span class="btn-quiet">Cancel</span></div>`,
+          `${line('neg', 'With real purchases on, confirming a purchase pays NCG from your account and cannot be undone. Set a low limit first, and try a cheap piece.')}`,
           'You — purchases, turn-on sheet',
           false,
+          `<div class="btnrow"><span class="btn-danger">Yes, turn them on</span><span class="btn-quiet">Cancel</span></div>`,
         ) +
         mfig(
           'Real purchases ON: the top line is negative text (it states that a purchase spends NCG), the one action is “Turn off real purchases”, which needs no confirmation (it only makes things safer).',
@@ -2154,7 +2215,7 @@
           'Detail — record error',
         );
 
-      // ===== group 10: You as a settings hub (alternate) =====
+      // ===== group 10: You as a settings hub (approved) =====
       const bar4 = (on) => `<div class="barwrap"><div class="bottombar eq">
         ${[
           ['trophy', 'Arena'],
@@ -2241,7 +2302,7 @@
         fig(
           '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20) · entry: app-bar icon</span><br>The entry: a person icon in the app bar, neutral colour (navigation, not the section’s action), beside the roster’s “+”. Roster at the top, then Collection and Upgrade bars. Set the font scale to 1.3× and 2× to see the tight cases (the roster with the season inline, Collection at 2×).',
           `${appBarY('Arena', { season: true, plus: true })}${appBarY('Collection')}${appBarY('Upgrade')}<div class="scroll"><div class="gutter t-caption" style="padding-top:12px;line-height:1.45">Three app bars stacked for comparison; each is the real fixed bar of its section.</div></div>`,
-          'You entry — app-bar icon (option A)',
+          'You entry — app-bar icon',
         ) +
         fig(
           '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The <b style="display:inline">You</b> root as a pushed list: back and title, a hairline list with a one-line state and a chevron per row, no bottom bar (as every pushed screen). Order: who you are, avatar, keystore and purchases, backup, account (only while unpaired, as built).',
@@ -2281,9 +2342,31 @@
         ) +
         fig(
           '<span class="alt" style="background:#f3c9c9;color:#4a1010">NOT CHOSEN · option B</span><br>Option B, a fourth bottom-bar item. Four equal slots at 360 dp are about 87 dp each; at 2× “Collection” (98 dp) does not fit its slot and is clipped, as drawn when you set the font scale to 2×. Three items fit with room (the approved Option 1).',
-          `${sbar('Arena')}<div class="scroll"><div class="gutter t-caption" style="padding-top:12px;line-height:1.45">Set the font scale to 2× to see the clipped label.</div></div>${bar4('Arena')}`,
+          `${sbar('Arena', { noYou: true })}<div class="scroll"><div class="gutter t-caption" style="padding-top:12px;line-height:1.45">Set the font scale to 2× to see the clipped label.</div></div>${bar4('Arena')}`,
           'You entry — fourth tab (option B)',
         );
+
+      // One rule for every form: Save is pinned at the bottom (decision 4). "Remove player" stays in the content, last.
+      ['form-screens', 'you-screens'].forEach((id) =>
+        document.querySelectorAll('#' + id + ' .phone').forEach((ph) => {
+          if (ph.querySelector('.stickybar')) return;
+          // The as-built figure shows today's screen, where Save ends the long page.
+          const cap = ph.closest('figure').querySelector('figcaption b');
+          if (cap && /as built/i.test(cap.textContent)) return;
+          const sc = ph.querySelector('.scroll');
+          const a = sc && sc.querySelector('.actions');
+          const b = a && a.querySelector('.btn-primary');
+          if (!b) return;
+          const bar = document.createElement('div');
+          bar.className = 'stickybar';
+          bar.appendChild(b);
+          sc.after(bar);
+          if (!a.children.length) a.remove();
+          // A dialog dims the whole screen, the pinned Save included.
+          const scrim = sc.querySelector('.scrim');
+          if (scrim) ph.appendChild(scrim);
+        }),
+      );
 
       // ===== page controls =====
       const root = document.documentElement;
