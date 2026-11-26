@@ -101,6 +101,48 @@ with the keyboard open (`Sheet` does nothing special yet; check on a device); fo
 variant of the app bar for task screens; select, checkbox, radio, switch (only when a mockup needs them); restyling
 `ArenaButton`, fields, tabs and chips.
 
+## Step 4 — Section bar (built and seen on the emulator 2026-11-26, `7239382`)
+
+**What exists now**
+
+- `SectionTabs` renders the docked `BottomBar` (icons `trophy`, `grid`, `up`; labels in sentence case, decision 10;
+  same `router.replace`, same no-op on the current section). `SectionFrame` puts a screen above it; the three section
+  routes compose it. The screens lost their `sectionTabs` prop.
+- `BottomBar` pads itself with the bottom (and side) safe-area insets, so the inset goes with it when the keyboard opens.
+- `index`, `collection` and `upgrade` have `animation: 'none'` in the root stack.
+- Green: `npm run verify`.
+
+**Narrower than the plan.** The `AppBar` and the person icon move to the screen steps: each screen has its own title to
+redraw, both Maestro flows use the current roster header, and `/you` does not exist yet.
+
+**Seen on the emulator** (read only): the three sections with the bar, the right tab selected, `arenascout://upgrade` on a
+cold start, no bar on a player's page, back from the roster leaves the app, labels fit at 200 %, the bar gone with the
+keyboard open (the emulator's floating keyboard) and back after it. A frame caught mid-push suggests the player's page
+still animates.
+
+**Section switching, 40 taps** (two runs of 20, with the view tree read before each tap, then at fixed coordinates):
+every tap reached its section in the view tree 6 s later, with 25 to 160 new frames drawn.
+
+**Emulator captures lag.** The first screenshot after a tap often shows the previous frame and a second one the new one,
+with `animation: 'none'` or without it. Two things seen before the 40 taps stay unexplained: a Collection tap that had
+not changed the view tree about 25 s later (once), and a second capture still stale in one run with and one without the
+option. The old top tabs were not measured. **Check section switching on the physical device.**
+
+**Temporary:** the bar is in the new scheme under screens still in the old palette. In the Catalogue the sample bar takes
+the bottom inset inside a screen that already pads it, so it shows an empty band under its labels (debug screen only).
+
+**Not checked:** a docked keyboard, a 360 dp width at 200 %, the Upgrade selection bar and "↑ Top" above the bar, the
+physical device. Maestro was not run: both flows start with `clearState`, which would wipe the emulator's pairing.
+
+## Parere di Fable (advisor) — step 4
+
+Consulted 2026-11-26 before writing: narrow the step to the bar; keep `sectionTabs` as the owner and compose it in the
+routes; hide the inset with the bar; do not run Maestro on the paired emulator. All accepted.
+
+Consulted again on the built step. Verdict: not closed, a missed switch must be told apart from a stale capture. Done: the
+40 taps above, the settled player page, the log corrected, stale comments removed. Not done: the same run on the old top
+tabs (the new bar showed no miss to compare).
+
 ## Parere di Fable (advisor) — step 3
 
 Consulted 2026-11-26 before writing: run the baseline first (done, green); keep the new colours behind an explicit,
