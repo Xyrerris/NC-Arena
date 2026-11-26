@@ -74,8 +74,8 @@ describe('toRowUi', () => {
     const all = rows([2]);
 
     expect(all[0]?.action).toBeNull(); // 1: unlocked on the chain
-    expect(all[1]?.action).toMatchObject({ tick: false, label: 'DROP MY MARK' }); // 2: disputed
-    expect(all[2]?.action).toMatchObject({ tick: true, label: 'I HAVE THIS' }); // 3: missing
+    expect(all[1]?.action).toMatchObject({ tick: false, label: 'Drop my mark' }); // 2: disputed
+    expect(all[2]?.action).toMatchObject({ tick: true, label: 'I have this' }); // 3: missing
   });
 
   it('words the states and tones a dispute as a problem', () => {
@@ -225,7 +225,7 @@ describe('ownership marks', () => {
 
     const ui = toRowUi(rows[0]!, catalog, new Map(), bag);
 
-    expect(ui.items.map((item) => item.ownedText)).toEqual(['IN BAG', 'IN BAG ×3', 'TO FIND']);
+    expect(ui.items.map((item) => item.ownedText)).toEqual(['In bag', 'In bag ×3', 'To find']);
     expect(ui.items.map((item) => item.owned)).toEqual([true, true, false]);
     expect(ui.items[0]?.a11y).toBe('Long Sword +0 · Normal, needs a skill, in bag');
     expect(ui.ownedSummary).toBe('2 of 3 already in your bag');

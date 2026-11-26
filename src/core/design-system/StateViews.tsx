@@ -26,7 +26,8 @@ export interface StateAction {
 }
 
 export interface EmptyStateProps {
-  icon: IconName;
+  /** Left out where the words are enough: a view whose filters leave nothing. */
+  icon?: IconName;
   title: string;
   message: string;
   /** Outlined unless it is the screen's one filled action ("New player" on an empty roster). */
@@ -77,7 +78,7 @@ function StateLayout({
   inline = false,
   testID,
 }: {
-  icon: IconName;
+  icon?: IconName;
   glyphTone: ThemeTone;
   title: string;
   message: string;
@@ -89,7 +90,9 @@ function StateLayout({
 }) {
   const pieces = (
     <>
-      <Icon name={icon} tone={glyphTone} size={GLYPH_SIZE} strokeWidth={GLYPH_STROKE} />
+      {icon === undefined ? null : (
+        <Icon name={icon} tone={glyphTone} size={GLYPH_SIZE} strokeWidth={GLYPH_STROKE} />
+      )}
       <ThemedText variant="titleMedium" tone="primary" align="center" accessibilityRole="header">
         {title}
       </ThemedText>

@@ -14,7 +14,15 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ITEM_CATEGORIES } from '@/core/collection';
-import { ArenaText, SortChip, color, layout, radius, space } from '@/core/design-system';
+import {
+  FilterChip,
+  Icon,
+  ThemedButton,
+  ThemedText,
+  layout,
+  space,
+  useTheme,
+} from '@/core/design-system';
 
 import {
   CATEGORY_LABEL,
@@ -28,15 +36,34 @@ import type { CollectionController } from './useCollection';
 
 type SectionName = 'status' | 'category' | 'stats';
 
-export function FilterPanel({ controller }: { controller: CollectionController }) {
+/**
+ * What is unfolded. The screen holds it: the panel lives in each view's list header, so state of
+ * its own would be lost on every change of view.
+ */
+export function useFilterFold() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<SectionName, boolean>>({
     status: true,
     category: false,
     stats: false,
   });
+  const toggle = (): void => setOpen((current) => !current);
   const toggleSection = (name: SectionName): void =>
     setExpanded((current) => ({ ...current, [name]: !current[name] }));
+  return { open, toggle, expanded, toggleSection };
+}
+
+export type FilterFold = ReturnType<typeof useFilterFold>;
+
+export function FilterPanel({
+  controller,
+  fold,
+}: {
+  controller: CollectionController;
+  fold: FilterFold;
+}) {
+  const { color } = useTheme();
+  const { open, expanded, toggleSection } = fold;
 
   const inCollections = controller.view === 'COLLECTIONS';
   const hasCategories = controller.equipmentTypeOptions.length > 0;
@@ -58,45 +85,44 @@ export function FilterPanel({ controller }: { controller: CollectionController }
           .join(' · ');
 
   return (
-    <View style={styles.panel} testID="collection-filters">
-      <View style={styles.bar}>
+    <View testID="collection-filters">
+      <View style={[styles.bar, { borderBottomColor: color.divider }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${words.filtersTitle}, ${summary}. ${words.filtersToggleA11y(open)}`}
           accessibilityState={{ expanded: open }}
-          onPress={() => setOpen((current) => !current)}
+          onPress={fold.toggle}
           style={styles.barToggle}
           testID="collection-filters-toggle"
         >
-          <ArenaText variant="labelStrong" tone="primary">
-            {`${words.filtersTitle} ${open ? '▾' : '▸'}`}
-          </ArenaText>
-          <ArenaText
-            variant="bodyCaption"
-            tone="subtle"
+          <ThemedText variant="label" tone="primary">
+            {words.filtersTitle}
+          </ThemedText>
+          <ThemedText
+            variant="bodySmall"
+            tone="muted"
             style={styles.summary}
             testID="collection-filters-summary"
           >
             {summary}
-          </ArenaText>
+          </ThemedText>
+          <Fold open={open} />
         </Pressable>
         {controller.filtersChanged ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={words.filtersResetA11y}
-            onPress={controller.onResetFilters}
-            style={styles.reset}
-            testID="collection-filters-reset"
-          >
-            <ArenaText variant="labelStrong" tone="accent">
-              {words.filtersReset}
-            </ArenaText>
-          </Pressable>
+          <View style={styles.reset}>
+            <ThemedButton
+              label={words.filtersReset}
+              accessibilityLabel={words.filtersResetA11y}
+              variant="quiet"
+              onPress={controller.onResetFilters}
+              testID="collection-filters-reset"
+            />
+          </View>
         ) : null}
       </View>
 
       {!open ? null : (
-        <View style={styles.sections}>
+        <View style={{ backgroundColor: color.surface }}>
           {!inCollections ? null : (
             <Section
               name="status"
@@ -109,7 +135,7 @@ export function FilterPanel({ controller }: { controller: CollectionController }
             >
               <View style={styles.chips}>
                 {FILTER_OPTIONS.map((option) => (
-                  <SortChip
+                  <FilterChip
                     key={option.filter}
                     label={option.label}
                     selected={controller.filter === option.filter}
@@ -129,12 +155,12 @@ export function FilterPanel({ controller }: { controller: CollectionController }
               open={expanded.category}
               onToggle={toggleSection}
             >
-              <ArenaText variant="bodyCaption" tone="subtle">
+              <ThemedText variant="bodySmall" tone="muted">
                 {words.categoryHint}
-              </ArenaText>
+              </ThemedText>
               <View style={styles.chips}>
                 {ITEM_CATEGORIES.map((category) => (
-                  <SortChip
+                  <FilterChip
                     key={category}
                     label={CATEGORY_LABEL[category]}
                     selected={controller.categories.has(category)}
@@ -145,14 +171,14 @@ export function FilterPanel({ controller }: { controller: CollectionController }
               </View>
               {!controller.categories.has('EQUIPMENT') ? null : (
                 <View style={styles.nested} testID="collection-equipment-types">
-                  <ArenaText variant="bodyCaption" tone="subtle">
+                  <ThemedText variant="bodySmall" tone="muted">
                     {words.sectionEquipment}
-                  </ArenaText>
+                  </ThemedText>
                   <View style={styles.chips}>
                     {controller.equipmentTypeOptions.map((type) => (
-                      <SortChip
+                      <FilterChip
                         key={type}
-                        label={type.toUpperCase()}
+                        label={type}
                         selected={controller.equipmentTypes.has(type)}
                         onPress={() => controller.onEquipmentType(type)}
                         testID={`collection-equipment-${type}`}
@@ -172,12 +198,12 @@ export function FilterPanel({ controller }: { controller: CollectionController }
               open={expanded.stats}
               onToggle={toggleSection}
             >
-              <ArenaText variant="bodyCaption" tone="subtle">
+              <ThemedText variant="bodySmall" tone="muted">
                 {words.statsHint}
-              </ArenaText>
+              </ThemedText>
               <View style={styles.chips}>
                 {controller.statOptions.map((stat) => (
-                  <SortChip
+                  <FilterChip
                     key={stat}
                     label={stat}
                     selected={controller.stats.has(stat)}
@@ -209,8 +235,9 @@ function Section({
   onToggle: (name: SectionName) => void;
   children: ReactNode;
 }) {
+  const { color } = useTheme();
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, { borderBottomColor: color.divider }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${summary}. ${words.sectionToggleA11y(title, open)}`}
@@ -219,55 +246,58 @@ function Section({
         style={styles.sectionHeader}
         testID={`collection-section-${name}`}
       >
-        <ArenaText variant="labelStrong" tone="body">
-          {`${title} ${open ? '▾' : '▸'}`}
-        </ArenaText>
-        <ArenaText variant="bodyCaption" tone="subtle" style={styles.summary}>
+        <ThemedText variant="label" tone="strong">
+          {title}
+        </ThemedText>
+        <ThemedText variant="bodySmall" tone="muted" style={styles.summary}>
           {summary}
-        </ArenaText>
+        </ThemedText>
+        <Fold open={open} />
       </Pressable>
       {open ? <View style={styles.sectionBody}>{children}</View> : null}
     </View>
   );
 }
 
+const FOLD = 18;
+
+/** The glyph beside a folded line: it points down when what is under it is open. */
+function Fold({ open }: { open: boolean }) {
+  return (
+    <View style={open ? styles.open : undefined}>
+      <Icon name="chevron" tone="muted" size={FOLD} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  panel: {
-    borderWidth: 1,
-    borderColor: color.decorative.hairline,
-    borderRadius: radius.lg,
-    backgroundColor: color.raised,
-  },
-  bar: { flexDirection: 'row', alignItems: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1 },
   barToggle: {
     flex: 1,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     gap: space[8],
     minHeight: layout.minTouchTarget,
-    paddingHorizontal: space[12],
+    paddingHorizontal: layout.screenGutter,
     paddingVertical: space[8],
   },
   summary: { flex: 1 },
-  reset: {
-    minHeight: layout.minTouchTarget,
-    minWidth: layout.minTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: space[12],
-  },
-  sections: { borderTopWidth: 1, borderTopColor: color.decorative.divider },
-  section: { borderBottomWidth: 1, borderBottomColor: color.decorative.divider },
+  reset: { paddingRight: layout.screenGutter },
+  open: { transform: [{ rotate: '90deg' }] },
+  section: { borderBottomWidth: 1 },
   sectionHeader: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     gap: space[8],
     minHeight: layout.minTouchTarget,
-    paddingHorizontal: space[12],
+    paddingHorizontal: layout.screenGutter,
     paddingVertical: space[8],
   },
-  sectionBody: { gap: space[8], paddingHorizontal: space[12], paddingBottom: space[12] },
-  nested: { gap: space[6], paddingTop: space[4] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  sectionBody: {
+    gap: space[4],
+    paddingHorizontal: layout.screenGutter,
+    paddingBottom: space[10],
+  },
+  nested: { gap: space[4], paddingTop: space[4] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
 });

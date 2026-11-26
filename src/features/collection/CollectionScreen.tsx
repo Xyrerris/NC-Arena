@@ -2,8 +2,8 @@
  * The collection tracker (ADR-0044): which of the avatar's collections are unlocked, which are
  * only claimed, which the chain disagrees with, and what is left to find.
  *
- * The header does not scroll with the list, for the roster's reason: it holds controls, and a
- * control inside a recycled list header is a cell that can be recycled while it has focus.
+ * A fixed bar and the three views' tabs; progress, notices, filters and sorts are the header of
+ * each view's list and scroll away with it (redesign, Checkpoint 6).
  *
  * **Two sources, one of them fallible.** The numbers come from the last complete chain read,
  * shown with its age; a refresh that fails says so above a list that is still entirely usable,
@@ -12,19 +12,22 @@
 
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useState, type ReactElement } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import {
-  ArenaButton,
-  ArenaText,
+  AppBar,
+  EmptyState,
+  FilterChip,
+  Meter,
+  Notice,
   ScreenScaffold,
-  SegmentedTabs,
-  SortChip,
-  color,
+  ThemedButton,
+  ThemedText,
+  UnderlineTabs,
   layout,
-  radius,
   space,
+  useTheme,
 } from '@/core/design-system';
 import type {
   Collection,
@@ -35,7 +38,7 @@ import type {
 import { useViewerAvatar } from '@/core/data';
 
 import { CollectionRowItem } from './CollectionRow';
-import { FilterPanel } from './FilterPanel';
+import { FilterPanel, useFilterFold, type FilterFold } from './FilterPanel';
 import { MarketSheet } from './MarketSheet';
 import { OffersView } from './OffersView';
 import { SkillMark } from './SkillMark';
@@ -95,26 +98,22 @@ function SheetGate() {
 
   return (
     <ScreenScaffold applyBottomInset={false}>
-      <View style={styles.top}>
-        <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
-          {words.title}
-        </ArenaText>
-      </View>
+      <AppBar title={words.title} />
       <View style={styles.centred} testID="collection-sheets-state">
         {loaded.status === 'loading' ? (
-          <ArenaText variant="bodySmall" tone="subtle" accessibilityLiveRegion="polite">
+          <ThemedText variant="bodyMessage" tone="muted" accessibilityLiveRegion="polite">
             {words.sheetLoading}
-          </ArenaText>
+          </ThemedText>
         ) : (
           <>
-            <ArenaText variant="bodySmall" tone="negative" align="center">
+            <ThemedText variant="bodyMessage" tone="negative" align="center">
               {loaded.reason === 'OFFLINE'
                 ? words.sheetFailedOffline
                 : loaded.reason === 'MALFORMED'
                   ? words.sheetMalformed
                   : words.sheetFailedOther}
-            </ArenaText>
-            <ArenaButton
+            </ThemedText>
+            <ThemedButton
               label={words.sheetRetry}
               onPress={loaded.retry}
               testID="collection-sheets-retry"
@@ -146,40 +145,46 @@ function CollectionBody({
   // a screen's own modal state, and the sheet reads the market by itself.
   const [marketId, setMarketId] = useState<number | null>(null);
   const closeMarket = useCallback(() => setMarketId(null), []);
+  const fold = useFilterFold();
   const marketCollection =
     marketId === null ? undefined : sheet.find((collection) => collection.id === marketId);
 
+  // An element, not a component: each view's list takes it as its header.
+  const header = <CollectionHeader controller={controller} fold={fold} sampleData={sampleData} />;
+
   return (
     <ScreenScaffold applyBottomInset={false}>
-      <View style={styles.top}>
-        <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
-          {words.title}
-        </ArenaText>
-      </View>
+      <AppBar title={words.title} />
 
       {controller.avatar === null ? (
-        <View style={styles.centred} testID="collection-no-avatar">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {words.noAvatarTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="subtle" align="center">
-            {words.noAvatarBody}
-          </ArenaText>
-          <ArenaButton
-            label={words.noAvatarAction}
-            onPress={openViewer}
-            testID="collection-open-viewer"
-          />
-        </View>
+        <EmptyState
+          testID="collection-no-avatar"
+          icon="users"
+          title={words.noAvatarTitle}
+          message={words.noAvatarBody}
+          action={{
+            label: words.noAvatarAction,
+            primary: true,
+            onPress: openViewer,
+            testID: 'collection-open-viewer',
+          }}
+        />
       ) : (
         <>
-          <CollectionHeader controller={controller} sampleData={sampleData} />
+          <UnderlineTabs
+            tabs={VIEW_TABS}
+            selected={controller.view}
+            onSelect={controller.onView}
+            accessibilityLabel={words.viewsA11y}
+            testID="collection-views"
+          />
           {controller.view === 'COLLECTIONS' ? (
-            <CollectionList controller={controller} onMarket={setMarketId} />
+            <CollectionList controller={controller} header={header} onMarket={setMarketId} />
           ) : controller.view === 'ITEMS' ? (
-            <ItemList controller={controller} />
+            <ItemList controller={controller} header={header} />
           ) : (
             <OffersView
+              header={header}
               controller={controller}
               sheet={sheet}
               catalog={catalog ?? NO_CATALOG}
@@ -206,56 +211,46 @@ function CollectionBody({
 
 function CollectionHeader({
   controller,
+  fold,
   sampleData,
 }: {
   controller: CollectionController;
+  fold: FilterFold;
   sampleData: boolean;
 }) {
   const { header, refresh } = controller;
   return (
-    <View style={styles.header}>
-      {sampleData ? (
-        <ArenaText variant="bodyCaption" tone="accent" testID="collection-sample-note">
-          {words.sampleNote}
-        </ArenaText>
-      ) : null}
+    <View>
+      <View style={styles.status}>
+        {sampleData ? (
+          <Notice text={words.sampleNote} tone="accent" testID="collection-sample-note" />
+        ) : null}
 
-      <Progress header={header} />
-      <ArenaText variant="bodyCaption" tone="subtle" testID="collection-read-label">
-        {header.readLabel}
-      </ArenaText>
-      {header.unknownNote === null ? null : (
-        <ArenaText variant="bodyCaption" tone="negative" testID="collection-unknown-note">
-          {header.unknownNote}
-        </ArenaText>
-      )}
-      <RefreshLine refresh={refresh} onRetry={controller.onRefresh} />
-      {controller.inventoryNote === null ? null : (
-        <ArenaText
-          variant="bodyCaption"
-          tone={controller.inventoryNote.tone}
-          accessibilityLiveRegion="polite"
-          testID="collection-inventory-note"
-        >
-          {controller.inventoryNote.text}
-        </ArenaText>
-      )}
+        <Progress header={header} />
+        <ThemedText variant="bodySmall" tone="muted" testID="collection-read-label">
+          {header.readLabel}
+        </ThemedText>
+        {header.unknownNote === null ? null : (
+          <Notice text={header.unknownNote} tone="negative" testID="collection-unknown-note" />
+        )}
+        <RefreshLine refresh={refresh} onRetry={controller.onRefresh} />
+        {controller.inventoryNote === null ? null : (
+          <Notice
+            text={controller.inventoryNote.text}
+            tone={controller.inventoryNote.tone}
+            live
+            testID="collection-inventory-note"
+          />
+        )}
+      </View>
 
-      <SegmentedTabs
-        tabs={VIEW_TABS}
-        selected={controller.view}
-        onSelect={controller.onView}
-        accessibilityLabel={words.viewsA11y}
-        testID="collection-views"
-      />
-
-      <FilterPanel controller={controller} />
+      <FilterPanel controller={controller} fold={fold} />
 
       {controller.view === 'COLLECTIONS' ? (
-        <>
+        <View style={styles.sorting}>
           <View style={styles.chips}>
             {SORT_OPTIONS.map((option) => (
-              <SortChip
+              <FilterChip
                 key={option.sort}
                 label={option.label}
                 selected={controller.sort === option.sort}
@@ -267,37 +262,26 @@ function CollectionHeader({
           {controller.rows.some((row) => row.items.some((item) => item.needsSkill)) ? (
             <View style={styles.legend} testID="collection-skill-legend">
               <SkillMark shown />
-              <ArenaText variant="bodyCaption" tone="subtle" style={styles.legendText}>
+              <ThemedText variant="bodySmall" tone="muted" style={styles.legendText}>
                 {words.skillLegend}
-              </ArenaText>
+              </ThemedText>
             </View>
           ) : null}
-        </>
+        </View>
       ) : null}
     </View>
   );
 }
 
-/**
- * Two flexed segments rather than a computed width: the ratio is the layout, so there is no
- * percentage to format and nothing to round (ARCHITECTURE.md §2.2).
- */
 function Progress({ header }: { header: CollectionHeaderUi }) {
+  const total = header.unlocked + header.open;
   return (
     <View style={styles.progress}>
-      <ArenaText variant="titleMedium" tone="primary" testID="collection-progress">
+      <ThemedText variant="titleMedium" tone="primary" testID="collection-progress">
         {header.progressLabel}
-      </ArenaText>
-      {header.unlocked + header.open === 0 ? null : (
-        <View
-          style={styles.bar}
-          accessibilityRole="progressbar"
-          accessibilityLabel={header.progressA11y}
-          accessibilityValue={{ min: 0, max: header.unlocked + header.open, now: header.unlocked }}
-        >
-          <View style={[styles.barDone, { flex: header.unlocked }]} />
-          <View style={{ flex: header.open }} />
-        </View>
+      </ThemedText>
+      {total === 0 ? null : (
+        <Meter fraction={header.unlocked / total} accessibilityLabel={header.progressA11y} />
       )}
     </View>
   );
@@ -306,54 +290,34 @@ function Progress({ header }: { header: CollectionHeaderUi }) {
 function RefreshLine({ refresh, onRetry }: { refresh: RefreshUi; onRetry: () => void }) {
   if (refresh.kind === 'idle') return null;
   if (refresh.kind === 'running') {
-    return (
-      <ArenaText
-        variant="bodyCaption"
-        tone="accent"
-        accessibilityLiveRegion="polite"
-        testID="collection-refreshing"
-      >
-        {words.reading}
-      </ArenaText>
-    );
+    return <Notice text={words.reading} tone="accent" live testID="collection-refreshing" />;
   }
   if (refresh.kind === 'noState') {
-    return (
-      <ArenaText variant="bodyCaption" tone="subtle" testID="collection-no-state">
-        {words.noState}
-      </ArenaText>
-    );
+    return <Notice text={words.noState} testID="collection-no-state" />;
   }
   return (
-    <View style={styles.failure}>
-      <ArenaText
-        variant="bodySmall"
-        tone="negative"
-        accessibilityLiveRegion="polite"
-        testID="collection-refresh-error"
-      >
-        {refresh.message}
-      </ArenaText>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={words.retryA11y}
-        onPress={onRetry}
-        style={styles.retry}
-        testID="collection-retry"
-      >
-        <ArenaText variant="labelStrong" tone="accent">
-          {words.retry}
-        </ArenaText>
-      </Pressable>
-    </View>
+    <Notice
+      text={refresh.message}
+      tone="negative"
+      live
+      testID="collection-refresh-error"
+      action={{
+        label: words.retry,
+        accessibilityLabel: words.retryA11y,
+        onPress: onRetry,
+        testID: 'collection-retry',
+      }}
+    />
   );
 }
 
 function CollectionList({
   controller,
+  header,
   onMarket,
 }: {
   controller: CollectionController;
+  header: ReactElement;
   onMarket: (collectionId: number) => void;
 }) {
   return (
@@ -367,23 +331,31 @@ function CollectionList({
       renderItem={({ item }) => (
         <CollectionRowItem row={item} onAction={controller.onTick} onMarket={onMarket} />
       )}
+      ListHeaderComponent={header}
       ListEmptyComponent={
-        <View style={styles.centred} testID="collection-empty">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {words.emptyFilterTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="subtle" align="center">
-            {words.emptyFilterBody}
-          </ArenaText>
-        </View>
+        <EmptyState
+          inline
+          testID="collection-empty"
+          title={words.emptyFilterTitle}
+          message={words.emptyFilterBody}
+        />
       }
+      // A filter that empties the list must not scroll its own panel away.
+      maintainVisibleContentPosition={KEEP_OFFSET}
       contentContainerStyle={styles.list}
       testID="collection-list"
     />
   );
 }
 
-function ItemList({ controller }: { controller: CollectionController }) {
+function ItemList({
+  controller,
+  header,
+}: {
+  controller: CollectionController;
+  header: ReactElement;
+}) {
+  const narrowed = controller.stats.size > 0;
   return (
     <FlashList
       data={controller.itemLines}
@@ -391,24 +363,26 @@ function ItemList({ controller }: { controller: CollectionController }) {
       getItemType={(line) => line.kind}
       renderItem={({ item }) => <ItemLine line={item} />}
       ListHeaderComponent={
-        controller.unlistedSlots === 0 ? null : (
-          <View style={styles.itemHeading}>
-            <ArenaText variant="bodyCaption" tone="subtle" testID="collection-unlisted-note">
-              {words.unlistedNote(controller.unlistedSlots)}
-            </ArenaText>
-          </View>
-        )
-      }
-      ListEmptyComponent={
-        <View style={styles.centred} testID="collection-items-empty">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {controller.stats.size > 0 ? words.emptyFilterTitle : words.emptyItemsTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="subtle" align="center">
-            {controller.stats.size > 0 ? words.emptyFilterBody : words.emptyItemsBody}
-          </ArenaText>
+        <View>
+          {header}
+          {controller.unlistedSlots === 0 ? null : (
+            <View style={styles.itemHeading}>
+              <ThemedText variant="bodySmall" tone="muted" testID="collection-unlisted-note">
+                {words.unlistedNote(controller.unlistedSlots)}
+              </ThemedText>
+            </View>
+          )}
         </View>
       }
+      ListEmptyComponent={
+        <EmptyState
+          inline
+          testID="collection-items-empty"
+          title={narrowed ? words.emptyFilterTitle : words.emptyItemsTitle}
+          message={narrowed ? words.emptyFilterBody : words.emptyItemsBody}
+        />
+      }
+      maintainVisibleContentPosition={KEEP_OFFSET}
       contentContainerStyle={styles.list}
       testID="collection-item-list"
     />
@@ -416,53 +390,42 @@ function ItemList({ controller }: { controller: CollectionController }) {
 }
 
 function ItemLine({ line }: { line: ItemLineUi }) {
+  const { color } = useTheme();
   if (line.kind === 'heading') {
     return (
       <View style={styles.itemHeading}>
-        <ArenaText variant="labelSmall" tone="accent" accessibilityRole="header">
+        <ThemedText variant="labelSmall" tone="accent" accessibilityRole="header">
           {line.text}
-        </ArenaText>
+        </ThemedText>
       </View>
     );
   }
   return (
-    <View style={styles.itemLine} testID={`collection-item-${line.itemId}`}>
-      <ArenaText variant="bodyMedium" tone="body">
+    <View
+      style={[styles.itemLine, { borderBottomColor: color.divider }]}
+      testID={`collection-item-${line.itemId}`}
+    >
+      <ThemedText variant="bodyMedium" tone="primary">
         {line.text}
-      </ArenaText>
+      </ThemedText>
       {line.detail === undefined ? null : (
-        <ArenaText variant="bodyCaption" tone="subtle">
+        <ThemedText variant="bodySmall" tone="muted">
           {line.detail}
-        </ArenaText>
+        </ThemedText>
       )}
     </View>
   );
 }
 
+const KEEP_OFFSET = { disabled: true } as const;
+
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: layout.screenGutter, paddingTop: space[6], gap: space[12] },
-  header: { paddingHorizontal: layout.screenGutter, paddingTop: space[12], gap: space[8] },
+  status: { paddingHorizontal: layout.screenGutter, paddingVertical: space[10], gap: space[6] },
   progress: { gap: space[8] },
-  bar: {
-    flexDirection: 'row',
-    height: space[8],
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-    backgroundColor: color.decorative.fill,
-  },
-  barDone: { backgroundColor: color.accent },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  sorting: { paddingHorizontal: layout.screenGutter, paddingVertical: space[6] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
   legendText: { flex: 1 },
-  failure: {
-    flexDirection: 'row',
-    // Wraps rather than shrinks: at 200 % font scale the sentence and the button cannot share a line.
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-  },
-  retry: { minHeight: layout.minTouchTarget, justifyContent: 'center' },
   list: { paddingBottom: space[40] },
   centred: {
     flex: 1,
@@ -478,5 +441,6 @@ const styles = StyleSheet.create({
     paddingVertical: space[8],
     minHeight: layout.minTouchTarget,
     justifyContent: 'center',
+    borderBottomWidth: 1,
   },
 });

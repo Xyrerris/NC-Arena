@@ -25,7 +25,7 @@ import {
 } from '@/core/collection';
 import { timeSince, type AvatarInventory, type Holdings } from '@/core/common';
 import type { StoredChainRead } from '@/core/data';
-import type { Tone } from '@/core/design-system';
+import type { ThemeTone } from '@/core/design-system';
 
 import { canSearchMarket, marketPieces } from './marketUiState';
 import { collectionStrings as words } from './strings';
@@ -93,7 +93,7 @@ export const filterSummary = (selection: {
   return parts.join(' · ');
 };
 
-const STATUS: Record<CollectionStatus, { label: string; tone: Tone }> = {
+const STATUS: Record<CollectionStatus, { label: string; tone: ThemeTone }> = {
   UNLOCKED: { label: words.statusUnlocked, tone: 'accent' },
   CLAIMED: { label: words.statusClaimed, tone: 'subtle' },
   DISPUTED: { label: words.statusDisputed, tone: 'negative' },
@@ -113,7 +113,7 @@ export interface CollectionRowUi {
   readonly collectionId: number;
   readonly title: string;
   readonly statusLabel: string;
-  readonly statusTone: Tone;
+  readonly statusTone: ThemeTone;
   readonly itemCountLabel: string;
   /** One line per piece the collection asks for, in the sheet's order. */
   readonly items: readonly RequirementUi[];

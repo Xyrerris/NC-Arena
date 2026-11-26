@@ -9,7 +9,7 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ArenaButton, ArenaText, color, layout, space } from '@/core/design-system';
+import { Icon, ThemedButton, ThemedText, layout, space, useTheme } from '@/core/design-system';
 
 import type { CollectionRowUi } from './collectionUiState';
 import { SkillMark } from './SkillMark';
@@ -21,39 +21,46 @@ export interface CollectionRowProps {
   onMarket?: (collectionId: number) => void;
 }
 
+const CHECK = 14;
+const CHECK_STROKE = 2.4;
+
 function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
+  const { color } = useTheme();
   return (
-    <View style={styles.row} testID={`collection-row-${row.collectionId}`}>
+    <View
+      style={[styles.row, { borderBottomColor: color.divider }]}
+      testID={`collection-row-${row.collectionId}`}
+    >
       <View style={styles.titleLine}>
-        <ArenaText variant="titleMedium" tone="primary">
+        <ThemedText variant="titleMedium" tone="primary">
           {row.title}
-        </ArenaText>
-        <ArenaText variant="numericSmall" tone="subtle">
+        </ThemedText>
+        <ThemedText variant="numericSmall" tone="muted">
           {row.itemCountLabel}
-        </ArenaText>
+        </ThemedText>
       </View>
 
-      <ArenaText
-        variant="bodySmall"
+      <ThemedText
+        variant="bodyMessage"
         tone={row.statusTone}
         testID={`collection-status-${row.collectionId}`}
       >
         {row.statusLabel}
-      </ArenaText>
+      </ThemedText>
 
-      <ArenaText variant="bodyCaption" tone="subtle">
+      <ThemedText variant="bodySmall" tone="muted">
         {row.bonusText}
-      </ArenaText>
+      </ThemedText>
       {row.ownedSummary === null ? null : (
-        <ArenaText
-          variant="bodySmall"
-          tone="accent"
+        <ThemedText
+          variant="label"
+          tone="primary"
           testID={`collection-owned-summary-${row.collectionId}`}
         >
           {row.ownedSummary}
-        </ArenaText>
+        </ThemedText>
       )}
-      <View style={styles.items}>
+      <View>
         {row.items.map((item) => (
           <View
             key={item.key}
@@ -63,51 +70,58 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
             testID={`collection-requirement-${row.collectionId}-${item.key}`}
           >
             <SkillMark shown={item.needsSkill} />
-            <ArenaText variant="numericSmall" tone="subtle" style={styles.itemText}>
+            <ThemedText variant="numericSmall" tone="muted" style={styles.itemText}>
               {item.label}
-            </ArenaText>
+            </ThemedText>
             {item.ownedText === null ? null : (
-              <ArenaText
-                variant="numericSmall"
-                tone={item.owned ? 'accent' : 'subtle'}
-                testID={`collection-owned-${row.collectionId}-${item.key}`}
-              >
-                {item.ownedText}
-              </ArenaText>
+              <View style={styles.owned}>
+                {item.owned ? (
+                  <Icon name="check" tone="accent" size={CHECK} strokeWidth={CHECK_STROKE} />
+                ) : null}
+                <ThemedText
+                  variant="labelSmall"
+                  tone={item.owned ? 'primary' : 'muted'}
+                  testID={`collection-owned-${row.collectionId}-${item.key}`}
+                >
+                  {item.ownedText}
+                </ThemedText>
+              </View>
             )}
           </View>
         ))}
       </View>
 
       {row.marketNote === null ? null : (
-        <ArenaText
-          variant="bodyCaption"
-          tone="subtle"
+        <ThemedText
+          variant="bodySmall"
+          tone="muted"
           testID={`collection-market-note-${row.collectionId}`}
         >
           {row.marketNote}
-        </ArenaText>
+        </ThemedText>
       )}
 
-      {row.market === null || onMarket === undefined ? null : (
-        <ArenaButton
-          label={row.market.label}
-          accessibilityLabel={row.market.a11y}
-          variant="secondary"
-          onPress={() => onMarket(row.collectionId)}
-          testID={`collection-market-${row.collectionId}`}
-        />
-      )}
+      <View style={styles.actions}>
+        {row.market === null || onMarket === undefined ? null : (
+          <ThemedButton
+            label={row.market.label}
+            accessibilityLabel={row.market.a11y}
+            variant="secondary"
+            onPress={() => onMarket(row.collectionId)}
+            testID={`collection-market-${row.collectionId}`}
+          />
+        )}
 
-      {row.action === null ? null : (
-        <ArenaButton
-          label={row.action.label}
-          accessibilityLabel={row.action.a11y}
-          variant="secondary"
-          onPress={() => onAction(row.collectionId, row.action?.tick ?? false)}
-          testID={`collection-action-${row.collectionId}`}
-        />
-      )}
+        {row.action === null ? null : (
+          <ThemedButton
+            label={row.action.label}
+            accessibilityLabel={row.action.a11y}
+            variant="quiet"
+            onPress={() => onAction(row.collectionId, row.action?.tick ?? false)}
+            testID={`collection-action-${row.collectionId}`}
+          />
+        )}
+      </View>
     </View>
   );
 }
@@ -116,22 +130,28 @@ export const CollectionRowItem = memo(CollectionRowView);
 
 const styles = StyleSheet.create({
   row: {
-    marginHorizontal: layout.screenGutter,
-    paddingVertical: space[12],
+    paddingHorizontal: layout.screenGutter,
+    paddingVertical: space[14],
     borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
     gap: space[6],
   },
-  items: { gap: space[2] },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space[8], paddingVertical: space[4] },
   // Takes the rest of the line and wraps inside it, so a long name at 200 % font scale grows the
   // row downward instead of pushing the mark off the edge.
   itemText: { flex: 1 },
+  owned: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space[16],
+    paddingTop: space[4],
+  },
   titleLine: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: space[8],
+    gap: space[10],
   },
 });

@@ -17,15 +17,24 @@ const CHECK_STROKE = 2.4;
 
 export interface FilterChipProps {
   label: string;
+  /** Said instead of `label` when the visible word alone does not say what it acts on. */
+  accessibilityLabel?: string;
   selected: boolean;
   onPress: () => void;
   testID?: string;
 }
 
-export function FilterChip({ label, selected, onPress, testID }: FilterChipProps) {
+export function FilterChip({
+  label,
+  accessibilityLabel,
+  selected,
+  onPress,
+  testID,
+}: FilterChipProps) {
   const { color } = useTheme();
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}

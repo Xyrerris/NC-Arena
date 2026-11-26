@@ -271,16 +271,33 @@ describe('CollectionScreen', () => {
 
     // The filters start folded, with a line saying what narrows the list.
     expect(screen.queryByTestId('collection-filter-UNLOCKED')).toBeNull();
-    expect(text('collection-filters-summary')).toBe('OPEN');
+    expect(text('collection-filters-summary')).toBe('Open');
 
     await press('collection-filters-toggle');
     await press('collection-filter-UNLOCKED');
     expect(listedIds()).toEqual([1]);
-    expect(text('collection-filters-summary')).toBe('UNLOCKED');
+    expect(text('collection-filters-summary')).toBe('Unlocked');
 
     await press('collection-filter-DISPUTED');
     expect(listedIds()).toEqual([]);
     expect(screen.getByTestId('collection-empty')).toBeTruthy();
+  });
+
+  it('keeps the filter panel as it was across a change of view', async () => {
+    makeViewerWithAvatar();
+    await mount();
+    await press('collection-filters-toggle');
+    await press('collection-section-stats');
+
+    await act(async () => {
+      fireEvent.press(screen.getByText(words.viewItems));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByText(words.viewCollections));
+    });
+
+    // The panel is part of each view's list header; what is unfolded belongs to the screen.
+    expect(screen.getByTestId('collection-stat-ATK')).toBeTruthy();
   });
 
   it('filters by the stats a collection rewards, all of them at once', async () => {
@@ -291,7 +308,7 @@ describe('CollectionScreen', () => {
     await press('collection-section-stats');
     await press('collection-stat-ATK');
     expect(listedIds()).toEqual([2, 3]);
-    expect(text('collection-filters-summary')).toBe('OPEN · ATK');
+    expect(text('collection-filters-summary')).toBe('Open · ATK');
 
     // 1 gives ATK and DEF but is unlocked, so the open list holds nothing with both.
     await press('collection-stat-DEF');
@@ -871,7 +888,7 @@ describe('CollectionScreen', () => {
       // Another category widens the list rather than narrowing it.
       await press('collection-category-GRIMOIRE');
       expect([...listedIds()].sort()).toEqual([4, 5, 6]);
-      expect(text('collection-filters-summary')).toBe('OPEN · GRIMOIRE · COSTUME');
+      expect(text('collection-filters-summary')).toBe('Open · Grimoire · Costume');
 
       await press('collection-category-COSTUME');
       await press('collection-category-GRIMOIRE');
@@ -882,12 +899,12 @@ describe('CollectionScreen', () => {
       expect([...listedIds()].sort()).toEqual([2, 3]);
       await press('collection-equipment-Armor');
       expect(listedIds()).toEqual([3]);
-      expect(text('collection-filters-summary')).toBe('OPEN · EQUIPMENT (Armor)');
+      expect(text('collection-filters-summary')).toBe('Open · Equipment (Armor)');
 
       // Reset puts everything back, and the line goes back to saying only the status.
       await press('collection-filters-reset');
       expect([...listedIds()].sort()).toEqual([2, 3, 4, 5, 6]);
-      expect(text('collection-filters-summary')).toBe('OPEN');
+      expect(text('collection-filters-summary')).toBe('Open');
       expect(screen.queryByTestId('collection-filters-reset')).toBeNull();
     });
 

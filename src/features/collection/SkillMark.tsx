@@ -9,12 +9,15 @@
 
 import { StyleSheet, View } from 'react-native';
 
-import { color, space } from '@/core/design-system';
+import { space, useTheme } from '@/core/design-system';
 
 export function SkillMark({ shown }: { shown: boolean }) {
+  const { color } = useTheme();
   return (
     <View style={styles.box} importantForAccessibility="no-hide-descendants">
-      {shown ? <View style={styles.diamond} testID="skill-mark" /> : null}
+      {shown ? (
+        <View style={[styles.diamond, { backgroundColor: color.accent }]} testID="skill-mark" />
+      ) : null}
     </View>
   );
 }
@@ -22,10 +25,5 @@ export function SkillMark({ shown }: { shown: boolean }) {
 const styles = StyleSheet.create({
   // Wide enough for the rotated square's corners; the same box with or without the mark.
   box: { width: space[12], alignItems: 'center', justifyContent: 'center' },
-  diamond: {
-    width: space[6],
-    height: space[6],
-    backgroundColor: color.accent,
-    transform: [{ rotate: '45deg' }],
-  },
+  diamond: { width: space[6], height: space[6], transform: [{ rotate: '45deg' }] },
 });

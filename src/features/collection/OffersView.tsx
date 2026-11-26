@@ -8,8 +8,8 @@
  */
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useMemo, useRef, useState, type ReactElement } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type {
   Collection,
@@ -18,13 +18,17 @@ import type {
   OtherItemCatalog,
 } from '@/core/collection';
 import {
-  ArenaButton,
-  ArenaText,
-  ProgressBar,
-  SortChip,
-  color,
+  STACK_FONT_SCALE,
+  EmptyState,
+  FilterChip,
+  Meter,
+  Notice,
+  SelectToggle,
+  ThemedButton,
+  ThemedText,
   layout,
   space,
+  useTheme,
 } from '@/core/design-system';
 import type { Planet } from '@/core/model';
 import { BatchSheet } from '@/core/purchase/BatchSheet';
@@ -55,12 +59,25 @@ export interface OffersViewProps {
   /** What raising a piece costs; null when the sheet was not read, and then only exact levels are offers. */
   costs: EnhancementCosts | null;
   planet: Planet;
+  /** The screen's progress, notices and filters: this view's list opens with them. */
+  header: ReactElement;
 }
 
 /** How far down the list is scrolled before the way back to the top is offered. */
 const SHOW_TOP_BUTTON_AFTER = 600;
 
-export function OffersView({ controller, sheet, catalog, others, costs, planet }: OffersViewProps) {
+export function OffersView({
+  controller,
+  sheet,
+  catalog,
+  others,
+  costs,
+  planet,
+  header,
+}: OffersViewProps) {
+  const { color } = useTheme();
+  // Past this scale the Select control goes under the offer, which keeps the whole width.
+  const stacked = useWindowDimensions().fontScale >= STACK_FONT_SCALE;
   const { offerIds, holdings } = controller;
   const offerCollections = useMemo(() => collectionsById(sheet, offerIds), [sheet, offerIds]);
   const { targets, unsearchable, toRaise } = useMemo(
@@ -145,282 +162,292 @@ export function OffersView({ controller, sheet, catalog, others, costs, planet }
     withoutOffer: offers.result.withoutOffer.length,
   });
 
-  if (targets.length === 0 && unsearchable === 0 && toRaise === 0) {
-    return (
-      <View style={styles.centred} testID="offers-empty">
-        <ArenaText variant="titleMedium" tone="primary" align="center">
-          {words.offersNothingToFind}
-        </ArenaText>
-        <ArenaText variant="bodySmall" tone="subtle" align="center">
-          {words.offersNothingToFindBody}
-        </ArenaText>
-      </View>
-    );
-  }
+  const nothingToFind = targets.length === 0 && unsearchable === 0 && toRaise === 0;
+
+  const listHeader = (
+    <View>
+      {header}
+      {nothingToFind ? null : (
+        <View style={styles.header}>
+          <ThemedText variant="bodySmall" tone="muted" testID="offers-intro">
+            {words.offersIntro(targets.length, offerCollections.length)}
+          </ThemedText>
+          {holdings === null ? (
+            <Notice text={words.offersNoInventory} tone="negative" testID="offers-no-inventory" />
+          ) : null}
+          {toRaise === 0 ? null : (
+            <Notice text={words.offersToRaise(toRaise)} tone="accent" testID="offers-to-raise" />
+          )}
+          {unsearchable === 0 ? null : (
+            <Notice text={words.offersUnsearchable(unsearchable)} testID="offers-unsearchable" />
+          )}
+
+          <View style={styles.actions}>
+            {offers.phase === 'running' ? (
+              <ThemedButton
+                label={words.offersStop}
+                accessibilityLabel={words.offersStopA11y}
+                variant="secondary"
+                onPress={offers.stop}
+                testID="offers-stop"
+              />
+            ) : (
+              // Filled only before the first read: after it, the filled action is Buy.
+              <ThemedButton
+                label={offers.phase === 'idle' ? words.offersFind : words.offersAgain}
+                accessibilityLabel={
+                  offers.phase === 'idle' ? words.offersFindA11y : words.offersAgainA11y
+                }
+                variant={offers.phase === 'idle' ? 'primary' : 'secondary'}
+                disabled={targets.length === 0}
+                onPress={offers.start}
+                testID="offers-find"
+              />
+            )}
+          </View>
+
+          {offers.phase === 'running' && offers.total > 0 ? (
+            <Meter
+              fraction={offers.done / offers.total}
+              accessibilityLabel={words.offersProgressA11y(offers.done, offers.total)}
+              testID="offers-progress"
+            />
+          ) : null}
+          {status === null ? null : (
+            <Notice text={status} tone="accent" live testID="offers-status" />
+          )}
+          {allRows.length === 0 ? null : (
+            <View style={styles.chips}>
+              <FilterChip
+                label={words.offersSortPrice}
+                accessibilityLabel={words.offersSortPriceA11y}
+                selected={sort === 'price'}
+                onPress={() => setSort('price')}
+                testID="offers-sort-price"
+              />
+              <FilterChip
+                label={words.offersSortLevel}
+                accessibilityLabel={words.offersSortLevelA11y}
+                selected={sort === 'level'}
+                onPress={() => setSort('level')}
+                testID="offers-sort-level"
+              />
+              <FilterChip
+                label={words.offersSortSaving}
+                accessibilityLabel={words.offersSortSavingA11y}
+                selected={sort === 'saving'}
+                onPress={() => setSort('saving')}
+                testID="offers-sort-saving"
+              />
+              <FilterChip
+                label={words.offersUnderStandard}
+                accessibilityLabel={words.offersUnderStandardA11y}
+                selected={underStandard}
+                onPress={() => setUnderStandard((now) => !now)}
+                testID="offers-under-standard"
+              />
+            </View>
+          )}
+          {levels.length < 2 ? null : (
+            <View style={styles.chips}>
+              <FilterChip
+                label={words.offersLevelAll}
+                accessibilityLabel={words.offersLevelAllA11y}
+                selected={level === null}
+                onPress={() => setLevelFilter(null)}
+                testID="offers-level-all"
+              />
+              {levels.map((value) => (
+                <FilterChip
+                  key={value}
+                  label={words.offersLevelChip(value)}
+                  accessibilityLabel={words.offersLevelChipA11y(value)}
+                  selected={level === value}
+                  onPress={() => setLevelFilter(value)}
+                  testID={`offers-level-${value}`}
+                />
+              ))}
+            </View>
+          )}
+          {underStandard && allRows.length > 0 && rows.length === 0 ? (
+            <Notice text={words.offersUnderStandardNone} testID="offers-under-standard-none" />
+          ) : null}
+          {dearCount === 0 ? null : (
+            <Notice
+              text={words.offersOverpriced(dearCount, showDear)}
+              testID="offers-overpriced"
+              action={{
+                label: showDear ? words.offersOverpricedHide : words.offersOverpricedShow,
+                accessibilityLabel: showDear
+                  ? words.offersOverpricedHideA11y
+                  : words.offersOverpricedShowA11y,
+                onPress: () => setShowDear((now) => !now),
+                testID: 'offers-overpriced-toggle',
+              }}
+            />
+          )}
+          {offers.failed > 0 && offers.phase !== 'running' ? (
+            <Notice
+              text={words.offersFailed(offers.failed)}
+              tone="negative"
+              testID="offers-failed"
+              action={{
+                label: words.offersRetryFailed,
+                accessibilityLabel: words.offersRetryFailedA11y,
+                onPress: offers.retryFailed,
+                testID: 'offers-retry-failed',
+              }}
+            />
+          ) : null}
+        </View>
+      )}
+    </View>
+  );
 
   return (
     <View style={styles.fill}>
-      <FlashList
-        ref={listRef}
-        onScroll={(event) => {
-          const down = event.nativeEvent.contentOffset.y > SHOW_TOP_BUTTON_AFTER;
-          setFarDown((current) => (current === down ? current : down));
-        }}
-        scrollEventThrottle={100}
-        data={rows}
-        extraData={selected}
-        keyExtractor={(row) => row.offer.key}
-        renderItem={({ item }) => {
-          const isSelected = selected.has(item.offer.key);
-          return (
-            <View style={styles.row}>
-              <Pressable
-                style={styles.rowBody}
-                accessibilityRole="button"
-                accessibilityLabel={words.purchaseReviewA11y(item.ui.a11y)}
-                onPress={() => setOpen(item)}
-                testID={`offer-row-${item.offer.key}`}
+      <View style={styles.fill}>
+        <FlashList
+          ref={listRef}
+          onScroll={(event) => {
+            const down = event.nativeEvent.contentOffset.y > SHOW_TOP_BUTTON_AFTER;
+            setFarDown((current) => (current === down ? current : down));
+          }}
+          scrollEventThrottle={100}
+          data={nothingToFind ? [] : rows}
+          extraData={selected}
+          keyExtractor={(row) => row.offer.key}
+          renderItem={({ item }) => {
+            const isSelected = selected.has(item.offer.key);
+            return (
+              <View
+                style={[
+                  styles.row,
+                  stacked && styles.rowStacked,
+                  { borderBottomColor: color.divider },
+                  isSelected && { backgroundColor: color.accentWashFaint },
+                ]}
               >
-                <View style={styles.rowTop}>
-                  <ArenaText variant="bodyMedium" tone="primary" style={styles.rowTitle}>
+                {isSelected ? (
+                  <View style={[styles.edge, { backgroundColor: color.accent }]} />
+                ) : null}
+                <Pressable
+                  style={stacked ? styles.rowBodyStacked : styles.rowBody}
+                  accessibilityRole="button"
+                  accessibilityLabel={words.purchaseReviewA11y(item.ui.a11y)}
+                  onPress={() => setOpen(item)}
+                  testID={`offer-row-${item.offer.key}`}
+                >
+                  <ThemedText variant="titleMedium" tone="primary">
                     {item.ui.title}
-                  </ArenaText>
-                  <ArenaText
-                    variant="titleMedium"
+                  </ThemedText>
+                  <ThemedText
+                    variant="numericMedium"
                     tone="primary"
                     testID={`offer-price-${item.offer.key}`}
                   >
                     {item.ui.price}
-                  </ArenaText>
-                </View>
-                <ArenaText variant="bodyCaption" tone="subtle">
-                  {item.ui.detail}
-                </ArenaText>
-              </Pressable>
-              <SortChip
-                label={isSelected ? words.offersSelected : words.offersSelect}
-                accessibilityLabel={
-                  isSelected
-                    ? words.offersUnselectA11y(item.piece.label)
-                    : words.offersSelectA11y(item.piece.label)
-                }
-                selected={isSelected}
-                onPress={() => toggle(item.offer.key)}
-                testID={`offer-select-${item.offer.key}`}
+                  </ThemedText>
+                  <ThemedText variant="bodySmall" tone="muted">
+                    {item.ui.detail}
+                  </ThemedText>
+                </Pressable>
+                <SelectToggle
+                  label={isSelected ? words.offersSelected : words.offersSelect}
+                  accessibilityLabel={
+                    isSelected
+                      ? words.offersUnselectA11y(item.piece.label)
+                      : words.offersSelectA11y(item.piece.label)
+                  }
+                  selected={isSelected}
+                  onPress={() => toggle(item.offer.key)}
+                  testID={`offer-select-${item.offer.key}`}
+                />
+              </View>
+            );
+          }}
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={
+            nothingToFind ? (
+              <EmptyState
+                inline
+                testID="offers-empty"
+                title={words.offersNothingToFind}
+                message={words.offersNothingToFindBody}
+              />
+            ) : null
+          }
+          // A sort or a level must not scroll the controls that made it off the screen.
+          maintainVisibleContentPosition={KEEP_OFFSET}
+          contentContainerStyle={styles.list}
+          testID="offers-list"
+        />
+        {farDown ? (
+          <View style={styles.toTop} pointerEvents="box-none">
+            <View style={{ backgroundColor: color.background }}>
+              <ThemedButton
+                label={words.offersToTop}
+                accessibilityLabel={words.offersToTopA11y}
+                variant="secondary"
+                onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+                testID="offers-to-top"
               />
             </View>
-          );
-        }}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <ArenaText variant="bodyCaption" tone="subtle" testID="offers-intro">
-              {words.offersIntro(targets.length, offerCollections.length)}
-            </ArenaText>
-            {holdings === null ? (
-              <ArenaText variant="bodyCaption" tone="negative" testID="offers-no-inventory">
-                {words.offersNoInventory}
-              </ArenaText>
-            ) : null}
-            {toRaise === 0 ? null : (
-              <ArenaText variant="bodyCaption" tone="accent" testID="offers-to-raise">
-                {words.offersToRaise(toRaise)}
-              </ArenaText>
-            )}
-            {unsearchable === 0 ? null : (
-              <ArenaText variant="bodyCaption" tone="subtle" testID="offers-unsearchable">
-                {words.offersUnsearchable(unsearchable)}
-              </ArenaText>
-            )}
-
-            <View style={styles.actions}>
-              {offers.phase === 'running' ? (
-                <ArenaButton
-                  label={words.offersStop}
-                  accessibilityLabel={words.offersStopA11y}
-                  variant="secondary"
-                  onPress={offers.stop}
-                  testID="offers-stop"
-                />
-              ) : (
-                <ArenaButton
-                  label={offers.phase === 'idle' ? words.offersFind : words.offersAgain}
-                  accessibilityLabel={
-                    offers.phase === 'idle' ? words.offersFindA11y : words.offersAgainA11y
-                  }
-                  disabled={targets.length === 0}
-                  onPress={offers.start}
-                  testID="offers-find"
-                />
-              )}
-            </View>
-
-            {offers.phase === 'running' && offers.total > 0 ? (
-              <ProgressBar
-                fraction={offers.done / offers.total}
-                accessibilityLabel={words.offersProgressA11y(offers.done, offers.total)}
-                testID="offers-progress"
-              />
-            ) : null}
-            {status === null ? null : (
-              <ArenaText
-                variant="bodySmall"
-                tone="accent"
-                accessibilityLiveRegion="polite"
-                testID="offers-status"
-              >
-                {status}
-              </ArenaText>
-            )}
-            {allRows.length === 0 ? null : (
-              <View style={styles.actions}>
-                <SortChip
-                  label={words.offersSortPrice}
-                  accessibilityLabel={words.offersSortPriceA11y}
-                  selected={sort === 'price'}
-                  onPress={() => setSort('price')}
-                  testID="offers-sort-price"
-                />
-                <SortChip
-                  label={words.offersSortLevel}
-                  accessibilityLabel={words.offersSortLevelA11y}
-                  selected={sort === 'level'}
-                  onPress={() => setSort('level')}
-                  testID="offers-sort-level"
-                />
-                <SortChip
-                  label={words.offersSortSaving}
-                  accessibilityLabel={words.offersSortSavingA11y}
-                  selected={sort === 'saving'}
-                  onPress={() => setSort('saving')}
-                  testID="offers-sort-saving"
-                />
-                <SortChip
-                  label={words.offersUnderStandard}
-                  accessibilityLabel={words.offersUnderStandardA11y}
-                  selected={underStandard}
-                  onPress={() => setUnderStandard((now) => !now)}
-                  testID="offers-under-standard"
-                />
-              </View>
-            )}
-            {levels.length < 2 ? null : (
-              <View style={styles.actions}>
-                <SortChip
-                  label={words.offersLevelAll}
-                  accessibilityLabel={words.offersLevelAllA11y}
-                  selected={level === null}
-                  onPress={() => setLevelFilter(null)}
-                  testID="offers-level-all"
-                />
-                {levels.map((value) => (
-                  <SortChip
-                    key={value}
-                    label={words.offersLevelChip(value)}
-                    accessibilityLabel={words.offersLevelChipA11y(value)}
-                    selected={level === value}
-                    onPress={() => setLevelFilter(value)}
-                    testID={`offers-level-${value}`}
-                  />
-                ))}
-              </View>
-            )}
-            {underStandard && allRows.length > 0 && rows.length === 0 ? (
-              <ArenaText variant="bodySmall" tone="subtle" testID="offers-under-standard-none">
-                {words.offersUnderStandardNone}
-              </ArenaText>
-            ) : null}
-            {dearCount === 0 ? null : (
-              <View style={styles.actions}>
-                <ArenaText variant="bodySmall" tone="subtle" testID="offers-overpriced">
-                  {words.offersOverpriced(dearCount, showDear)}
-                </ArenaText>
-                <ArenaButton
-                  label={showDear ? words.offersOverpricedHide : words.offersOverpricedShow}
-                  accessibilityLabel={
-                    showDear ? words.offersOverpricedHideA11y : words.offersOverpricedShowA11y
-                  }
-                  variant="secondary"
-                  onPress={() => setShowDear((now) => !now)}
-                  testID="offers-overpriced-toggle"
-                />
-              </View>
-            )}
-            {offers.failed > 0 && offers.phase !== 'running' ? (
-              <View style={styles.actions}>
-                <ArenaText variant="bodySmall" tone="negative" testID="offers-failed">
-                  {words.offersFailed(offers.failed)}
-                </ArenaText>
-                <ArenaButton
-                  label={words.offersRetryFailed}
-                  accessibilityLabel={words.offersRetryFailedA11y}
-                  variant="secondary"
-                  onPress={offers.retryFailed}
-                  testID="offers-retry-failed"
-                />
-              </View>
-            ) : null}
           </View>
-        }
-        contentContainerStyle={styles.list}
-        testID="offers-list"
-      />
-      {farDown ? (
-        <View style={styles.toTop} pointerEvents="box-none">
-          <ArenaButton
-            label={words.offersToTop}
-            accessibilityLabel={words.offersToTopA11y}
-            variant="secondary"
-            onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
-            testID="offers-to-top"
-          />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
       {summary === null ? null : (
-        <View style={styles.bar} testID="offers-bar">
-          <ArenaText
+        // Every line at every font scale: the sheets that follow do not show them yet.
+        <View
+          style={[styles.bar, { backgroundColor: color.raised, borderTopColor: color.divider }]}
+          testID="offers-bar"
+        >
+          <ThemedText
             variant="titleMedium"
             tone="primary"
             accessibilityLiveRegion="polite"
             testID="offers-bar-title"
           >
             {summary.title}
-          </ArenaText>
+          </ThemedText>
           {summary.units === null ? null : (
-            <ArenaText variant="bodyCaption" tone="subtle" testID="offers-bar-units">
+            <ThemedText variant="bodySmall" tone="muted" testID="offers-bar-units">
               {summary.units}
-            </ArenaText>
+            </ThemedText>
           )}
-          <ArenaText variant="bodySmall" tone="body" testID="offers-bar-balance">
+          <ThemedText variant="bodySmall" tone="body" testID="offers-bar-balance">
             {summary.balanceLine}
-          </ArenaText>
+          </ThemedText>
           {summary.afterLine === null ? null : (
-            <ArenaText
+            <ThemedText
               variant="bodySmall"
-              tone={summary.enough === 'short' ? 'negative' : 'subtle'}
+              tone={summary.enough === 'short' ? 'negative' : 'muted'}
               testID="offers-bar-after"
             >
               {summary.afterLine}
-            </ArenaText>
+            </ThemedText>
           )}
           {summary.raiseLine === null ? null : (
-            <ArenaText variant="bodySmall" tone="body" testID="offers-bar-raise">
+            <ThemedText variant="bodySmall" tone="body" testID="offers-bar-raise">
               {summary.raiseLine}
-            </ArenaText>
+            </ThemedText>
           )}
-          <ArenaText variant="bodyCaption" tone="subtle">
+          <ThemedText variant="bodySmall" tone="muted">
             {words.offersBarNote}
-          </ArenaText>
+          </ThemedText>
           <View style={styles.actions}>
-            <ArenaButton
-              label={words.offersBuySelection}
-              accessibilityLabel={words.offersBuySelectionA11y}
-              onPress={() => setBuying(batchPlan(chosen))}
-              testID="offers-buy"
-            />
-            <ArenaButton
+            <View style={styles.buy}>
+              <ThemedButton
+                label={words.offersBuySelection}
+                accessibilityLabel={words.offersBuySelectionA11y}
+                onPress={() => setBuying(batchPlan(chosen))}
+                testID="offers-buy"
+              />
+            </View>
+            <ThemedButton
               label={words.offersClear}
               accessibilityLabel={words.offersClearA11y}
-              variant="secondary"
+              variant="quiet"
               onPress={() => setSelected(new Set())}
               testID="offers-clear"
             />
@@ -449,44 +476,33 @@ export function OffersView({ controller, sheet, catalog, others, costs, planet }
   );
 }
 
+const KEEP_OFFSET = { disabled: true } as const;
+
 const styles = StyleSheet.create({
   list: { paddingBottom: space[40] },
-  header: { paddingHorizontal: layout.screenGutter, paddingTop: space[12], gap: space[8] },
+  header: { paddingHorizontal: layout.screenGutter, paddingTop: space[10], gap: space[8] },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
   fill: { flex: 1 },
   toTop: { position: 'absolute', right: layout.screenGutter, bottom: space[16] },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: layout.screenGutter,
-    paddingVertical: space[4],
-    gap: space[8],
+    paddingVertical: space[10],
+    gap: space[10],
     borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
   },
+  edge: { position: 'absolute', top: 0, bottom: 0, left: 0, width: space[2] },
   rowBody: { flex: 1, minHeight: layout.minTouchTarget, justifyContent: 'center', gap: space[2] },
+  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: space[4] },
+  rowBodyStacked: { alignSelf: 'stretch', gap: space[2] },
   bar: {
     paddingHorizontal: layout.screenGutter,
-    paddingVertical: space[12],
+    paddingTop: space[10],
+    paddingBottom: space[6],
     gap: space[4],
-    backgroundColor: color.raised,
     borderTopWidth: 1,
-    borderTopColor: color.decorative.hairline,
   },
-  rowTop: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-  },
-  rowTitle: { flex: 1 },
-  centred: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: layout.screenGutter,
-    paddingVertical: space[20],
-    gap: space[12],
-  },
+  buy: { flexGrow: 1 },
 });
