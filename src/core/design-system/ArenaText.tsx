@@ -74,7 +74,6 @@ export function ArenaText({
 
   const resolved: TextStyle = {
     fontSize: spec.fontSize,
-    fontWeight: spec.fontWeight,
     lineHeight: lineHeightFor(spec, fontScale),
     letterSpacing: spec.letterSpacing,
     color: TONES[tone],
@@ -85,9 +84,11 @@ export function ArenaText({
     resolved.fontVariant = ['tabular-nums'];
   }
   if (FONTS_BUNDLED) {
-    // Android picks a custom face by family name and ignores fontWeight, so the weight is
-    // baked into the family and the numeric weight is left in place for the fallback path.
+    // The weight is baked into the family name. Sending `fontWeight` as well is not harmless:
+    // on Android '700' beside a custom family draws the system font instead of the Bold face.
     resolved.fontFamily = fontAssetName(spec);
+  } else {
+    resolved.fontWeight = spec.fontWeight;
   }
 
   return (

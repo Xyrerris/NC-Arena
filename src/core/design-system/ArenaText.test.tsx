@@ -107,12 +107,19 @@ describe('ArenaText, with the OFL faces bundled', () => {
     expect(styleOf('number').fontFamily).toBe('JetBrainsMono-Medium');
   });
 
-  it('keeps the numeric fontWeight in place for the fallback path', async () => {
+  // Seen on Android: `fontWeight: '700'` beside a custom family drops both Bold faces to Roboto.
+  it('sends no fontWeight beside a bundled family, whose name already carries it', async () => {
     await render(
-      <ArenaText testID="number" variant="numericHero">
-        2.418.904.113
-      </ArenaText>,
+      <>
+        <ArenaText testID="bold" variant="displayLarge">
+          Arena
+        </ArenaText>
+        <ArenaText testID="number" variant="numericHero">
+          2.418.904.113
+        </ArenaText>
+      </>,
     );
-    expect(styleOf('number').fontWeight).toBe('500');
+    expect(styleOf('bold').fontWeight).toBeUndefined();
+    expect(styleOf('number').fontWeight).toBeUndefined();
   });
 });
