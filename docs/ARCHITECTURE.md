@@ -488,8 +488,8 @@ Rules:
   otherwise, and the roster is the surface where that shows.
 - **The `empty` state carries the header.** The union above is the shape as first sketched; the
   implemented one gives `ready` and `empty` a shared `header` (the viewer card, the registered
-  count, the season label and the active sort), because the header is a sibling of the list rather
-  than part of it. A search that matches nothing must not take the search field down with it —
+  count, the season label and the active sort), because the header stays whatever the rows do: since
+  the redesign it scrolls as the list's header, above the rows or the empty message. A search that matches nothing must not take the search field down with it —
   that is defect 5 again, one level up. See ADR-0018.
 
 The prototype has no loading, empty, or error state — searching for a non-existent player yields a

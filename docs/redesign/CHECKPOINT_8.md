@@ -134,6 +134,70 @@ the bottom inset inside a screen that already pads it, so it shows an empty band
 **Not checked:** a docked keyboard, a 360 dp width at 200 %, the Upgrade selection bar and "↑ Top" above the bar, the
 physical device. Maestro was not run: both flows start with `clearState`, which would wipe the emulator's pairing.
 
+## Step 5 — Roster (built and seen on the emulator 2026-11-26, `7aa132b`)
+
+The first of the main screens; Collection and Upgrade follow as their own groups.
+
+**What exists now**
+
+- Fixed `AppBar` (title, season below 1.5×, "+"). Sync strip under it while syncing; the failure banner fixed below
+  1.5×, at the top of the list header from 1.5×.
+- One list. Its header holds "Updated … · N registered players", your row (opens your page, decision 9) with "Update
+  my stats" / "Who are you?" under it, the search field and the sort chips.
+- Rows on `ListRow`, with the swipe, its accessibility actions and hint unchanged. Loading, error, empty roster and
+  empty search on the step 3 state components.
+- New in the design system: `FilterChip`, `SearchInput`, `RecordText`, `SelectedBlock`; `ListRow` takes an eyebrow
+  and the accessibility actions, `StateViews` an inline empty state and an optional retry. The old `ViewerCard`,
+  `SortChip`, `SearchField` and `RecordBadge` stay for the screens not moved yet.
+- `ViewerCardUi` carries the player's id. Sentence case (decision 10). `boot.yaml` edited to match.
+- The list has `maintainVisibleContentPosition` off and keeps taps while the keyboard is up.
+- Green: `npm run verify`.
+
+**Fixed from the emulator:** clearing a search with no result brought the ladder back scrolled past the header, the
+focused field with it; at 200 % the "·" hung at the end of a line and the chips touched the field.
+
+**Deviations from the mockup**
+
+- No person icon: it waits for `/you`; the settings stay under `/me`.
+- The bar has no "+" while loading or in error, as before.
+- An empty roster and an empty search keep your row, search and chips (the code and its tests, not the figure).
+- With the list's position keeping off, a re-sort stays at the same offset instead of following a row.
+
+**Seen on the emulator:** loading, ready at 1× and 200 %, scrolled, syncing, a failed sync offline at 1× and 200 %,
+typing in search (filtering confirmed in the view tree), your row opening your page.
+
+- **Swipe:** a 14 s drag of 220 px on another row, each way, drew about 640 frames against 2 for a press held still,
+  opened no page and left the record as it was; the held press opened the page. The mid-drag screenshots showed the
+  row pressed and unmoved, so the labels were not seen.
+- **Search focus:** with the field focused, scrolling it off and back kept the focus, the keyboard and the text, and
+  delete still worked. Typing while it was far off screen brought it back. In one earlier run, after six fast swipes
+  back to the top (which also pulled to refresh), the field was unfocused and delete did nothing; not reproduced.
+- The pull-to-refresh swipes and the offline test ran real syncs against the live backend. The Metro on port 8081 was
+  an `expo run:android` already running, not started for this check.
+
+**Not checked:** the swipe labels, a committed swipe (the emulator holds live data), the error, empty-roster and
+nobody-chosen states on the device (tests only), a docked keyboard (search at 200 % in particular: the field is low
+on the first screen), 360 dp, light, TalkBack, the physical device, Maestro.
+
+**Found, not changed**
+
+- One screenshot taken after clearing a no-result search showed "No players yet". A reading of the view tree about 3 s
+  after a later clear did not. Inferred from the code, not measured: `useRoster` can hold the new query before the new
+  rows, and the old screen read the same state.
+- **Line height is scaled twice** (older than this step). `ArenaText` multiplies `lineHeight` by the font scale, and
+  React Native on Android applies it again (`TextAttributes.effectiveLineHeight`, `toPixelFromSP`). The sync error
+  measured about 18 dp a line at 1× and 43 dp at 200 %. Its own item.
+- The sync error is the source's raw text (host name and Java exception).
+- ADR-0018 still describes the header as a sibling of the list; it needs an amendment (ARCHITECTURE.md is updated).
+
+## Parere di Fable (advisor) — step 5
+
+Consulted 2026-11-26 before writing: roster only; prove the scrolling header on the device; add themed components
+beside the old ones; keep behaviour and wording over the mockup's samples; cover the 1× branch. All accepted.
+
+Consulted again on the built step. Verdict: not closed until the drag and the focus of a scrolled-away field were
+checked. Done: both (above), the log's wording, stale comments, the loading label read once by a screen reader.
+
 ## Parere di Fable (advisor) — step 4
 
 Consulted 2026-11-26 before writing: narrow the step to the bar; keep `sectionTabs` as the owner and compose it in the
