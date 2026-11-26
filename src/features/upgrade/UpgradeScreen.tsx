@@ -9,7 +9,7 @@
  */
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -52,12 +52,7 @@ import {
 import { useUpgradeMarket } from './useUpgradeMarket';
 import { useUpgradeSheets } from './useUpgradeSheets';
 
-export interface UpgradeScreenProps {
-  /** The section switcher, supplied by the route (a feature may not import another). */
-  sectionTabs?: ReactNode;
-}
-
-export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
+export function UpgradeScreen() {
   const avatar = useViewerAvatar();
   const planet = avatar?.planet ?? 'heimdall';
   const loaded = useUpgradeSheets(planet);
@@ -71,7 +66,6 @@ export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
         catalog={loaded.catalog}
         costs={loaded.costs}
         onChain={loaded.onChain}
-        sectionTabs={sectionTabs}
       />
     );
   }
@@ -79,7 +73,6 @@ export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
   return (
     <ScreenScaffold applyBottomInset={false}>
       <View style={styles.top}>
-        {sectionTabs}
         <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
           {words.title}
         </ArenaText>
@@ -119,22 +112,13 @@ interface UpgradeBodyProps {
   catalog: EquipmentCatalog;
   costs: EnhancementCosts;
   onChain: boolean;
-  sectionTabs?: ReactNode;
 }
 
 const CEILING_GRADES = [9, 8, 7] as const;
 /** Scrolled further than this (px), the list shows the back-to-top button. */
 const SHOW_TOP_BUTTON_AFTER = 600;
 
-function UpgradeBody({
-  planet,
-  base,
-  levels,
-  catalog,
-  costs,
-  onChain,
-  sectionTabs,
-}: UpgradeBodyProps) {
+function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeBodyProps) {
   const [withValkyrie, setWithValkyrie] = useState(true);
   const candidates = useMemo(
     () => materialCandidates(base, { minGrade: withValkyrie ? 7 : 8 }),
@@ -318,7 +302,6 @@ function UpgradeBody({
           }}
           ListHeaderComponent={
             <View style={styles.header}>
-              {sectionTabs}
               <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
                 {words.title}
               </ArenaText>

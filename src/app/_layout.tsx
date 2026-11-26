@@ -171,9 +171,16 @@ function ArenaStack() {
         headerShown: false,
         contentStyle: { backgroundColor: color.backdrop },
       }}
-    />
+    >
+      {/* The sections swap with no transition, so the bar under them stays still. */}
+      <Stack.Screen name="index" options={SECTION_OPTIONS} />
+      <Stack.Screen name="collection" options={SECTION_OPTIONS} />
+      <Stack.Screen name="upgrade" options={SECTION_OPTIONS} />
+    </Stack>
   );
 }
+
+const SECTION_OPTIONS = { animation: 'none' } as const;
 
 // A constant here rather than in a `strings.ts`: every file under `src/app` is a route.
 const BOOT_FAILURE_TITLE = 'Arena could not start';

@@ -5,6 +5,7 @@
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { AppBar } from './AppBar';
 import { ArenaText } from './ArenaText';
@@ -222,6 +223,21 @@ describe('BottomBar', () => {
     });
     await fireEvent.press(screen.getByRole('tab', { name: 'Upgrade' }));
     expect(onSelect).toHaveBeenCalledWith('upgrade');
+  });
+
+  it('runs its surface under the system navigation bar', async () => {
+    await render(
+      <SafeAreaInsetsContext.Provider value={{ top: 24, bottom: 16, left: 0, right: 0 }}>
+        <BottomBar
+          testID="bar"
+          items={items}
+          selected="arena"
+          onSelect={jest.fn()}
+          accessibilityLabel="Sections"
+        />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    expect(flatten(screen.getByTestId('bar').props.style).paddingBottom).toBe(16);
   });
 
   it('is gone while the keyboard is open and back when it closes', async () => {

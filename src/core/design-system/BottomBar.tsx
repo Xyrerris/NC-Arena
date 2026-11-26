@@ -4,7 +4,9 @@
  * which screens have it.
  */
 
+import { useContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { Icon } from './Icon';
 import type { IconName } from './icons';
@@ -36,13 +38,26 @@ export function BottomBar<TKey extends string>({
 }: BottomBarProps<TKey>) {
   const { color } = useTheme();
   const keyboardVisible = useKeyboardVisible();
+  // The context rather than the hook, which throws without a provider (the Catalogue's tests).
+  const insets = useContext(SafeAreaInsetsContext);
   if (keyboardVisible) return null;
 
   return (
     <View
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="tablist"
-      style={[styles.root, { backgroundColor: color.surface, borderTopColor: color.divider }]}
+      style={[
+        styles.root,
+        {
+          backgroundColor: color.surface,
+          borderTopColor: color.divider,
+          // The system navigation bar is drawn over the app: the bar's surface runs under it. Held
+          // here so the inset goes away with the bar when the keyboard opens.
+          paddingBottom: insets?.bottom ?? 0,
+          paddingLeft: insets?.left ?? 0,
+          paddingRight: insets?.right ?? 0,
+        },
+      ]}
       testID={testID}
     >
       {items.map((item) => {

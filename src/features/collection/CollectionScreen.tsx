@@ -12,7 +12,7 @@
 
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -61,21 +61,15 @@ export interface CollectionScreenProps {
    * equipment; given, it shows exactly this list and bare ids.
    */
   sheet?: readonly Collection[];
-  /** The Arena | Collection switcher, supplied by the route (a feature may not import another). */
-  sectionTabs?: ReactNode;
   /** True while `sheet` is placeholder data: the screen says so rather than let it pass. */
   sampleData?: boolean;
 }
 
-export function CollectionScreen({
-  sheet,
-  sectionTabs,
-  sampleData = false,
-}: CollectionScreenProps) {
+export function CollectionScreen({ sheet, sampleData = false }: CollectionScreenProps) {
   if (sheet !== undefined) {
-    return <CollectionBody sheet={sheet} sectionTabs={sectionTabs} sampleData={sampleData} />;
+    return <CollectionBody sheet={sheet} sampleData={sampleData} />;
   }
-  return <SheetGate sectionTabs={sectionTabs} />;
+  return <SheetGate />;
 }
 
 /**
@@ -83,7 +77,7 @@ export function CollectionScreen({
  * and one sentence; a failure says why and offers another try, because without the list there is
  * nothing to show and nothing to fall back to.
  */
-function SheetGate({ sectionTabs }: { sectionTabs?: ReactNode }) {
+function SheetGate() {
   const avatar = useViewerAvatar();
   const loaded = useGameSheets(avatar?.planet ?? 'heimdall');
 
@@ -94,7 +88,6 @@ function SheetGate({ sectionTabs }: { sectionTabs?: ReactNode }) {
         catalog={loaded.catalog}
         others={loaded.others}
         costs={loaded.costs}
-        sectionTabs={sectionTabs}
         sampleData={false}
       />
     );
@@ -103,7 +96,6 @@ function SheetGate({ sectionTabs }: { sectionTabs?: ReactNode }) {
   return (
     <ScreenScaffold applyBottomInset={false}>
       <View style={styles.top}>
-        {sectionTabs}
         <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
           {words.title}
         </ArenaText>
@@ -139,14 +131,12 @@ function CollectionBody({
   catalog,
   others,
   costs,
-  sectionTabs,
   sampleData,
 }: {
   sheet: readonly Collection[];
   catalog?: EquipmentCatalog;
   others?: OtherItemCatalog;
   costs?: EnhancementCosts | null;
-  sectionTabs?: ReactNode;
   sampleData: boolean;
 }) {
   const controller = useCollection(sheet, catalog, others);
@@ -162,7 +152,6 @@ function CollectionBody({
   return (
     <ScreenScaffold applyBottomInset={false}>
       <View style={styles.top}>
-        {sectionTabs}
         <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
           {words.title}
         </ArenaText>
