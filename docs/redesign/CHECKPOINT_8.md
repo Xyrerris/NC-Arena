@@ -184,11 +184,70 @@ on the first screen), 360 dp, light, TalkBack, the physical device, Maestro.
 - One screenshot taken after clearing a no-result search showed "No players yet". A reading of the view tree about 3 s
   after a later clear did not. Inferred from the code, not measured: `useRoster` can hold the new query before the new
   rows, and the old screen read the same state.
-- **Line height is scaled twice** (older than this step). `ArenaText` multiplies `lineHeight` by the font scale, and
-  React Native on Android applies it again (`TextAttributes.effectiveLineHeight`, `toPixelFromSP`). The sync error
-  measured about 18 dp a line at 1× and 43 dp at 200 %. Its own item.
+- **Line height was scaled twice** (older than this step): fixed on its own in `0f26673` (ADR-0014 amended). Open from
+  that fix: the leading is tighter than the token at large sizes on Android 14+, and Cinzel clips accents.
 - The sync error is the source's raw text (host name and Java exception).
 - ADR-0018 still describes the header as a sibling of the list; it needs an amendment (ARCHITECTURE.md is updated).
+
+## Step 6 — Collection (built and seen on the emulator 2026-11-26, `aeed103`)
+
+The screen and its three views. The market sheet, the offer card and the two purchase steps belong to the modals step
+and still use the old style and uppercase labels.
+
+**What exists now**
+
+- Fixed `AppBar` and underlined tabs; progress, notices, filters, sorts and the Offers controls are the header of each
+  view's list. What is unfolded in the filter panel is held by the screen, so it survives a change of view.
+- Collections rows, Items lines, the Offers rows and the docked purchase bar in the new scheme. "Find offers" is
+  filled before the first read and outlined after it, so Buy is the one filled action. Sentence case (decision 10).
+- New in the design system: `UnderlineTabs`, `Meter`, `Notice`, `SelectToggle`; `FilterChip` takes an accessibility
+  label and `EmptyState` no longer needs an icon.
+- The three lists have `maintainVisibleContentPosition` off, as the roster.
+
+**Fixed from the emulator:** "↑ Top" was drawn under the purchase bar (the old screen was built the same way); at 200 %
+the sort chips touched the filter line, and Select now goes under the offer from 1.5×; at 360 dp and 200 %
+"Collections" broke onto two lines, so from 1.5× the tabs take the width their labels need.
+
+**Deviations from the mockup**
+
+- The progress block is under the tabs and scrolls away (the tabs are fixed); the figure has it above them.
+- The filter sections fold one by one with their summaries, "Reset" shows only after a change and the whole line
+  toggles, as built (decision 6). No "Edit".
+- Every row keeps its action button, which the figure omits.
+- **Option B is not applied:** the purchase bar keeps every line at every scale, because the review sheet that follows
+  does not show the balance. It lands with the sheets. At 200 % the bar takes about a third of the screen.
+- No person icon; "Open You" still opens `/me`.
+
+**Seen on the emulator** (live account): Collections and Items at 1× and 200 %, the filter panel at 1× and, on Items,
+at 200 %; Offers before, during and after a read (stopped or complete), one offer selected with the bar at 1× and
+200 %, "↑ Top" above the bar at both scales; the tabs and the section bar at 360 dp (density 640) and 200 %.
+
+- Filters inside the list header: Unlocked, Disputed (empty) and Reset, at the top and with the list scrolled a little,
+  left the filter line where it was and changed the rows. Pull to refresh showed "Reading the chain…".
+- The market and chain reads were real. No marking or buying control was tapped on purpose, and the balance read at
+  the end matches the one read earlier. The driver did tap off-screen nodes more than once before it was limited to the
+  visible area (one such tap landed on the Arena tab), and its taps by label do not go through its guard list.
+
+**Not checked:** a category or reward chip, "Under standard" and the level chips, the no-avatar and game-data screens,
+the failed-read notices and empty states other than Disputed (tests only), light, TalkBack, the physical device. The
+new shared components of steps 5 and 6 have no Catalogue entry and no test of their own. The game-data failure has no
+icon.
+
+**Seen on the roster, step 5**
+
+- At 360 dp and 200 % your rounded combat power breaks before its "M" and the exact one after "CP".
+- Its sort read "CP" during step 5 and "My wins" during this step. No tap of this step aimed at it; the cause is not
+  known (the sort is a stored preference).
+
+## Parere di Fable (advisor) — step 6
+
+Consulted 2026-11-26 before writing: the screen without its sheets; settle the list headers first; the code wins over
+the figures; keep the bar's lines unless the sheet shows them; add components beside the old ones. All accepted, except
+that the structure was built together with the style, not proven unstyled first.
+
+Consulted again on the built step. Verdict: not closed until the final tree was verified and the filters in the list
+header and the tabs at 360 dp were tried on the device. Done: all three (above). One run of the suite failed on a
+keystore test timing out (5 s) and passed when run again.
 
 ## Parere di Fable (advisor) — step 5
 
