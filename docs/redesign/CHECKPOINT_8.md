@@ -65,7 +65,7 @@ Steps 1 and 2 are committed (`1382ae4`, `37242ad`). Each step ends green on `typ
 - Green: typecheck, lint, format, both Jest projects (99 suites, 1538 tests). Not run: `check:rules`, coverage, the app on a device.
 - The advisor was not consulted on this step: it is a mechanical remap with no new design choice.
 
-## Step 3 — New components (built 2026-11-26, not committed)
+## Step 3 — New components (done 2026-11-26, `a2ab64d`; bold fix `8f5669f`)
 
 **What exists now** (all in `src/core/design-system`, all reading `useTheme()`)
 
