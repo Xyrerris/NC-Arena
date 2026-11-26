@@ -15,12 +15,22 @@ export const rosterStrings = {
   title: 'Arena',
 
   syncing: 'Syncing…',
-  syncRetry: 'RETRY',
+  syncRetry: 'Retry',
   // The accessible name of a control starts from what it says on screen (WCAG 2.5.3, "Label in
   // Name"), so a voice-control user can say what they read: "tap update my stats".
   syncRetryA11y: 'Retry syncing',
 
-  addPlayer: '+ New player',
+  addPlayer: 'New player',
+  viewerEyebrow: 'Your avatar',
+  viewerAnnouncement: (p: {
+    rank: number;
+    name: string;
+    combatPower: string;
+    combatPowerShort: string;
+    score: string;
+  }): string =>
+    `Your avatar, ${p.name}, rank ${p.rank}, CP ${p.combatPower}, ${p.combatPowerShort}, ${p.score}`,
+  metaSeparator: '·',
   addPlayerA11y: 'Add a new player to the roster',
   addFirstPlayerA11y: 'New player — add the first player to the roster',
 
@@ -31,25 +41,25 @@ export const rosterStrings = {
 
   loading: 'Reading the ladder…',
   errorTitle: 'The ladder could not be read',
-  tryAgain: 'TRY AGAIN',
+  tryAgain: 'Try again',
 
   emptyRosterTitle: 'No players yet',
   emptyRosterBody: 'Add the players you want to track. Everything stays on this device.',
   emptySearchTitle: 'No player by that name',
   emptySearchBody: (needle: string) => `Nothing in the roster matches "${needle}".`,
 
-  season: (season: number) => `SEASON ${season}`,
+  season: (season: number) => `Season ${season}`,
   updated: (since: string) => `Updated ${since}`,
   playerCount: (total: number) => `${total} registered ${total === 1 ? 'player' : 'players'}`,
   score: (points: number) => `${points} pts`,
 
-  sortRank: 'RANK',
+  sortRank: 'Rank',
   sortCombatPower: 'CP',
-  sortMyWins: 'MY WINS',
+  sortMyWins: 'My wins',
 
   combatPower: (exact: string) => `CP ${exact}`,
-  winLabel: '+1 WIN',
-  lossLabel: '+1 LOSS',
+  winLabel: '+1 win',
+  lossLabel: '+1 loss',
   recordWinAction: 'Record a win against this player',
   recordLossAction: 'Record a loss against this player',
   swipeHint: 'Swipe left to add a win, right to add a loss.',

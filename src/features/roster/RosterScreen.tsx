@@ -1,32 +1,42 @@
 /**
- * The roster (ARCHITECTURE.md §1, "Roster"). Title and season, the registered count, your
- * avatar's hero card, search, three sort chips, and the ladder.
+ * The roster (ARCHITECTURE.md §1, "Roster"). A fixed bar with the title, the season and the add
+ * control; then one list whose header holds the count line, your avatar, search and the three
+ * sort chips, so the ladder gets the screen once you scroll (redesign, Checkpoint 6).
  *
- * Two structural choices worth naming, because neither is what the prototype does:
+ * Two structural choices worth naming:
  *
- * - **The header does not scroll with the list.** It is a sibling of the `FlashList`, not
- *   its `ListHeaderComponent`. A `TextInput` inside a virtualised list's header is a
- *   recycled cell, and recycling it while it holds focus drops the keyboard mid-word.
- * - **The header survives an empty result.** Searching for a player who is not there
- *   leaves the search field, the chips and your card exactly where they were, and replaces
- *   only the list. The prototype renders a blank screen instead (defect 5).
+ * - **The header is an element, not a component, handed to `ListHeaderComponent`.** An inline
+ *   component would be a new type on every render and remount the search field, dropping the
+ *   keyboard mid-word.
+ * - **The header survives an empty result.** Searching for a player who is not there leaves the
+ *   search field, the chips and your row exactly where they were, and replaces only the rows. The
+ *   prototype renders a blank screen instead (defect 5).
+ *
+ * What a sync says is fixed under the bar, where it does not scroll away; at large font scales
+ * the failure banner joins the list header, because fixed it would take too much of the screen.
  */
 
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import {
-  ArenaButton,
-  ArenaText,
+  AppBar,
+  EmptyState,
+  ErrorState,
+  FilterChip,
+  Icon,
+  LoadingState,
+  STACK_FONT_SCALE,
   ScreenScaffold,
-  SearchField,
-  SortChip,
-  ViewerCard,
-  color,
+  SearchInput,
+  SelectedBlock,
+  ThemedButton,
+  ThemedText,
   layout,
   space,
+  useTheme,
 } from '@/core/design-system';
 import type { MatchOutcome, PlayerId, RosterSort } from '@/core/model';
 
@@ -43,10 +53,13 @@ import {
 import { useDebouncedValue } from './useDebouncedValue';
 import { rosterStrings } from './strings';
 import { useRoster } from './useRoster';
+import { ViewerRow } from './ViewerRow';
 
 export function RosterScreen() {
   const { state, onEvent } = useRoster();
   const router = useRouter();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= STACK_FONT_SCALE;
 
   // Local, and immediate. Only the settled value reaches SQL (ARCHITECTURE.md §8).
   const [input, setInput] = useState('');
@@ -72,21 +85,52 @@ export function RosterScreen() {
   const openViewer = useCallback(() => router.push('/me'), [router]);
 
   const header = state.kind === 'ready' || state.kind === 'empty' ? state.header : null;
+  const syncError = state.kind === 'ready' || state.kind === 'empty' ? state.syncError : null;
+  const failure = syncError === null ? null : <SyncFailure message={syncError} onRetry={retry} />;
 
   return (
     <ScreenScaffold applyBottomInset={false}>
-      {header === null ? null : (
-        <RosterHeader
-          header={header}
-          input={input}
-          onChangeInput={setInput}
-          onSelectSort={selectSort}
-          onAddPlayer={addPlayer}
-          onOpenViewer={openViewer}
-        />
-      )}
+      <AppBar
+        title={rosterStrings.title}
+        season={header?.seasonLabel ?? undefined}
+        seasonTestID="roster-season"
+        actions={
+          header === null
+            ? undefined
+            : [
+                {
+                  icon: 'plus',
+                  tone: 'accent',
+                  accessibilityLabel: rosterStrings.addPlayerA11y,
+                  onPress: addPlayer,
+                  testID: 'roster-add-player',
+                },
+              ]
+        }
+      />
+      {/*
+        A sync says it is running, or that it failed, without covering the ladder: the owner's
+        decision 2 is that the roster does not block during a sync, and being offline does not
+        make the rows already on this device unreadable.
+      */}
+      {header?.isSyncing === true ? <Syncing /> : null}
+      {stacked ? null : failure}
       <RosterBody
         state={state}
+        listHeader={
+          header === null ? null : (
+            <RosterHeader
+              header={header}
+              failure={stacked ? failure : null}
+              stacked={stacked}
+              input={input}
+              onChangeInput={setInput}
+              onSelectSort={selectSort}
+              onOpenPlayer={openPlayer}
+              onOpenViewer={openViewer}
+            />
+          )
+        }
         onOpenPlayer={openPlayer}
         onRecord={record}
         onRetry={retry}
@@ -96,116 +140,159 @@ export function RosterScreen() {
   );
 }
 
+function Syncing() {
+  const { color } = useTheme();
+  return (
+    <View
+      style={[styles.strip, { backgroundColor: color.surface, borderBottomColor: color.divider }]}
+    >
+      <ThemedText
+        variant="bodySmall"
+        tone="accent"
+        accessibilityLiveRegion="polite"
+        testID="roster-sync-status"
+      >
+        {SYNCING_LABEL}
+      </ThemedText>
+    </View>
+  );
+}
+
+/**
+ * Why the last sync failed, with its own retry: pull-to-refresh is a gesture with nothing on
+ * screen to announce it, and an empty ladder may have nothing to pull against.
+ */
+function SyncFailure({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { color } = useTheme();
+  return (
+    <View style={[styles.banner, { borderBottomColor: color.divider }]}>
+      <View style={styles.bannerText}>
+        <Icon name="alert" tone="negative" />
+        <ThemedText
+          variant="bodySmall"
+          tone="negative"
+          accessibilityLiveRegion="polite"
+          testID="roster-sync-error"
+          style={styles.grow}
+        >
+          {message}
+        </ThemedText>
+      </View>
+      <ThemedButton
+        label={SYNC_RETRY_LABEL}
+        variant="quiet"
+        accessibilityLabel={rosterStrings.syncRetryA11y}
+        onPress={onRetry}
+        testID="roster-sync-retry"
+      />
+    </View>
+  );
+}
+
 interface RosterHeaderProps {
   header: RosterHeaderUi;
+  failure: ReactNode;
+  stacked: boolean;
   input: string;
   onChangeInput: (next: string) => void;
   onSelectSort: (sort: RosterSort) => void;
-  onAddPlayer: () => void;
+  onOpenPlayer: (id: PlayerId) => void;
   onOpenViewer: () => void;
 }
 
 function RosterHeader({
   header,
+  failure,
+  stacked,
   input,
   onChangeInput,
   onSelectSort,
-  onAddPlayer,
+  onOpenPlayer,
   onOpenViewer,
 }: RosterHeaderProps) {
-  return (
-    <View style={styles.header}>
-      <View style={styles.titleRow}>
-        <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
-          {rosterStrings.title}
-        </ArenaText>
-        {header.seasonLabel === null ? null : (
-          <ArenaText variant="numericSmall" tone="accent" testID="roster-season">
-            {header.seasonLabel}
-          </ArenaText>
-        )}
-      </View>
-
-      {/*
-        How old this ladder is, and whether that is being fixed right now. Both are a line
-        of text rather than anything that covers the list: the owner's decision 2 is that
-        the roster does not block during a sync, so this is the whole of the indicator.
-
-        The two swap rather than stack. "Syncing…" answers the question "how stale is
-        this?" better than the stale number does while a sync is in flight, and two lines
-        that contradict each other for a second is worse than one that is always current.
-      */}
-      {header.isSyncing || header.lastSyncedLabel !== null ? (
-        <ArenaText
-          variant="bodyCaption"
-          tone={header.isSyncing ? 'accent' : 'subtle'}
-          accessibilityLiveRegion="polite"
-          testID="roster-sync-status"
-        >
-          {header.isSyncing ? SYNCING_LABEL : header.lastSyncedLabel}
-        </ArenaText>
-      ) : null}
-
-      {/*
-        The add control sits beside the count rather than floating over the list. A FAB
-        would cover the last row at 200 % font scale, and the bottom of this list is exactly
-        where a newly added player lands.
-      */}
-      <View style={styles.countRow}>
-        <ArenaText variant="bodySmall" tone="subtle" testID="roster-count">
-          {playerCountLabel(header.totalPlayers)}
-        </ArenaText>
-        <ArenaButton
-          label={rosterStrings.addPlayer}
-          variant="secondary"
-          onPress={onAddPlayer}
-          accessibilityLabel={rosterStrings.addPlayerA11y}
-          testID="roster-add-player"
-        />
-      </View>
-
-      {header.viewer === null ? null : (
-        <ViewerCard
-          testID="viewer-card"
-          name={header.viewer.name}
-          rank={header.viewer.rank}
-          score={header.viewer.score}
-          combatPowerExact={header.viewer.combatPowerExact}
-          combatPowerShort={header.viewer.combatPowerShort}
-        />
-      )}
-
-      {/*
-        A button beside the card rather than the card itself being pressable: the card is a
-        summary a screen reader already reads as three grouped facts, and making the whole
-        of it a control would turn those into one long button label. The two states are one
-        control because they are one errand — "the roster's idea of me is wrong" and "my
-        numbers moved" are answered on the same screen (ADR-0022).
-      */}
-      <ArenaButton
-        label={header.viewer === null ? rosterStrings.whoAreYou : rosterStrings.updateMyStats}
-        variant="secondary"
+  const { color } = useTheme();
+  const { viewer } = header;
+  const updated = header.isSyncing ? null : header.lastSyncedLabel;
+  const action = (
+    <View style={styles.viewerAction}>
+      <ThemedButton
+        label={viewer === null ? rosterStrings.whoAreYou : rosterStrings.updateMyStats}
+        icon={viewer === null ? 'person' : 'refresh'}
+        variant="quiet"
         onPress={onOpenViewer}
         accessibilityLabel={
-          header.viewer === null
+          viewer === null
             ? rosterStrings.whoAreYouA11y
-            : rosterStrings.updateMyStatsA11y(header.viewer.name)
+            : rosterStrings.updateMyStatsA11y(viewer.name)
         }
         testID="roster-viewer"
       />
+    </View>
+  );
 
-      <SearchField value={input} onChangeText={onChangeInput} testID="roster-search" />
+  return (
+    <View style={[styles.header, { borderBottomColor: color.divider }]}>
+      {failure}
 
-      <View style={styles.chips}>
-        {SORT_OPTIONS.map((option) => (
-          <SortChip
-            key={option.sort}
-            label={option.label}
-            selected={header.sort === option.sort}
-            onPress={() => onSelectSort(option.sort)}
-            testID={`roster-sort-${option.sort}`}
-          />
-        ))}
+      <View style={styles.meta}>
+        {/* The bar drops the season at large scales, so it is said here instead. */}
+        {stacked && header.seasonLabel !== null ? (
+          <ThemedText variant="numericSmall" tone="accent" testID="roster-season">
+            {header.seasonLabel}
+          </ThemedText>
+        ) : null}
+        <View style={stacked ? styles.metaStacked : styles.metaLine}>
+          {updated === null ? null : (
+            <>
+              <ThemedText
+                variant="bodySmall"
+                tone="muted"
+                accessibilityLiveRegion="polite"
+                testID="roster-sync-status"
+              >
+                {updated}
+              </ThemedText>
+              {/* Stacked, each fact has its own line and a separator would hang off the first. */}
+              {stacked ? null : (
+                <ThemedText variant="bodySmall" tone="muted">
+                  {rosterStrings.metaSeparator}
+                </ThemedText>
+              )}
+            </>
+          )}
+          <ThemedText variant="bodySmall" tone="muted" testID="roster-count">
+            {playerCountLabel(header.totalPlayers)}
+          </ThemedText>
+        </View>
+      </View>
+
+      {/*
+        The action sits under your row rather than being the row: the row opens your page, and
+        "the roster's idea of me is wrong" and "my numbers moved" are answered on the viewer
+        screen (ADR-0022).
+      */}
+      {viewer === null ? (
+        action
+      ) : (
+        <SelectedBlock>
+          <ViewerRow viewer={viewer} onPress={onOpenPlayer} />
+          {action}
+        </SelectedBlock>
+      )}
+
+      <View style={styles.controls}>
+        <SearchInput value={input} onChangeText={onChangeInput} testID="roster-search" />
+        <View style={styles.chips}>
+          {SORT_OPTIONS.map((option) => (
+            <FilterChip
+              key={option.sort}
+              label={option.label}
+              selected={header.sort === option.sort}
+              onPress={() => onSelectSort(option.sort)}
+              testID={`roster-sort-${option.sort}`}
+            />
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -213,49 +300,55 @@ function RosterHeader({
 
 interface RosterBodyProps {
   state: RosterUiState;
+  listHeader: ReactElement | null;
   onOpenPlayer: (id: PlayerId) => void;
   onRecord: (id: PlayerId, outcome: MatchOutcome) => void;
   onRetry: () => void;
   onAddPlayer: () => void;
 }
 
-function RosterBody({ state, onOpenPlayer, onRecord, onRetry, onAddPlayer }: RosterBodyProps) {
+function RosterBody({
+  state,
+  listHeader,
+  onOpenPlayer,
+  onRecord,
+  onRetry,
+  onAddPlayer,
+}: RosterBodyProps) {
   switch (state.kind) {
     case 'loading':
       return (
-        <View style={styles.centred} testID="roster-loading">
-          <ActivityIndicator color={color.accent} />
-          <ArenaText variant="bodySmall" tone="subtle">
+        <View testID="roster-loading">
+          <LoadingState accessibilityLabel={rosterStrings.loading} />
+          {/* The skeleton already says this to a screen reader; the words are for the eye. */}
+          <ThemedText
+            variant="bodySmall"
+            tone="muted"
+            align="center"
+            style={styles.caption}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
             {rosterStrings.loading}
-          </ArenaText>
+          </ThemedText>
         </View>
       );
 
     case 'error':
       return (
-        <View style={styles.centred} testID="roster-error">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {rosterStrings.errorTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="negative" align="center">
-            {state.message}
-          </ArenaText>
-          {state.canRetry ? (
-            <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}>
-              <ArenaText variant="labelStrong" tone="accent">
-                {rosterStrings.tryAgain}
-              </ArenaText>
-            </Pressable>
-          ) : null}
-        </View>
+        <ErrorState
+          testID="roster-error"
+          title={rosterStrings.errorTitle}
+          message={state.message}
+          retry={state.canRetry ? { label: rosterStrings.tryAgain, onPress: onRetry } : undefined}
+        />
       );
 
     case 'empty':
     case 'ready':
       // One list for both, with the empty message inside it rather than in place of it.
-      // Swapping the `FlashList` out on every fruitless keystroke would tear down and
-      // rebuild a recycler for a message — and the header above it is a sibling precisely
-      // so that it does not move when this does.
+      // Swapping the `FlashList` out on every fruitless keystroke would tear down the
+      // header, and the search field in it.
       return (
         <>
           {/*
@@ -265,70 +358,41 @@ function RosterBody({ state, onOpenPlayer, onRecord, onRetry, onAddPlayer }: Ros
           */}
           {state.kind === 'ready' && state.recordError !== null ? (
             <View style={styles.recordError}>
-              <ArenaText
+              <ThemedText
                 variant="bodySmall"
                 tone="negative"
                 accessibilityLiveRegion="polite"
                 testID="roster-record-error"
               >
                 {state.recordError}
-              </ArenaText>
+              </ThemedText>
             </View>
           ) : null}
-
-          {/*
-            A sync that failed says so here, above a ladder that is still entirely usable.
-            It is not the `error` state and that is the point: being offline does not make
-            the rows already on this device unreadable, and taking them away to report it
-            would do so at exactly the moment the user cannot get them back.
-
-            It carries its own retry because pull-to-refresh is a gesture with nothing on
-            screen to announce it — and because this banner is reachable in the empty
-            state, where there may be no rows to pull against.
-          */}
-          {state.syncError === null ? null : (
-            <View style={styles.syncError}>
-              <ArenaText
-                variant="bodySmall"
-                tone="negative"
-                accessibilityLiveRegion="polite"
-                testID="roster-sync-error"
-              >
-                {state.syncError}
-              </ArenaText>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={rosterStrings.syncRetryA11y}
-                onPress={onRetry}
-                style={styles.syncRetry}
-                testID="roster-sync-retry"
-              >
-                <ArenaText variant="labelStrong" tone="accent">
-                  {SYNC_RETRY_LABEL}
-                </ArenaText>
-              </Pressable>
-            </View>
-          )}
 
           <FlashList
             data={state.kind === 'ready' ? state.rows : NO_ROWS}
             extraData={state.header.sort}
-            // Pull-to-refresh, which is what fires a sync (the owner's decision 1). Until
-            // now the only way to reach one was the `error` screen's TRY AGAIN — and that
-            // screen is no longer where a sync failure lands, so without this gesture a
-            // sync would have become unreachable.
+            // Pull-to-refresh, which is what fires a sync (the owner's decision 1).
             refreshing={state.header.isSyncing}
             onRefresh={onRetry}
             keyExtractor={(row) => row.id}
             renderItem={({ item }) => (
               <RosterRow row={item} onPress={onOpenPlayer} onRecord={onRecord} />
             )}
+            ListHeaderComponent={listHeader}
+            // Otherwise the list holds on to the row that was visible, and when a cleared
+            // search brings the ladder back, that scrolls the header (and the field being
+            // typed in) off the screen.
+            maintainVisibleContentPosition={KEEP_OFFSET}
             ListEmptyComponent={
               <RosterEmpty
                 query={state.kind === 'empty' ? state.query : ''}
                 onAddPlayer={onAddPlayer}
               />
             }
+            // The chips and your row are inside the list now: one tap has to reach them
+            // while the keyboard is up.
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.list}
             testID="roster-list"
           />
@@ -340,84 +404,76 @@ function RosterBody({ state, onOpenPlayer, onRecord, onRetry, onAddPlayer }: Ros
 /** Nothing matched. The prototype renders a blank screen here (defect 5). */
 function RosterEmpty({ query, onAddPlayer }: { query: string; onAddPlayer: () => void }) {
   const needle = query.trim();
+  if (needle !== '') {
+    // No add action under a fruitless search: it reads as "create the person you were
+    // looking for", which is a different — and usually wrong — intention.
+    return (
+      <EmptyState
+        inline
+        testID="roster-empty"
+        icon="search"
+        title={rosterStrings.emptySearchTitle}
+        message={rosterStrings.emptySearchBody(needle)}
+      />
+    );
+  }
   return (
-    <View style={styles.centred} testID="roster-empty">
-      <ArenaText variant="titleMedium" tone="primary" align="center">
-        {needle === '' ? rosterStrings.emptyRosterTitle : rosterStrings.emptySearchTitle}
-      </ArenaText>
-      <ArenaText variant="bodySmall" tone="subtle" align="center">
-        {needle === '' ? rosterStrings.emptyRosterBody : rosterStrings.emptySearchBody(needle)}
-      </ArenaText>
-      {/*
-        Offered only when the roster itself is empty, not when a search missed. "Add a
-        player" under a fruitless search reads as "create the person you were looking
-        for", which is a different — and usually wrong — intention.
-      */}
-      {needle === '' ? (
-        <ArenaButton
-          label={rosterStrings.addPlayer}
-          onPress={onAddPlayer}
-          accessibilityLabel={rosterStrings.addFirstPlayerA11y}
-          testID="roster-empty-add-player"
-        />
-      ) : null}
-    </View>
+    <EmptyState
+      inline
+      testID="roster-empty"
+      icon="users"
+      title={rosterStrings.emptyRosterTitle}
+      message={rosterStrings.emptyRosterBody}
+      action={{
+        label: rosterStrings.addPlayer,
+        icon: 'plus',
+        primary: true,
+        accessibilityLabel: rosterStrings.addFirstPlayerA11y,
+        onPress: onAddPlayer,
+        testID: 'roster-empty-add-player',
+      }}
+    />
   );
 }
 
 /** Stable identity, so an empty list is not a new prop on every render. */
 const NO_ROWS: readonly RosterRowUi[] = [];
+const KEEP_OFFSET = { disabled: true } as const;
 
 const styles = StyleSheet.create({
-  header: {
+  strip: {
     paddingHorizontal: layout.screenGutter,
-    paddingTop: space[6],
-    gap: space[12],
+    paddingVertical: space[6],
+    borderBottomWidth: 1,
   },
-  titleRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: space[8],
-  },
-  countRow: {
-    flexDirection: 'row',
-    // Wraps rather than shrinks: at 200 % font scale the count line and the button cannot
-    // share a row, and a squeezed button is a clipped label.
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-  },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
-  recordError: { paddingHorizontal: layout.screenGutter, paddingTop: space[8] },
-  syncError: {
+  banner: {
     flexDirection: 'row',
     // Wraps rather than shrinks, like every other text-beside-control row: at 200 % font
     // scale the sentence and the button cannot share a line.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: space[8],
+    rowGap: space[4],
+    paddingHorizontal: layout.screenGutter,
+    paddingVertical: space[6],
+    borderBottomWidth: 1,
+  },
+  bannerText: { flexDirection: 'row', flexGrow: 1, flexBasis: '60%', gap: space[8] },
+  grow: { flex: 1 },
+  header: { borderBottomWidth: 1 },
+  meta: { paddingHorizontal: layout.screenGutter, paddingVertical: space[10], gap: space[4] },
+  metaLine: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[6] },
+  metaStacked: { gap: space[4] },
+  viewerAction: { alignItems: 'flex-start', paddingHorizontal: layout.screenGutter },
+  controls: {
     paddingHorizontal: layout.screenGutter,
     paddingTop: space[8],
-    gap: space[8],
+    paddingBottom: space[6],
+    gap: space[6],
   },
-  syncRetry: {
-    minHeight: layout.minTouchTarget,
-    justifyContent: 'center',
-  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
+  recordError: { paddingHorizontal: layout.screenGutter, paddingVertical: space[8] },
+  caption: { paddingTop: space[14] },
   list: { paddingBottom: space[40] },
-  centred: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: layout.screenGutter,
-    gap: space[12],
-  },
-  retry: {
-    minHeight: layout.minTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: space[20],
-  },
 });

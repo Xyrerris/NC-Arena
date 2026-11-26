@@ -21,6 +21,7 @@ export interface StateAction {
   label: string;
   onPress: () => void;
   icon?: IconName;
+  accessibilityLabel?: string;
   testID?: string;
 }
 
@@ -30,6 +31,8 @@ export interface EmptyStateProps {
   message: string;
   /** Outlined unless it is the screen's one filled action ("New player" on an empty roster). */
   action?: StateAction & { primary?: boolean };
+  /** Set where something else already scrolls it: a list's empty slot. */
+  inline?: boolean;
   testID?: string;
 }
 
@@ -45,7 +48,8 @@ export function EmptyState({ action, ...rest }: EmptyStateProps) {
 export interface ErrorStateProps {
   title: string;
   message: string;
-  retry: StateAction;
+  /** Left out where trying again cannot help. */
+  retry?: StateAction;
   testID?: string;
 }
 
@@ -57,7 +61,7 @@ export function ErrorState({ retry, ...rest }: ErrorStateProps) {
       glyphTone="negative"
       messageTone="negative"
       live
-      action={<ThemedButton {...retry} variant="secondary" />}
+      action={retry === undefined ? null : <ThemedButton {...retry} variant="secondary" />}
     />
   );
 }
@@ -70,6 +74,7 @@ function StateLayout({
   messageTone,
   action,
   live = false,
+  inline = false,
   testID,
 }: {
   icon: IconName;
@@ -79,11 +84,11 @@ function StateLayout({
   messageTone: ThemeTone;
   action: ReactNode;
   live?: boolean;
+  inline?: boolean;
   testID?: string;
 }) {
-  return (
-    // Scrolls, because at 200 % the four pieces can be taller than what is left of the screen.
-    <ScrollView contentContainerStyle={styles.state} testID={testID}>
+  const pieces = (
+    <>
       <Icon name={icon} tone={glyphTone} size={GLYPH_SIZE} strokeWidth={GLYPH_STROKE} />
       <ThemedText variant="titleMedium" tone="primary" align="center" accessibilityRole="header">
         {title}
@@ -97,6 +102,19 @@ function StateLayout({
         {message}
       </ThemedText>
       {action}
+    </>
+  );
+  if (inline) {
+    return (
+      <View style={styles.state} testID={testID}>
+        {pieces}
+      </View>
+    );
+  }
+  return (
+    // Scrolls, because at 200 % the four pieces can be taller than what is left of the screen.
+    <ScrollView contentContainerStyle={styles.state} testID={testID}>
+      {pieces}
     </ScrollView>
   );
 }

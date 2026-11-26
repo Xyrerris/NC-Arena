@@ -29,7 +29,6 @@
 
 import { memo, useCallback, useMemo } from 'react';
 import {
-  Pressable,
   StyleSheet,
   View,
   type AccessibilityActionEvent,
@@ -44,7 +43,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { ArenaText, RecordBadge, color, layout, space } from '@/core/design-system';
+import { ListRow, RecordText, ThemedText, layout, useTheme } from '@/core/design-system';
 import type { MatchOutcome, PlayerId } from '@/core/model';
 
 import type { RosterRowUi } from './rosterUiState';
@@ -92,6 +91,7 @@ const announce = (row: RosterRowUi): string =>
   });
 
 export const RosterRow = memo(function RosterRow({ row, onPress, onRecord }: RosterRowProps) {
+  const { color } = useTheme();
   const travel = useSharedValue(0);
 
   const record = useCallback(
@@ -139,65 +139,62 @@ export const RosterRow = memo(function RosterRow({ row, onPress, onRecord }: Ros
     [record],
   );
 
+  // Opaque, so the labels behind show only through the gap the drag opens.
+  const opaque = { backgroundColor: color.background };
+
   return (
-    <View style={styles.root}>
+    <View style={opaque}>
       {row.canRecord ? (
         // Behind the row and inert: the labels are what the drag uncovers, and a screen
         // reader reaches the same two acts through the actions on the row itself.
         <View style={styles.actions} pointerEvents="none" importantForAccessibility="no">
           <Animated.View style={[styles.action, lossAction]}>
-            <ArenaText variant="labelStrong" tone="negative" testID={`roster-row-loss-${row.id}`}>
+            <ThemedText variant="labelStrong" tone="negative" testID={`roster-row-loss-${row.id}`}>
               {rosterStrings.lossLabel}
-            </ArenaText>
+            </ThemedText>
           </Animated.View>
           <Animated.View style={[styles.action, winAction]}>
-            <ArenaText variant="labelStrong" tone="accent" testID={`roster-row-win-${row.id}`}>
+            <ThemedText variant="labelStrong" tone="accent" testID={`roster-row-win-${row.id}`}>
               {rosterStrings.winLabel}
-            </ArenaText>
+            </ThemedText>
           </Animated.View>
         </View>
       ) : null}
 
       <GestureDetector gesture={pan}>
-        {/* Opaque, so the two labels below show only through the gap the drag opens. */}
-        <Animated.View style={[styles.slider, slider]}>
-          <Pressable
+        <Animated.View style={[opaque, slider]}>
+          <ListRow
             accessibilityLabel={announce(row)}
-            accessibilityRole="button"
             accessibilityHint={row.canRecord ? rosterStrings.swipeHint : undefined}
             accessibilityActions={row.canRecord ? RECORD_ACTIONS : undefined}
             onAccessibilityAction={row.canRecord ? onAccessibilityAction : undefined}
             onPress={() => onPress(row.id)}
-            style={[styles.pressable, row.isViewer && styles.viewerRow]}
+            // The viewer is a row like anyone else (ADR-0008) — marked, not lifted out.
+            selected={row.isViewer}
             testID={`roster-row-${row.id}`}
-          >
-            <ArenaText
-              variant="numericMedium"
-              tone="accent"
-              style={styles.rank}
-              testID="roster-row-rank"
-            >
-              {row.rankLabel}
-            </ArenaText>
-
-            <View style={styles.identity}>
-              <ArenaText variant="titleMedium" tone="primary" testID="roster-row-name">
-                {row.name}
-              </ArenaText>
-              <ArenaText variant="numericSmall" tone="subtle">
+            title={row.name}
+            titleTestID="roster-row-name"
+            leading={
+              <ThemedText variant="displayRank" tone="accent" testID="roster-row-rank">
+                {row.rankLabel}
+              </ThemedText>
+            }
+            subtitle={
+              <ThemedText variant="numericSmall" tone="muted">
                 {rosterStrings.combatPower(row.combatPowerExact)}
-              </ArenaText>
-            </View>
-
-            <View style={styles.trailing}>
-              {row.record === null ? null : (
-                <RecordBadge wins={row.record.wins} losses={row.record.losses} />
-              )}
-              <ArenaText variant="bodyCaption" tone="subtle">
-                {row.scoreLabel}
-              </ArenaText>
-            </View>
-          </Pressable>
+              </ThemedText>
+            }
+            trailing={
+              <>
+                {row.record === null ? null : (
+                  <RecordText wins={row.record.wins} losses={row.record.losses} />
+                )}
+                <ThemedText variant="bodySmall" tone="muted">
+                  {row.scoreLabel}
+                </ThemedText>
+              </>
+            }
+          />
         </Animated.View>
       </GestureDetector>
     </View>
@@ -205,7 +202,6 @@ export const RosterRow = memo(function RosterRow({ row, onPress, onRecord }: Ros
 });
 
 const styles = StyleSheet.create({
-  root: { backgroundColor: color.backdrop },
   actions: {
     position: 'absolute',
     top: 0,
@@ -218,22 +214,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenGutter,
   },
   action: { justifyContent: 'center' },
-  slider: { backgroundColor: color.backdrop },
-  pressable: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[14],
-    paddingVertical: space[16],
-    paddingHorizontal: layout.screenGutter,
-    borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
-    // The row is already taller than this at every font scale; the floor is here so a
-    // future compact variant cannot quietly drop below the touch minimum.
-    minHeight: layout.minTouchTarget,
-  },
-  /** The viewer is a row like anyone else (ADR-0008) — marked, not lifted out. */
-  viewerRow: { backgroundColor: color.decorative.accentWashFaint },
-  rank: { minWidth: space[28] },
-  identity: { flex: 1, gap: space[4] },
-  trailing: { alignItems: 'flex-end', gap: space[6] },
 });

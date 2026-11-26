@@ -24,6 +24,8 @@ export interface RosterRecordUi {
 }
 
 export interface ViewerCardUi {
+  /** Pressing your own row opens your page, like any other row. */
+  id: PlayerId;
   name: string;
   rank: number;
   score: number;
@@ -62,7 +64,7 @@ export interface RosterRowUi {
 }
 
 /**
- * Everything above the list: the count line, the viewer's hero card, and which sort is
+ * Everything above the rows: the count line, the viewer's own row, and which sort is
  * selected. It is a separate shape because it is shared by `ready` and `empty` — see the
  * note on the union below.
  */
@@ -102,7 +104,7 @@ export interface RosterHeaderUi {
 
 /**
  * `empty` carries the header, which ARCHITECTURE.md §8's sketch does not — see ADR-0018.
- * The header is not part of the list, so a search that matches nothing must not take the
+ * The header is not one of the rows, so a search that matches nothing must not take the
  * viewer card and the sort chips down with it. That failure *is* defect 5, in a new
  * costume: the prototype's blank screen came from the same reasoning.
  */
@@ -176,6 +178,7 @@ export const SYNC_RETRY_LABEL = rosterStrings.syncRetry;
 const rankLabel = (rank: number): string => String(rank).padStart(2, '0');
 
 export const toViewerCardUi = (viewer: Player): ViewerCardUi => ({
+  id: viewer.id,
   name: viewer.name,
   rank: viewer.rank,
   score: viewer.score,

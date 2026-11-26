@@ -20,13 +20,14 @@ export type AppBarAction = Pick<
 export interface AppBarProps {
   title?: string;
   season?: string;
+  seasonTestID?: string;
   back?: { accessibilityLabel: string; onPress: () => void };
   /** At most two, which is what fits beside a title at 360 dp. */
   actions?: readonly [AppBarAction] | readonly [AppBarAction, AppBarAction];
   testID?: string;
 }
 
-export function AppBar({ title, season, back, actions, testID }: AppBarProps) {
+export function AppBar({ title, season, seasonTestID, back, actions, testID }: AppBarProps) {
   const { color } = useTheme();
   const { fontScale } = useWindowDimensions();
   const showSeason = season !== undefined && fontScale < STACK_FONT_SCALE;
@@ -53,7 +54,7 @@ export function AppBar({ title, season, back, actions, testID }: AppBarProps) {
           </ThemedText>
         )}
         {showSeason ? (
-          <ThemedText variant="numericSmall" tone="accent">
+          <ThemedText variant="numericSmall" tone="accent" testID={seasonTestID}>
             {season}
           </ThemedText>
         ) : null}

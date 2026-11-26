@@ -5,7 +5,13 @@
  */
 
 import { memo, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type PressableProps,
+} from 'react-native';
 
 import { RANK_COLUMN_EMS, STACK_FONT_SCALE } from './fontScaleRules';
 import { ThemedText } from './ThemedText';
@@ -13,8 +19,14 @@ import { layout, space } from './tokens';
 import { typeScale } from './typography';
 import { useTheme } from './useTheme';
 
-export interface ListRowProps {
+export interface ListRowProps extends Pick<
+  PressableProps,
+  'accessibilityHint' | 'accessibilityActions' | 'onAccessibilityAction'
+> {
   title: string;
+  /** A small line over the title, saying what this row is ("Your avatar"). */
+  eyebrow?: string;
+  titleTestID?: string;
   /** A string is set as caption text; pass a node for anything else (a CP in mono). */
   subtitle?: ReactNode;
   /** The last row of a group: the group's outline already closes it. */
@@ -31,6 +43,11 @@ export interface ListRowProps {
 
 function ListRowBase({
   title,
+  eyebrow,
+  titleTestID,
+  accessibilityHint,
+  accessibilityActions,
+  onAccessibilityAction,
   subtitle,
   leading,
   trailing,
@@ -67,7 +84,12 @@ function ListRowBase({
         </View>
       )}
       <View style={styles.text}>
-        <ThemedText variant="titleMedium" tone="primary">
+        {eyebrow === undefined ? null : (
+          <ThemedText variant="labelSmall" tone="strong">
+            {eyebrow}
+          </ThemedText>
+        )}
+        <ThemedText variant="titleMedium" tone="primary" testID={titleTestID}>
           {title}
         </ThemedText>
         {typeof subtitle === 'string' ? (
@@ -100,7 +122,10 @@ function ListRowBase({
 
   return (
     <Pressable
+      accessibilityActions={accessibilityActions}
+      accessibilityHint={accessibilityHint}
       accessibilityLabel={accessibilityLabel}
+      onAccessibilityAction={onAccessibilityAction}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}

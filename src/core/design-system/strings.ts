@@ -21,6 +21,9 @@ export const designStrings = {
     wonOf: (wins: number, played: number) =>
       `you won ${wins} of ${played} matches against this player`,
     record: (wins: number, losses: number) => `${wins}W · ${losses}L`,
+    wins: (wins: number) => `${wins}W`,
+    separator: ' · ',
+    losses: (losses: number) => `${losses}L`,
   },
 
   searchField: {
