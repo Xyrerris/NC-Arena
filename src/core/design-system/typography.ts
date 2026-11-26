@@ -3,11 +3,17 @@
  *
  * ## Line height is a multiplier, not a pixel value
  *
- * React Native scales `fontSize` with the OS font setting and does **not** scale
- * `lineHeight`. A token that carried `lineHeight: 22` would therefore clip its own text at
- * 200 % scale — the exact failure §2.5 is about. So leading is stored unitless and
- * `ArenaText` multiplies it by the live font scale. Most roles omit it entirely and let the
- * font's own metrics decide, which is the safest thing a single line of text can do.
+ * Leading is stored unitless and `lineHeightFor` turns it into the `lineHeight` of the 100 %
+ * size. React Native then applies the OS font setting to `lineHeight` itself, as it does to
+ * `fontSize`, on both platforms, so multiplying here as well would apply it twice.
+ * `maxFontSizeMultiplier` caps both.
+ *
+ * The two do not necessarily grow alike. Android 14+ scales each sp value on a non-linear
+ * curve, larger values less, and converts the two separately, so the delivered leading is
+ * tighter than the token at large settings (`body`: 1.65 at 100 %, about 1.4 measured at
+ * 200 % on Android 16). iOS applies one multiplier to both (read in the React Native source,
+ * not measured). Most roles omit leading entirely and let the font's own metrics decide,
+ * which is the safest thing a single line of text can do.
  *
  * ## The bundled faces
  *
@@ -69,7 +75,7 @@ export const typeScale = {
   /** The roster's rank numeral. Reuses Cinzel-Medium, already required by `displayName`. */
   displayRank: style('display', 20, '500'),
 
-  /** A sheet's title. No leading, so the capped size is not given an uncapped line height. */
+  /** A sheet's title: one line, capped at the call site. */
   sheetTitle: style('body', 20, '700'),
 
   titleLarge: style('body', 22, '600'),
@@ -102,20 +108,14 @@ export const typeScale = {
 export type TypeRole = keyof typeof typeScale;
 
 /**
- * Pixel line height for a role, compensated for the OS font scale.
- *
- * `fontScale` is required rather than defaulted to `PixelRatio.getFontScale()`. That read is
- * static: a component using it would not re-render when the OS font setting changes, which
- * is the one thing this function exists to track. `ArenaText` passes the live value from
- * `useWindowDimensions`.
+ * `lineHeight` for a role, **before** the OS font scale: React Native applies that itself
+ * (see the header), so the value must not be multiplied by it.
  *
  * Returns undefined where the role has no leading, which is the common case and leaves the
  * platform free to use the font's own metrics.
  */
-export const lineHeightFor = (style_: TypeStyle, fontScale: number): number | undefined =>
-  style_.leading === undefined
-    ? undefined
-    : Math.round(style_.fontSize * style_.leading * fontScale);
+export const lineHeightFor = (style_: TypeStyle): number | undefined =>
+  style_.leading === undefined ? undefined : Math.round(style_.fontSize * style_.leading);
 
 /**
  * Android resolves a custom font by *file* family name and ignores `fontWeight`, so each

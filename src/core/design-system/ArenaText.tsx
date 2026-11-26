@@ -15,13 +15,7 @@
  */
 
 import type { ReactNode } from 'react';
-import {
-  Text,
-  useWindowDimensions,
-  type StyleProp,
-  type TextProps,
-  type TextStyle,
-} from 'react-native';
+import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
 import { FONTS_BUNDLED } from './fontAssets';
 import { color } from './tokens';
@@ -67,14 +61,11 @@ export function ArenaText({
   children,
   ...rest
 }: ArenaTextProps) {
-  // `useWindowDimensions` rather than `PixelRatio.getFontScale()`: it re-renders when the
-  // OS font setting changes while the app is backgrounded, which the static read does not.
-  const { fontScale } = useWindowDimensions();
   const spec = typeScale[variant];
 
   const resolved: TextStyle = {
     fontSize: spec.fontSize,
-    lineHeight: lineHeightFor(spec, fontScale),
+    lineHeight: lineHeightFor(spec),
     letterSpacing: spec.letterSpacing,
     color: TONES[tone],
     textAlign: align,

@@ -420,6 +420,13 @@ is bundled, because the jitter it prevents is a property of the _fallback_ font.
 system is already a 200 % font-scale test. That was luck rather than design, and it is
 recorded here so nobody "fixes" the environment to 1 and quietly deletes the coverage.
 
+**Amended 2026-11-26.** The premise above is wrong: React Native applies the OS setting to
+`lineHeight` itself, on both platforms. `ArenaText` therefore applied the scale twice
+(`bodySmall` measured 18 dp a line at 100 % and 43 dp at 200 % on an Android 16 emulator).
+`lineHeightFor` now returns `fontSize × leading` and leaves the scaling to React Native. Leading
+stays unitless and the other decisions stand. Open: Android 14+ scales the two values separately
+on a non-linear curve, so at 200 % `body` delivers about 1.4 instead of 1.65.
+
 ---
 
 ## ADR-0015 — Spacing is keyed by its own value
