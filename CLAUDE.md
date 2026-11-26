@@ -10,6 +10,22 @@ One thing to know: Coolify deploys the backend automatically from
 `claude/backend-data-management-w98hph`, so a push to that branch that touches `backend/` is a
 deploy, migrations included. Don't push there by accident.
 
+## The Nine Chronicles client (reference, read-only)
+
+The owner keeps the official desktop client installed and up to date at
+`C:\Users\Xyrerris\AppData\Roaming\Nine Chronicles`. When a market, purchase or chain call starts
+failing, compare against it before guessing — it is what the live network is built for:
+
+- `config.json` — service URLs the client uses (`PlayerConfig.MarketServiceHost`, `MimirServiceHost`,
+  `PlanetRegistryUrl`, `AppProtocolVersion`).
+- `player\main\NineChronicles_Data\Managed\Lib9c.dll` — the chain's actions (`BuyProduct` and the
+  rest). A .NET assembly: read its metadata (`System.Reflection.Metadata`) or diff it against an older
+  `Lib9c.dll` (e.g. `~\.nuget\packages\lib9c\1.38.0\`); do not execute it.
+- `player\main\version.json` — which player build is installed.
+- `logs\` — the launcher's logs only (downloads, updates), not the game's.
+
+Never modify anything in that folder.
+
 ## Before you push
 
 `npm run verify` — typecheck, lint, the two architectural gates, Prettier, both Jest projects. It is
