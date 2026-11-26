@@ -1,9 +1,9 @@
 # Checkpoint 8 — Implementation log
 
 Started 2026-11-22, after the mockups were approved (`CHECKPOINT_7.md` §9). Branch `feature/application-design-restyle`.
-Nothing is committed. Each step ends green on `typecheck`, `lint`, `check:rules`, `format` and both Jest projects.
+Steps 1 and 2 are committed (`1382ae4`, `37242ad`). Each step ends green on `typecheck`, `lint`, `check:rules`, `format` and both Jest projects.
 
-## Step 1 — Colour schemes (done, not yet committed)
+## Step 1 — Colour schemes (done, `1382ae4`)
 
 **What exists now**
 
@@ -50,7 +50,7 @@ Nothing is committed. Each step ends green on `typecheck`, `lint`, `check:rules`
 | Screens, group by group                                                | steps 5+                           |
 | Light on, `userInterfaceStyle: 'automatic'`, lint rule against `color` | last                               |
 
-## Step 2 — Typography (done, not yet committed)
+## Step 2 — Typography (done, `37242ad`)
 
 - `displayRank` added (Cinzel 20 · 500, reuses `Cinzel-Medium`); `body` 13.5 → 14 (leading kept at 1.65, so line height at 1× is
   23 and at 2× is 46, tests updated).
@@ -64,6 +64,57 @@ Nothing is committed. Each step ends green on `typecheck`, `lint`, `check:rules`
   px taller.
 - Green: typecheck, lint, format, both Jest projects (99 suites, 1538 tests). Not run: `check:rules`, coverage, the app on a device.
 - The advisor was not consulted on this step: it is a mechanical remap with no new design choice.
+
+## Step 3 — New components (built 2026-11-26, not committed)
+
+**What exists now** (all in `src/core/design-system`, all reading `useTheme()`)
+
+- `Icon` and 16 glyphs (`icons/`, one file each, copied from the mockup's `<symbol>`s), `IconButton`, `ThemedButton`
+  (primary, secondary, quiet, danger), `ListRow`, `InsetGroup`, `AppBar`, `BottomBar`, `Sheet`, `Dialog`, `Toast`,
+  `EmptyState`, `ErrorState`, `LoadingState`.
+- `ThemeOverrideProvider`: forces a scheme on a subtree, for the Catalogue and tests. `LIGHT_SCHEME_ENABLED` stays off.
+- Type role `sheetTitle` (Barlow 20 · 700, no leading; the font file was already required).
+- The Catalogue ends with a "Redesign" section showing them, with a dark / light switch.
+- No existing screen or component changed. Green: `npm run verify`.
+- **Seen on the emulator** (`Galaxy_S22_Ultra`, dev client rebuilt 2026-11-26), Catalogue: dark at 1× (bar, row, group,
+  buttons, states, bottom bar, sheet, dialog, toast), light at 1× (top half only), 200 % dark (bar, row, buttons,
+  states, bottom bar, pinned sheet). Fixed from it: the toast's line sat at the top of its box. **Not checked:** Maestro
+  (the Catalogue's baselines will differ), light at 200 %, the bottom bar and a sheet with the keyboard open, the
+  physical device.
+- **Fixed (owner approved, 2026-11-26): weight 700 rendered in the system font.** `ArenaText` sent `fontWeight` beside
+  the bundled family, and on Android `'700'` then drew Roboto instead of `Cinzel-Bold` / `Barlow-Bold`. It now sends
+  `fontWeight` only on the unbundled fallback path; a test pins it. Seen on the emulator: the roster's "Arena" and the
+  app-bar title are in Cinzel again. This changes today's screens (titles and old button labels).
+
+**Deviations, on purpose**
+
+- `ThemedText` instead of changing `ArenaText`, whose tones still come from the old `color`. `ThemedText` and
+  `ThemedButton` take the plain names (or fold into the old components) at the alias switch.
+- The approved mockup wins over CP5 where they differ: icons 22 px (not 24); the selected bottom-bar tab has a wash pill;
+  no drag handle on sheets; the rank column is 2.1 × the text size (not 3 digits' worth); "New player" on an empty
+  roster is filled.
+- `BottomBar` only reports the choice; the route calls `router.replace` (step 4). It hides itself with the keyboard.
+- `Sheet` takes either `footer` or `close`, never both (CHECKPOINT_7, Q2).
+
+**Left for the screens that use them:** bottom safe-area inset under `BottomBar`; placing the `Toast`; the pinned footer
+with the keyboard open (`Sheet` does nothing special yet; check on a device); focus ring for text fields; the Cancel
+variant of the app bar for task screens; select, checkbox, radio, switch (only when a mockup needs them); restyling
+`ArenaButton`, fields, tabs and chips.
+
+## Parere di Fable (advisor) — step 3
+
+Consulted 2026-11-26 before writing: run the baseline first (done, green); keep the new colours behind an explicit,
+removable opt-in; add a scheme override limited to Catalogue and tests; cover the 1× branches by mocking the font scale;
+follow the later mockup and log each difference; warn that the barrel now needs the rebuild. All accepted.
+
+Consulted again on the built step. Verdict: built, not closed until seen on a device. Accepted and done: render it on
+the emulator (above); the sheet fades instead of sliding, because `slide` dragged the scrim with it (a deviation from the
+200 ms slide of CP5 §3); button paddings, the dialog's neutral "Keep", a footer action that hugs its label at 1×, no
+doubled hairline on a group's last row (`last`); `ThemedButton` gained `busy`; `ListRow.subtitle` takes a node, for the
+exact CP in mono.
+
+Consulted a last time after the device check. Done: the bold fault filed as above, with its cause proven; tighter message
+leading (`bodyMessage`, 1.45); buttons at least 48 dp wide. These two were not looked at again on the device.
 
 ## Parere di Fable (advisor) — step 1
 

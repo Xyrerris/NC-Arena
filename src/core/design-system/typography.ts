@@ -69,6 +69,9 @@ export const typeScale = {
   /** The roster's rank numeral. Reuses Cinzel-Medium, already required by `displayName`. */
   displayRank: style('display', 20, '500'),
 
+  /** A sheet's title. No leading, so the capped size is not given an uncapped line height. */
+  sheetTitle: style('body', 20, '700'),
+
   titleLarge: style('body', 22, '600'),
   titleMedium: style('body', 16, '600'),
   titleSmall: style('body', 15, '600'),
@@ -85,6 +88,8 @@ export const typeScale = {
   bodySmall: style('body', 12, '400', { leading: 1.5 }),
   bodyCaption: style('body', 11, '400'),
   bodyEmphasis: style('body', 14, '500'),
+  /** The sentence of an empty state, a failure or a dialog: tighter than prose. */
+  bodyMessage: style('body', 14, '400', { leading: 1.45 }),
 
   /** The viewer's combat power. */
   numericHero: style('numeric', 22, '500'),

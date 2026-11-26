@@ -14,7 +14,19 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { statFormatter } from '../common';
+import { AppBar } from './AppBar';
 import { ArenaButton } from './ArenaButton';
+import { BottomBar } from './BottomBar';
+import { Dialog } from './Dialog';
+import { InsetGroup } from './InsetGroup';
+import { ListRow } from './ListRow';
+import { Sheet } from './Sheet';
+import { EmptyState, ErrorState, LoadingState } from './StateViews';
+import { ThemedButton } from './ThemedButton';
+import { ThemedText } from './ThemedText';
+import type { SchemeName } from './themes';
+import { Toast } from './Toast';
+import { ThemeOverrideProvider, useTheme } from './useTheme';
 import { ArenaText } from './ArenaText';
 import { CompareBar } from './CompareBar';
 import { FormField } from './FormField';
@@ -186,8 +198,112 @@ export function Catalogue() {
             {statFormatter.exact(VALKROS.atk)}
           </ArenaText>
         </Section>
+
+        <Redesign />
       </ScrollView>
     </ScreenScaffold>
+  );
+}
+
+/**
+ * The redesign's components, in either scheme. The only place the light one can be seen while it
+ * is switched off for the app (docs/redesign/CHECKPOINT_8.md, step 3).
+ */
+function Redesign() {
+  const [scheme, setScheme] = useState<SchemeName>('dark');
+
+  return (
+    <Section title="Redesign">
+      <ArenaButton
+        testID="catalogue-scheme"
+        label={`Scheme: ${scheme}`}
+        variant="secondary"
+        onPress={() => setScheme(scheme === 'dark' ? 'light' : 'dark')}
+      />
+      <ThemeOverrideProvider value={scheme}>
+        <RedesignSamples />
+      </ThemeOverrideProvider>
+    </Section>
+  );
+}
+
+function RedesignSamples() {
+  const { color: themed } = useTheme();
+  const [overlay, setOverlay] = useState<'sheet' | 'dialog' | null>(null);
+  const [toast, setToast] = useState(false);
+  const [section, setSection] = useState<'arena' | 'collection' | 'upgrade'>('arena');
+  const close = () => setOverlay(null);
+  const noop = () => undefined;
+
+  return (
+    <View style={[styles.samples, { backgroundColor: themed.background }]}>
+      <AppBar
+        title="Arena"
+        season="Season 14"
+        actions={[
+          { icon: 'person', accessibilityLabel: 'You', onPress: noop },
+          { icon: 'plus', accessibilityLabel: 'New player', onPress: noop, tone: 'accent' },
+        ]}
+      />
+      <ListRow
+        title="Valkros"
+        subtitle={statFormatter.exact(VALKROS.cp)}
+        leading={<ThemedText variant="displayRank">128</ThemedText>}
+        trailing={
+          <ThemedText variant="numericSmall">{statFormatter.exact(VALKROS.atk)}</ThemedText>
+        }
+        selected
+        onPress={noop}
+      />
+      <InsetGroup>
+        <ListRow title="Wallet" subtitle="In a group" onPress={noop} last />
+      </InsetGroup>
+      <ThemedButton label="Open sheet" onPress={() => setOverlay('sheet')} />
+      <ThemedButton label="Open dialog" variant="secondary" onPress={() => setOverlay('dialog')} />
+      <ThemedButton label="Show toast" variant="quiet" onPress={() => setToast(true)} />
+      <ThemedButton label="Disabled" onPress={noop} disabled />
+      <ThemedButton label="Saving" onPress={noop} busy />
+      {toast ? <Toast message="Saved" onDismiss={() => setToast(false)} /> : null}
+      <EmptyState
+        icon="users"
+        title="No players yet"
+        message="Add the players you want to track."
+        action={{ label: 'New player', icon: 'plus', onPress: noop }}
+      />
+      <ErrorState
+        title="The ladder could not be read"
+        message="Could not reach the server."
+        retry={{ label: 'Try again', onPress: noop }}
+      />
+      <LoadingState accessibilityLabel="Reading the ladder" rows={2} />
+      <BottomBar
+        accessibilityLabel="Sections"
+        items={[
+          { key: 'arena', label: 'Arena', icon: 'trophy' },
+          { key: 'collection', label: 'Collection', icon: 'grid' },
+          { key: 'upgrade', label: 'Upgrade', icon: 'up' },
+        ]}
+        selected={section}
+        onSelect={setSection}
+      />
+      {overlay === 'sheet' ? (
+        <Sheet
+          title="Buy this piece"
+          onClose={close}
+          footer={<ThemedButton label="Buy" onPress={close} />}
+        >
+          <ThemedText>{statFormatter.exact(VALKROS.atk)}</ThemedText>
+        </Sheet>
+      ) : null}
+      {overlay === 'dialog' ? (
+        <Dialog
+          title="Remove this player?"
+          message="This cannot be undone."
+          cancel={{ label: 'Keep', onPress: close }}
+          confirm={{ label: 'Remove', onPress: close, destructive: true }}
+        />
+      ) : null}
+    </View>
   );
 }
 
@@ -209,6 +325,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.backdrop,
   },
   section: { gap: space[10] },
+  samples: { gap: space[10], paddingVertical: space[10] },
   sectionTitle: { letterSpacing: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
 });
