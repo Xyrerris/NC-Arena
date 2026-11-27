@@ -674,6 +674,42 @@ describe('CollectionScreen', () => {
         expect(screen.queryByTestId('offers-progress')).toBeNull();
       });
 
+      // Collection 5 alone rewards SPD, and the sheets do not name its item: another set of pieces.
+      it('takes a change of filter after a read, and has the offers again when it is undone', async () => {
+        makeViewerWithAvatar();
+        market = fakeMarket((itemId) => scanned(itemId === 10110000 ? SWORDS : [])).library;
+        await mountGated(jest.fn(() => Promise.resolve(ok(GAME_SHEETS))));
+        await openOffers();
+        await press('offers-find');
+        await act(async () => {});
+
+        await press('collection-filters-toggle');
+        await press('collection-section-stats');
+        await press('collection-stat-SPD');
+        expect(screen.queryByTestId(SWORD_ROW)).toBeNull();
+
+        await press('collection-stat-SPD');
+        expect(screen.getByTestId(SWORD_ROW)).toBeTruthy();
+      });
+
+      it('ends a read that a change of filter interrupts', async () => {
+        makeViewerWithAvatar();
+        const scan = jest.fn(() => new Promise<never>(() => {}));
+        market = { scan } as unknown as MarketLibrary;
+        await mountGated(jest.fn(() => Promise.resolve(ok(GAME_SHEETS))));
+        await openOffers();
+        await press('offers-find');
+
+        await press('collection-filters-toggle');
+        await press('collection-section-stats');
+        await press('collection-stat-SPD');
+        await press('collection-stat-SPD');
+
+        expect(screen.queryByTestId('offers-stop')).toBeNull();
+        expect(screen.queryByTestId('offers-progress')).toBeNull();
+        expect(screen.getByTestId('offers-find')).toBeTruthy();
+      });
+
       it('offers a sort by saving and a filter to what is under the standard price', async () => {
         makeViewerWithAvatar();
         market = fakeMarket((itemId) => scanned(itemId === 10110000 ? SWORDS : [])).library;
