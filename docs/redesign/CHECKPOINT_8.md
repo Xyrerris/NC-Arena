@@ -239,6 +239,64 @@ icon.
 - Its sort read "CP" during step 5 and "My wins" during this step. No tap of this step aimed at it; the cause is not
   known (the sort is a stored preference).
 
+## Step 7 — Upgrade (built and seen on the emulator 2026-11-26, `f4f671e`)
+
+The last of the main screens, without the planner sheet and the purchase sheet (modals step).
+
+**What exists now**
+
+- The approved flow (decisions 1 and 2): before a read, the intro, "Find material", the "Grade 7" chip with "Changing
+  grade 7 clears what has been read.", the "Ceilings and bargains · default" line and the idle notice. Grade and slot
+  chips, "Only raised", "Plan an upgrade" and "Add all bargains" appear once a read has started. "Find material" is
+  filled; afterwards "Read again" is outlined, so Buy is the one filled action.
+- Ceilings and bargains are one fold, grouped by grade, with the grade kept in each label. With a value of your own
+  the line drops "· default". The old testIDs `upgrade-ceilings-toggle` and `upgrade-bargains-toggle` are now
+  `upgrade-thresholds-toggle`.
+- New in the design system: `SelectableRow` and `SelectionBar` (used by Upgrade and by Offers) and `ThemedField`.
+- The list has `maintainVisibleContentPosition` off and keeps taps while the keyboard is up. The game-data failure of
+  both screens has its icon.
+- Green: `npm run verify`.
+
+**Fixed from the emulator:** Android drew its own line inside the new field.
+
+**Deviations from the mockup**
+
+- Open, the fold shows a chevron; "Reset" and "custom: grade 8" are not on the approved copy list, so neither is
+  there.
+- The bar keeps its note at every scale, because the review sheet that follows does not show it (as on Offers). At
+  360 dp and 200 % the bar leaves the list about a quarter of the screen.
+
+**Seen on the emulator** (live account, nothing bought, planner not opened): before a read; reading (Stop, the meter,
+the status line); results; Stop ending a read; grade 7 switched off after a read, which removed the rows and filters;
+typing in a ceiling (the field kept its focus and place; a grade chip took the first tap with the keyboard up); a
+selection with the bar and "↑ Top" above it; at 360 dp and 200 % before a read, the filters and the bar. On Offers,
+which now draws through the shared row and bar, a selected row with its bar at 1×, and once the real game-data failure
+with its icon and "Try again". The market reads were real. The roster's sort read "My wins" before and after. The
+emulator's keyboard is its floating toolbar, which covers part of the focused field.
+
+**Decisions (owner, 2026-11-27)**
+
+- Switching "Grade 7" off while the list is filtered on grade 7 puts the filter back to "All grades" (before, the list
+  stayed empty with no chip saying why). Done after `f4f671e`, covered by two tests, not seen on the device.
+- The shared components without a Catalogue entry or a test get a step of their own.
+- The roster's sort changing from "CP" to "My wins" (step 6) was the owner, using the emulator.
+
+**Not checked:** the failed-read notice, "Only raised" with hidden pieces, "Add all bargains" (none in range),
+Upgrade's game-data states (tests only), the 360 dp chip spacing after its fix, a docked keyboard, light, TalkBack, the
+physical device.
+
+**Next, its own step:** Catalogue entries and direct tests for the eleven shared components added in steps 5 to 7.
+
+## Parere di Fable (advisor) — step 7
+
+Consulted 2026-11-26 before writing: the approved figures win over the as-built one; approved copy only; add the field
+beside `FormField`; share the row and the bar with Offers; keep the field in place while the rows re-rank. All
+accepted, except that the Catalogue entries are left as their own step.
+
+Consulted again on the built step. Verdict: not closed until Offers was looked at after the shared row and bar, and a
+wrong log entry removed. Done: both, the reading state, grade 7 and the field on the device, the fold's accessible
+name, the meter's label, a row gap between wrapped chips, the unused underline prop.
+
 ## Parere di Fable (advisor) — step 6
 
 Consulted 2026-11-26 before writing: the screen without its sheets; settle the list headers first; the code wins over
