@@ -472,7 +472,7 @@ const styles = StyleSheet.create({
     paddingBottom: space[6],
     gap: space[6],
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8], rowGap: space[4] },
   recordError: { paddingHorizontal: layout.screenGutter, paddingVertical: space[8] },
   caption: { paddingTop: space[14] },
   list: { paddingBottom: space[40] },

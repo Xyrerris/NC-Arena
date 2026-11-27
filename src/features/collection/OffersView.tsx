@@ -1,7 +1,7 @@
 /**
  * The best offer for every piece still to find, across the collections the filters leave.
  *
- * Nothing is read until FIND OFFERS is pressed (`useBestOffers`): the scope is the filters above,
+ * Nothing is read until "Find offers" is pressed (`useBestOffers`): the scope is the filters above,
  * and the person narrows it first. The list is the cheapest first and follows `bestOffers`' order;
  * while the market is being read it can change, and the line above says so. Tapping an offer opens
  * the purchase card over it — this view buys nothing by itself. Prices are what is asked.
@@ -9,7 +9,7 @@
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useMemo, useRef, useState, type ReactElement } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type {
   Collection,
@@ -18,12 +18,12 @@ import type {
   OtherItemCatalog,
 } from '@/core/collection';
 import {
-  STACK_FONT_SCALE,
   EmptyState,
   FilterChip,
   Meter,
   Notice,
-  SelectToggle,
+  SelectableRow,
+  SelectionBar,
   ThemedButton,
   ThemedText,
   layout,
@@ -76,8 +76,6 @@ export function OffersView({
   header,
 }: OffersViewProps) {
   const { color } = useTheme();
-  // Past this scale the Select control goes under the offer, which keeps the whole width.
-  const stacked = useWindowDimensions().fontScale >= STACK_FONT_SCALE;
   const { offerIds, holdings } = controller;
   const offerCollections = useMemo(() => collectionsById(sheet, offerIds), [sheet, offerIds]);
   const { targets, unsearchable, toRaise } = useMemo(
@@ -320,50 +318,24 @@ export function OffersView({
           renderItem={({ item }) => {
             const isSelected = selected.has(item.offer.key);
             return (
-              <View
-                style={[
-                  styles.row,
-                  stacked && styles.rowStacked,
-                  { borderBottomColor: color.divider },
-                  isSelected && { backgroundColor: color.accentWashFaint },
-                ]}
-              >
-                {isSelected ? (
-                  <View style={[styles.edge, { backgroundColor: color.accent }]} />
-                ) : null}
-                <Pressable
-                  style={stacked ? styles.rowBodyStacked : styles.rowBody}
-                  accessibilityRole="button"
-                  accessibilityLabel={words.purchaseReviewA11y(item.ui.a11y)}
-                  onPress={() => setOpen(item)}
-                  testID={`offer-row-${item.offer.key}`}
-                >
-                  <ThemedText variant="titleMedium" tone="primary">
-                    {item.ui.title}
-                  </ThemedText>
-                  <ThemedText
-                    variant="numericMedium"
-                    tone="primary"
-                    testID={`offer-price-${item.offer.key}`}
-                  >
-                    {item.ui.price}
-                  </ThemedText>
-                  <ThemedText variant="bodySmall" tone="muted">
-                    {item.ui.detail}
-                  </ThemedText>
-                </Pressable>
-                <SelectToggle
-                  label={isSelected ? words.offersSelected : words.offersSelect}
-                  accessibilityLabel={
-                    isSelected
-                      ? words.offersUnselectA11y(item.piece.label)
-                      : words.offersSelectA11y(item.piece.label)
-                  }
-                  selected={isSelected}
-                  onPress={() => toggle(item.offer.key)}
-                  testID={`offer-select-${item.offer.key}`}
-                />
-              </View>
+              <SelectableRow
+                title={item.ui.title}
+                price={item.ui.price}
+                lines={[{ text: item.ui.detail }]}
+                accessibilityLabel={words.purchaseReviewA11y(item.ui.a11y)}
+                onPress={() => setOpen(item)}
+                testID={`offer-row-${item.offer.key}`}
+                priceTestID={`offer-price-${item.offer.key}`}
+                toggle={{
+                  label: isSelected ? words.offersSelected : words.offersSelect,
+                  accessibilityLabel: isSelected
+                    ? words.offersUnselectA11y(item.piece.label)
+                    : words.offersSelectA11y(item.piece.label),
+                  selected: isSelected,
+                  onPress: () => toggle(item.offer.key),
+                  testID: `offer-select-${item.offer.key}`,
+                }}
+              />
             );
           }}
           ListHeaderComponent={listHeader}
@@ -398,9 +370,20 @@ export function OffersView({
       </View>
       {summary === null ? null : (
         // Every line at every font scale: the sheets that follow do not show them yet.
-        <View
-          style={[styles.bar, { backgroundColor: color.raised, borderTopColor: color.divider }]}
+        <SelectionBar
           testID="offers-bar"
+          confirm={{
+            label: words.offersBuySelection,
+            accessibilityLabel: words.offersBuySelectionA11y,
+            onPress: () => setBuying(batchPlan(chosen)),
+            testID: 'offers-buy',
+          }}
+          clear={{
+            label: words.offersClear,
+            accessibilityLabel: words.offersClearA11y,
+            onPress: () => setSelected(new Set()),
+            testID: 'offers-clear',
+          }}
         >
           <ThemedText
             variant="titleMedium"
@@ -435,24 +418,7 @@ export function OffersView({
           <ThemedText variant="bodySmall" tone="muted">
             {words.offersBarNote}
           </ThemedText>
-          <View style={styles.actions}>
-            <View style={styles.buy}>
-              <ThemedButton
-                label={words.offersBuySelection}
-                accessibilityLabel={words.offersBuySelectionA11y}
-                onPress={() => setBuying(batchPlan(chosen))}
-                testID="offers-buy"
-              />
-            </View>
-            <ThemedButton
-              label={words.offersClear}
-              accessibilityLabel={words.offersClearA11y}
-              variant="quiet"
-              onPress={() => setSelected(new Set())}
-              testID="offers-clear"
-            />
-          </View>
-        </View>
+        </SelectionBar>
       )}
       {buying === null ? null : (
         <BatchSheet
@@ -482,27 +448,7 @@ const styles = StyleSheet.create({
   list: { paddingBottom: space[40] },
   header: { paddingHorizontal: layout.screenGutter, paddingTop: space[10], gap: space[8] },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8], rowGap: space[4] },
   fill: { flex: 1 },
   toTop: { position: 'absolute', right: layout.screenGutter, bottom: space[16] },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: layout.screenGutter,
-    paddingVertical: space[10],
-    gap: space[10],
-    borderBottomWidth: 1,
-  },
-  edge: { position: 'absolute', top: 0, bottom: 0, left: 0, width: space[2] },
-  rowBody: { flex: 1, minHeight: layout.minTouchTarget, justifyContent: 'center', gap: space[2] },
-  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: space[4] },
-  rowBodyStacked: { alignSelf: 'stretch', gap: space[2] },
-  bar: {
-    paddingHorizontal: layout.screenGutter,
-    paddingTop: space[10],
-    paddingBottom: space[6],
-    gap: space[4],
-    borderTopWidth: 1,
-  },
-  buy: { flexGrow: 1 },
 });

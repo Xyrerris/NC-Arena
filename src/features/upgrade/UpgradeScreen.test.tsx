@@ -184,10 +184,47 @@ describe('UpgradeScreen', () => {
     expect(ids).toEqual(['raised', 'ult']);
   });
 
-  it('hides +0 pieces when ONLY RAISED is on and says how many qualify', async () => {
+  it('holds only what scopes a read until one exists, and the view filters after it', async () => {
+    const filters = [
+      'upgrade-grade-all',
+      'upgrade-slot-all',
+      'upgrade-only-raised',
+      'upgrade-plan',
+    ];
     await mount();
-    await press('upgrade-only-raised');
+
+    expect(screen.getByTestId('upgrade-valkyrie')).toBeTruthy();
+    expect(screen.getByTestId('upgrade-thresholds-toggle')).toBeTruthy();
+    expect(screen.getByText(words.grade7Note)).toBeTruthy();
+    for (const id of filters) expect(screen.queryByTestId(id)).toBeNull();
+
     await press('upgrade-find');
+
+    for (const id of filters) expect(screen.getByTestId(id)).toBeTruthy();
+  });
+
+  it('brings a filter back, still on, after grade 7 clears the read', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-only-raised');
+
+    await press('upgrade-valkyrie');
+
+    expect(screen.queryByTestId('upgrade-only-raised')).toBeNull();
+    expect(screen.queryByTestId('upgrade-row-raised')).toBeNull();
+    expect(text('upgrade-idle')).toBe(words.nothingYet);
+
+    await press('upgrade-find');
+
+    expect(screen.getByTestId('upgrade-only-raised').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+  });
+
+  it('hides +0 pieces when Only raised is on and says how many qualify', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-only-raised');
 
     expect(screen.queryByTestId('upgrade-row-ult')).toBeNull();
     expect(screen.getByTestId('upgrade-row-raised')).toBeTruthy();
@@ -197,7 +234,7 @@ describe('UpgradeScreen', () => {
   it('counts what is over a ceiling set by the owner, without listing it', async () => {
     await mount();
     await press('upgrade-find');
-    await press('upgrade-ceilings-toggle');
+    await press('upgrade-thresholds-toggle');
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('upgrade-ceiling-8'), '4');
     });
@@ -208,9 +245,8 @@ describe('UpgradeScreen', () => {
 
   it('shows the default ceiling and bargain threshold of each grade as the placeholder', async () => {
     await mount();
-    await press('upgrade-find');
-    await press('upgrade-ceilings-toggle');
-    await press('upgrade-bargains-toggle');
+    // Available before any read: they scope what the read will rank.
+    await press('upgrade-thresholds-toggle');
 
     expect(screen.getByTestId('upgrade-ceiling-8').props.placeholder).toBe('6');
     expect(screen.getByTestId('upgrade-ceiling-7').props.placeholder).toBe('5');
@@ -224,13 +260,16 @@ describe('UpgradeScreen', () => {
 
     expect(screen.queryByText(words.bandOptimum)).toBeNull();
 
-    await press('upgrade-bargains-toggle');
+    await press('upgrade-thresholds-toggle');
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('upgrade-bargain-8'), '5');
     });
 
     expect(screen.getByText(words.bandOptimum)).toBeTruthy(); // the grade 8 +1 at 4.7 /G
     expect(screen.getByTestId('upgrade-add-bargains')).toBeTruthy();
+    // With a value of the owner's own, the line no longer says "default".
+    expect(screen.queryByText(words.thresholdsDefault)).toBeNull();
+    expect(screen.getByText(words.thresholds)).toBeTruthy();
   });
 
   it('offers to buy a selection with its total', async () => {
@@ -303,7 +342,7 @@ describe('UpgradeScreen', () => {
     it('is out of reach until the market has been read', async () => {
       await mount();
 
-      expect(screen.getByTestId('upgrade-plan').props.accessibilityState?.disabled).toBe(true);
+      expect(screen.queryByTestId('upgrade-plan')).toBeNull();
     });
 
     it('plans the cheapest material for a piece of the bag and selects it for the cart', async () => {

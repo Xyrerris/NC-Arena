@@ -299,5 +299,5 @@ const styles = StyleSheet.create({
     paddingBottom: space[10],
   },
   nested: { gap: space[4], paddingTop: space[4] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8], rowGap: space[4] },
 });

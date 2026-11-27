@@ -19,6 +19,7 @@ import {
   AppBar,
   EmptyState,
   FilterChip,
+  Icon,
   Meter,
   Notice,
   ScreenScaffold,
@@ -106,6 +107,7 @@ function SheetGate() {
           </ThemedText>
         ) : (
           <>
+            <Icon name="alert" tone="negative" />
             <ThemedText variant="bodyMessage" tone="negative" align="center">
               {loaded.reason === 'OFFLINE'
                 ? words.sheetFailedOffline
@@ -423,7 +425,7 @@ const styles = StyleSheet.create({
   status: { paddingHorizontal: layout.screenGutter, paddingVertical: space[10], gap: space[6] },
   progress: { gap: space[8] },
   sorting: { paddingHorizontal: layout.screenGutter, paddingVertical: space[6] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8], rowGap: space[4] },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
   legendText: { flex: 1 },
   list: { paddingBottom: space[40] },
