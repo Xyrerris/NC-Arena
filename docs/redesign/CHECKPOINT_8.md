@@ -312,6 +312,52 @@ retuned.
 **Not checked:** the new samples in light at 200 %, `catalogue.yaml` (Maestro not run; unlike the other two flows it
 does not clear the app's state), the physical device.
 
+## Step 9 — Player detail (built and seen on the emulator 2026-11-27, `c38cc59`)
+
+The first screen pushed over the sections.
+
+- Bar with back and a quiet "Edit"; rank, Cinzel name, identity and CP in the content; underlined tabs; hairline rows.
+  The exact CP stops growing at 1.5× (`HERO_MAX_SCALE`, CHECKPOINT_7 Q1 A).
+- New in the design system, with catalogue samples and tests: `PushedScreen` / `PushedScroll`, `StatLine`,
+  `CompareLine`, `CountStepper`. `AppBar` gained `trailing` and `back.testID`, and has no line under it when it has no
+  title. The old `StatRow`, `CompareBar`, `SegmentedTabs` and `RecordBadge` stay, used only by the catalogue and tests.
+- Loading, error and not found use the shared states; not found has "Back to the roster" as a button.
+- Sentence case: rank, level, tabs, "Head to head", "Wins", "Losses", "Try again". `player-detail.yaml` updated.
+- The record error moved from above the tabs' content to under the stepper. It could only ever appear on "Vs you":
+  picking a tab clears it.
+
+**Where it differs from the mockup:**
+
+- The comparison keeps the exact and the rounded value on each side, over its bar, and the "you lead / they lead" word:
+  the mockup abbreviates them, and CHECKPOINT_6 asked to match the component.
+- The record-error figure's "Record vs you" heading is not in the approved copy and was not added.
+
+**Found on the emulator and fixed:** at 360 dp and 200 % Android broke an exact stat in the middle of its digits, because
+the number could shrink. It no longer does: the rounded value drops under it when both do not fit, which for the values
+on this ladder does not happen, so the caption "exact value left · rounded value right" holds. Also, a comparison value
+that wraps under "you" / "them" stays right-aligned.
+
+**Seen on the emulator**, after the fixes: another player's stats at 1×; the viewer's own stats at
+360 dp and 200 %; the largest safe integer in the catalogue at 1.3× (whole, with the rounded value
+under it). Before the last stat-row change, which the comparison does not use: another player's
+comparison at 1× and at 200 % with the stepper, not found at 200 %, and the new catalogue samples
+at 1×.
+
+**Not checked:** adding or removing a match and the record error (they write to the live backend; tests only), saving
+from Edit, loading and error on the device, "no avatar" on the device, light scheme, a value near the largest safe
+integer at 200 % on the device, `player-detail.yaml` (not run: it clears the app's state) and `catalogue.yaml` (not
+run), TalkBack, the physical device.
+
+## Parere di Fable (advisor) — step 9
+
+Consulted 2026-11-27 before writing: a pushed-screen frame in the design system first, since later screens inherit it;
+extend `AppBar`; keep both values and the verdict in the comparison; add no copy outside the approved list; tests for
+the 1× branch, the cap and the not-found action; never press the stepper on the paired emulator. All accepted.
+
+Consulted again on the built step. Verdict: not ready; the stat row's stacking at 200 % looked avoidable, the log
+claimed more than had been re-seen, the new samples were unseen and unphotographed by the flow, one sample was
+hand-written, and comments still said "RANK" and "LV.". All done.
+
 ## Parere di Fable (advisor) — step 8
 
 Consulted 2026-11-27 before writing: samples inside the "Redesign" block and direct tests, no snapshots, no token
@@ -387,3 +433,31 @@ the test count (1462 + 68 = 1530). Verdict: **do not close yet**; three blocking
 
 The advisor did not re-review after these fixes. Per the process it must be consulted again before a group of screens is
 declared closed; this step is infrastructure and nothing visible depends on it yet.
+
+## Fix — offers: a change of filter crashed the screen (2026-11-27, `48df1b9`)
+
+Outside the redesign: the bug is on `main` too (`useBestOffers.ts`, since `ceb6f61`). Approved by
+the owner ("Sì, correggi"). It goes in a commit of its own, apart from step 9.
+
+- **Symptom:** in Collection → Offers, changing a filter gave "Too many re-renders".
+- **Cause:** for another set of pieces the hook built a new empty `outcomes` on every render. The
+  ranking is memoised on it and handed to state during render, so it never settled.
+- **Fix:** one module constant for "nothing read". A read interrupted by a change of filter is now
+  ended as STOP ends it; before, coming back to those pieces would have shown it running for ever.
+- **Tests:** two in `CollectionScreen.test.tsx`. Both failed with the error above before the fix;
+  the second also fails, on the Stop button still there, with the constant in and the old cleanup.
+- **Seen on the emulator:** a full read, then Rewards: SPD and back; a read interrupted by selecting
+  and clearing the same filter, then shown as "Stopped after 311 of 374 pieces" with "Read again".
+  No error screen, and no error from the app in the log.
+- **Behaviour to know:** a finished read's offers come back when the filter is undone (Jest only),
+  unless another read was started under the other filter (seen on the emulator).
+- **Left alone:** `useUpgradeMarket.ts` has the same fresh fallback object, with no state set during
+  render, so it does not loop. From the code, not reproduced: a read interrupted there by switching
+  grade 7 and back would stay shown as running until Stop.
+
+### Parere di Fable (advisor) — offers fix
+
+- Before: the likely cause, with a red test first, the second hook Upgrade has to be looked at, and
+  a commit of its own.
+- Closing: prove the second test red on its own, attribute each claim to Jest or the emulator, read
+  the log again, search for the pattern and not the names. Done as above.
