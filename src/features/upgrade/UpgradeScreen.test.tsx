@@ -221,6 +221,34 @@ describe('UpgradeScreen', () => {
     });
   });
 
+  it('goes back to every grade when grade 7 is switched off while filtered on it', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-grade-7');
+
+    await press('upgrade-valkyrie');
+    await press('upgrade-find');
+
+    expect(screen.queryByTestId('upgrade-grade-7')).toBeNull();
+    expect(screen.getByTestId('upgrade-grade-all').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    expect(screen.getByTestId('upgrade-row-raised')).toBeTruthy();
+  });
+
+  it('keeps another grade filter when grade 7 is switched off', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-grade-8');
+
+    await press('upgrade-valkyrie');
+    await press('upgrade-find');
+
+    expect(screen.getByTestId('upgrade-grade-8').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+  });
+
   it('hides +0 pieces when Only raised is on and says how many qualify', async () => {
     await mount();
     await press('upgrade-find');

@@ -285,7 +285,12 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
             label={withValkyrie ? words.withValkyrie : words.withoutValkyrie}
             accessibilityLabel={words.valkyrieA11y}
             selected={withValkyrie}
-            onPress={() => setWithValkyrie((current) => !current)}
+            onPress={() => {
+              // With grade 7 out of the read, a filter on it would leave the list empty and no
+              // chip to say why: it goes back to every grade.
+              if (withValkyrie && grade === 7) setGrade(null);
+              setWithValkyrie(!withValkyrie);
+            }}
             testID="upgrade-valkyrie"
           />
         </View>
