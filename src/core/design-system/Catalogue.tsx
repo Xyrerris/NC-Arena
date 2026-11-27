@@ -12,20 +12,31 @@
 
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { statFormatter } from '../common';
 import { AppBar } from './AppBar';
 import { ArenaButton } from './ArenaButton';
 import { BottomBar } from './BottomBar';
 import { Dialog } from './Dialog';
+import { FilterChip } from './FilterChip';
 import { InsetGroup } from './InsetGroup';
 import { ListRow } from './ListRow';
+import { Meter } from './Meter';
+import { Notice } from './Notice';
+import { RecordText } from './RecordText';
+import { SearchInput } from './SearchInput';
+import { SelectableRow } from './SelectableRow';
+import { SelectedBlock } from './SelectedBlock';
+import { SelectionBar } from './SelectionBar';
 import { Sheet } from './Sheet';
 import { EmptyState, ErrorState, LoadingState } from './StateViews';
 import { ThemedButton } from './ThemedButton';
+import { ThemedField } from './ThemedField';
 import { ThemedText } from './ThemedText';
 import type { SchemeName } from './themes';
 import { Toast } from './Toast';
+import { UnderlineTabs } from './UnderlineTabs';
 import { ThemeOverrideProvider, useTheme } from './useTheme';
 import { ArenaText } from './ArenaText';
 import { CompareBar } from './CompareBar';
@@ -49,6 +60,15 @@ const KRIOS = { atk: 1_184_530_912, critBp: 584_127, cp: 2_145_880 };
 
 type Sort = 'RANK' | 'COMBAT_POWER' | 'MY_WINS';
 type Tab = 'stats' | 'vs';
+type SectionView = 'collections' | 'items' | 'offers';
+
+/** The widest sets the screens draw: three tab labels and six slot chips. */
+const VIEWS = [
+  { value: 'collections', label: 'Collections' },
+  { value: 'items', label: 'Items' },
+  { value: 'offers', label: 'Offers' },
+] as const;
+const SLOT_CHIPS = ['All slots', 'Weapon', 'Armor', 'Belt', 'Necklace', 'Ring'];
 
 export function Catalogue() {
   const [query, setQuery] = useState('');
@@ -276,16 +296,20 @@ function RedesignSamples() {
         retry={{ label: 'Try again', onPress: noop }}
       />
       <LoadingState accessibilityLabel="Reading the ladder" rows={2} />
-      <BottomBar
-        accessibilityLabel="Sections"
-        items={[
-          { key: 'arena', label: 'Arena', icon: 'trophy' },
-          { key: 'collection', label: 'Collection', icon: 'grid' },
-          { key: 'upgrade', label: 'Upgrade', icon: 'up' },
-        ]}
-        selected={section}
-        onSelect={setSection}
-      />
+      <ListSamples />
+      {/* No insets here: the sample is not at the bottom of the screen. */}
+      <SafeAreaInsetsContext.Provider value={null}>
+        <BottomBar
+          accessibilityLabel="Sections"
+          items={[
+            { key: 'arena', label: 'Arena', icon: 'trophy' },
+            { key: 'collection', label: 'Collection', icon: 'grid' },
+            { key: 'upgrade', label: 'Upgrade', icon: 'up' },
+          ]}
+          selected={section}
+          onSelect={setSection}
+        />
+      </SafeAreaInsetsContext.Provider>
       {overlay === 'sheet' ? (
         <Sheet
           title="Buy this piece"
@@ -303,6 +327,107 @@ function RedesignSamples() {
           confirm={{ label: 'Remove', onPress: close, destructive: true }}
         />
       ) : null}
+    </View>
+  );
+}
+
+/** What the section screens are made of: controls, rows, notices and the selection bar. */
+function ListSamples() {
+  const [view, setView] = useState<SectionView>('collections');
+  const [slot, setSlot] = useState('All slots');
+  const [picked, setPicked] = useState(true);
+  const [search, setSearch] = useState('');
+  const [ceiling, setCeiling] = useState('');
+  const noop = () => undefined;
+
+  return (
+    <View style={styles.samples}>
+      <UnderlineTabs
+        tabs={VIEWS}
+        selected={view}
+        onSelect={setView}
+        accessibilityLabel="Views"
+        testID="catalogue-underline-tabs"
+      />
+      <View style={styles.gutter}>
+        <SearchInput value={search} onChangeText={setSearch} />
+      </View>
+      <View style={[styles.chips, styles.gutter]}>
+        {SLOT_CHIPS.map((label) => (
+          <FilterChip
+            key={label}
+            label={label}
+            selected={slot === label}
+            onPress={() => setSlot(label)}
+          />
+        ))}
+      </View>
+      <View style={[styles.samples, styles.gutter]}>
+        <ThemedField
+          label="Grade 9 ceiling, NCG per Gexp"
+          value={ceiling}
+          onChangeText={setCeiling}
+          placeholder="8,46"
+          hint="Now 8,46. Leave empty for the default."
+          numeric
+        />
+        <ThemedField label="Name" value="" onChangeText={noop} error="A player needs a name." />
+        <Meter fraction={0.52} accessibilityLabel="490 of 942 collections unlocked" />
+        <Notice text="Reading the market: 56 of 78 items…" tone="accent" />
+        <Notice
+          text="3 items could not be read."
+          tone="negative"
+          action={{ label: 'Retry failed', onPress: noop }}
+        />
+        <View style={styles.chips}>
+          <RecordText wins={8} losses={2} />
+          <RecordText wins={2} losses={8} />
+          <RecordText wins={0} losses={0} />
+        </View>
+      </View>
+      <SelectedBlock>
+        <ListRow title="Valkros" eyebrow="Your avatar" subtitle="1842 pts" last />
+        <View style={[styles.chips, styles.gutter]}>
+          <ThemedButton label="Update my stats" icon="refresh" variant="quiet" onPress={noop} />
+        </View>
+      </SelectedBlock>
+      <SelectableRow
+        title="Warrior's Necklace +0 · Normal"
+        price="10 NCG (free raise to +2)"
+        lines={[
+          { text: 'helps 1 collection · bought as +0 · CP 7.564 · seller 0x634C…55Aa' },
+          { text: 'bargain', tone: 'primary' },
+        ]}
+        accessibilityLabel="Review this purchase"
+        onPress={noop}
+        toggle={{
+          label: picked ? 'Selected' : 'Select',
+          accessibilityLabel: 'Select this offer',
+          selected: picked,
+          onPress: () => setPicked((now) => !now),
+        }}
+      />
+      <SelectionBar
+        confirm={{ label: 'Buy the selection', accessibilityLabel: 'Buy', onPress: noop }}
+        clear={{ label: 'Clear', accessibilityLabel: 'Clear', onPress: noop }}
+      >
+        <ThemedText variant="titleMedium" tone="primary">
+          12 offers selected · 14.200 NCG
+        </ThemedText>
+        <ThemedText variant="bodySmall" tone="muted">
+          39 units in all
+        </ThemedText>
+        <ThemedText variant="bodySmall">You hold 50.265,03 NCG</ThemedText>
+        <ThemedText variant="bodySmall" tone="negative">
+          1.200 NCG short of the price
+        </ThemedText>
+        <ThemedText variant="bodySmall">
+          Plus 320 NCG still to spend raising the pieces after buying them.
+        </ThemedText>
+        <ThemedText variant="bodySmall" tone="muted">
+          Asking prices, read a little while ago. Nothing is bought from here.
+        </ThemedText>
+      </SelectionBar>
     </View>
   );
 }
@@ -326,6 +451,7 @@ const styles = StyleSheet.create({
   },
   section: { gap: space[10] },
   samples: { gap: space[10], paddingVertical: space[10] },
+  gutter: { paddingHorizontal: layout.screenGutter },
   sectionTitle: { letterSpacing: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
 });

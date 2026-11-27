@@ -45,3 +45,70 @@ appId: com.ncarena.arenascout
       text: 'ARENATEXT.*'
     direction: DOWN
 - takeScreenshot: catalogue-04-numerics
+
+# The redesign's components, which close the screen: first in the dark scheme, then in the light
+# one, which can be seen nowhere else while it is switched off. The block is longer than a screen,
+# so it is photographed at several anchors, each centred; the anchor texts appear only in it.
+- scrollUntilVisible:
+    element:
+      text: 'Collections'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-05-tabs-dark
+- scrollUntilVisible:
+    element:
+      text: 'Grade 9 ceiling.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-06-fields-dark
+- scrollUntilVisible:
+    element:
+      text: '3 items could not be read\.'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-07-notices-dark
+- scrollUntilVisible:
+    element:
+      text: '12 offers selected.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-08-selection-dark
+- scrollUntilVisible:
+    element:
+      id: 'catalogue-scheme'
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: 'catalogue-scheme'
+- scrollUntilVisible:
+    element:
+      text: 'Collections'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-09-tabs-light
+- scrollUntilVisible:
+    element:
+      text: 'Grade 9 ceiling.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-10-fields-light
+- scrollUntilVisible:
+    element:
+      text: '3 items could not be read\.'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-11-notices-light
+- scrollUntilVisible:
+    element:
+      text: '12 offers selected.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-12-selection-light

@@ -61,8 +61,9 @@ export function SelectableRow({
         <ThemedText variant="numericMedium" tone="primary" testID={priceTestID}>
           {price}
         </ThemedText>
-        {lines.map((line) => (
-          <ThemedText key={line.text} variant="bodySmall" tone={line.tone ?? 'muted'}>
+        {lines.map((line, index) => (
+          // By position: two lines may well say the same thing.
+          <ThemedText key={index} variant="bodySmall" tone={line.tone ?? 'muted'}>
             {line.text}
           </ThemedText>
         ))}

@@ -10,19 +10,31 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { AppBar } from './AppBar';
 import { ArenaText } from './ArenaText';
 import { BottomBar } from './BottomBar';
+import { Catalogue } from './Catalogue';
 import { Dialog } from './Dialog';
+import { FilterChip } from './FilterChip';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { glyphs, type IconName } from './icons';
 import { InsetGroup } from './InsetGroup';
 import { ListRow } from './ListRow';
+import { Meter } from './Meter';
+import { Notice } from './Notice';
+import { RecordText } from './RecordText';
+import { SearchInput } from './SearchInput';
+import { SelectableRow } from './SelectableRow';
+import { SelectedBlock } from './SelectedBlock';
+import { SelectionBar } from './SelectionBar';
+import { SelectToggle } from './SelectToggle';
 import { Sheet } from './Sheet';
 import { EmptyState, ErrorState, LoadingState } from './StateViews';
 import { ThemedButton } from './ThemedButton';
+import { ThemedField } from './ThemedField';
 import { ThemedText } from './ThemedText';
 import { colorSchemes } from './themes';
 import { Toast, TOAST_DURATION_MS } from './Toast';
 import { layout } from './tokens';
+import { UnderlineTabs } from './UnderlineTabs';
 import { ThemeOverrideProvider } from './useTheme';
 
 const flatten = (style: unknown): Record<string, unknown> =>
@@ -355,5 +367,291 @@ describe('state views', () => {
     await render(<LoadingState testID="loading" accessibilityLabel="Reading" rows={3} />);
     expect(screen.getByRole('progressbar', { name: 'Reading' })).toBeTruthy();
     expect(screen.getAllByTestId('loading-row', { includeHiddenElements: true })).toHaveLength(3);
+  });
+});
+
+/** How many icons are on screen: an icon is hidden from accessibility and carries no name. */
+const glyphCount = (): number =>
+  (JSON.stringify(screen.toJSON()).match(/RNSVGSvgView/g) ?? []).length;
+
+describe('FilterChip and SelectToggle', () => {
+  it.each([
+    ['FilterChip', FilterChip],
+    ['SelectToggle', SelectToggle],
+  ])('%s shows a check only when selected, and says which it is', async (_name, Control) => {
+    const onPress = jest.fn();
+    const chip = (selected: boolean) => (
+      <Control label="Ring" accessibilityLabel="Show rings" selected={selected} onPress={onPress} />
+    );
+    const view = await render(chip(false));
+    expect(glyphCount()).toBe(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Show rings' }));
+    expect(onPress).toHaveBeenCalled();
+
+    await view.rerender(chip(true));
+    expect(glyphCount()).toBe(1);
+    expect(screen.getByRole('button').props.accessibilityState).toMatchObject({ selected: true });
+  });
+});
+
+describe('SearchInput and ThemedField', () => {
+  it('leaves the search input unnamed, and its weight to the family', async () => {
+    await render(<SearchInput testID="search" value="" onChangeText={jest.fn()} />);
+    expect(screen.getByTestId('search').props.accessibilityLabel).toBeUndefined();
+    expect(styleOf('search').fontWeight).toBeUndefined();
+    expect(screen.getByTestId('search').props.placeholder).toBe('Search players');
+  });
+
+  const field = (error: string | null) => (
+    <ThemedField
+      testID="field"
+      label="Ceiling"
+      value="7"
+      onChangeText={jest.fn()}
+      hint="Now 8."
+      error={error}
+      numeric
+    />
+  );
+
+  it('names the field by its visible label, not on the input', async () => {
+    await render(field(null));
+    const input = screen.getByTestId('field');
+    expect(input.props.accessibilityLabel).toBeUndefined();
+    expect(input.props.accessibilityLabelledBy).toBe(screen.getByText('Ceiling').props.nativeID);
+    expect(styleOf('field').fontWeight).toBeUndefined();
+    expect(input.props['aria-invalid']).toBe(false);
+    expect(screen.getByText('Now 8.')).toBeTruthy();
+  });
+
+  it('replaces the hint with the error, and says the field is invalid', async () => {
+    await render(field('Not a number.'));
+    expect(screen.getByTestId('field').props['aria-invalid']).toBe(true);
+    expect(screen.getByText('Not a number.')).toBeTruthy();
+    expect(screen.queryByText('Now 8.')).toBeNull();
+    expect(styleOf('field').borderColor).toBe(colorSchemes.dark.negative);
+  });
+
+  it('takes the accent edge while focused and gives it back', async () => {
+    await render(field(null));
+    await fireEvent(screen.getByTestId('field'), 'focus');
+    expect(styleOf('field').borderColor).toBe(colorSchemes.dark.accent);
+    await fireEvent(screen.getByTestId('field'), 'blur');
+    expect(styleOf('field').borderColor).toBe(colorSchemes.dark.border);
+  });
+});
+
+describe('UnderlineTabs', () => {
+  const tabs = (onSelect: (value: string) => void) => (
+    <UnderlineTabs
+      tabs={[
+        { value: 'collections', label: 'Collections' },
+        { value: 'items', label: 'Items' },
+      ]}
+      selected="collections"
+      onSelect={onSelect}
+      accessibilityLabel="Views"
+    />
+  );
+  const tabStyle = () => flatten(screen.getByRole('tab', { name: 'Items' }).props.style);
+
+  it('marks the chosen tab, reports a press and shares the width equally at 1x', async () => {
+    atFontScale(1);
+    const onSelect = jest.fn();
+    await render(tabs(onSelect));
+    expect(screen.getByRole('tab', { name: 'Collections' }).props.accessibilityState).toMatchObject(
+      {
+        selected: true,
+      },
+    );
+    expect(tabStyle().flex).toBe(1);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Items' }));
+    expect(onSelect).toHaveBeenCalledWith('items');
+  });
+
+  it('gives each tab the width its label needs from 1.5x', async () => {
+    atFontScale(1.5);
+    await render(tabs(jest.fn()));
+    expect(tabStyle().flex).toBeUndefined();
+    expect(tabStyle().flexBasis).toBe('auto');
+  });
+});
+
+describe('SelectableRow', () => {
+  const row = (onPress: () => void, onToggle: () => void) => (
+    <SelectableRow
+      testID="row"
+      title="War Armor"
+      price="10 NCG"
+      lines={[{ text: 'in range' }, { text: 'in range' }]}
+      accessibilityLabel="Review"
+      onPress={onPress}
+      toggle={{
+        label: 'Select',
+        accessibilityLabel: 'Select War Armor',
+        selected: false,
+        onPress: onToggle,
+      }}
+    />
+  );
+
+  it('keeps its two targets apart, and shows two equal lines', async () => {
+    const onPress = jest.fn();
+    const onToggle = jest.fn();
+    await render(row(onPress, onToggle));
+    await fireEvent.press(screen.getByRole('button', { name: 'Review' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onToggle).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Select War Armor' }));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText('in range')).toHaveLength(2);
+  });
+
+  it('puts the control beside the text at 1x', async () => {
+    atFontScale(1);
+    await render(row(jest.fn(), jest.fn()));
+    expect(styleOf('row').flex).toBe(1);
+  });
+
+  it('lets the text take the whole width from 1.5x', async () => {
+    atFontScale(1.5);
+    await render(row(jest.fn(), jest.fn()));
+    expect(styleOf('row').alignSelf).toBe('stretch');
+    expect(styleOf('row').flex).toBeUndefined();
+  });
+});
+
+describe('Notice', () => {
+  it('carries an icon only when it says something failed', async () => {
+    const view = await render(<Notice text="Reading" tone="accent" />);
+    expect(glyphCount()).toBe(0);
+    await view.rerender(<Notice text="Failed" tone="negative" />);
+    expect(glyphCount()).toBe(1);
+  });
+
+  it('runs its action and is announced when live', async () => {
+    const onPress = jest.fn();
+    await render(
+      <Notice testID="notice" text="Failed" live action={{ label: 'Retry', onPress }} />,
+    );
+    expect(screen.getByTestId('notice').props.accessibilityLiveRegion).toBe('polite');
+    await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+    expect(onPress).toHaveBeenCalled();
+  });
+});
+
+describe('Meter', () => {
+  it.each([
+    [0.5, 50],
+    [-1, 0],
+    [2, 100],
+    [Number.NaN, 0],
+  ])('reads %p as %p percent', async (fraction, percent) => {
+    await render(<Meter testID="meter" fraction={fraction} accessibilityLabel="Read" />);
+    expect(screen.getByTestId('meter').props.accessibilityValue).toEqual({
+      min: 0,
+      max: 100,
+      now: percent,
+    });
+  });
+});
+
+describe('RecordText', () => {
+  const colorOf = (text: string) => flatten(screen.getByText(text).props.style).color;
+
+  it('spells the record out, with negative only when losses outnumber wins', async () => {
+    await render(
+      <>
+        <RecordText wins={8} losses={2} />
+        <RecordText wins={1} losses={3} />
+        <RecordText wins={0} losses={0} />
+      </>,
+    );
+    expect(screen.getByLabelText('you won 8 of 10 matches against this player')).toBeTruthy();
+    expect(screen.getByLabelText('never fought')).toBeTruthy();
+    expect(colorOf('3L')).toBe(colorSchemes.dark.negative);
+    expect(colorOf('2L')).toBe(colorSchemes.dark.text.muted);
+  });
+});
+
+describe('SelectionBar and SelectedBlock', () => {
+  it('shows the selection and runs its two actions', async () => {
+    const buy = jest.fn();
+    const clear = jest.fn();
+    await render(
+      <SelectionBar
+        confirm={{ label: 'Buy', accessibilityLabel: 'Buy them', onPress: buy }}
+        clear={{ label: 'Clear', accessibilityLabel: 'Clear them', onPress: clear }}
+      >
+        <ThemedText>1 piece</ThemedText>
+      </SelectionBar>,
+    );
+    expect(screen.getByText('1 piece')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Buy them' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear them' }));
+    expect(buy).toHaveBeenCalledTimes(1);
+    expect(clear).toHaveBeenCalledTimes(1);
+  });
+
+  it('wraps what it marks', async () => {
+    await render(
+      <SelectedBlock>
+        <ThemedText>mine</ThemedText>
+      </SelectedBlock>,
+    );
+    expect(screen.getByText('mine')).toBeTruthy();
+  });
+});
+
+describe('the props the screens added to the earlier components', () => {
+  it('gives a row an eyebrow, a title id and accessibility actions', async () => {
+    const onAction = jest.fn();
+    await render(
+      <ListRow
+        testID="row"
+        titleTestID="row-title"
+        eyebrow="Your avatar"
+        title="Valkros"
+        onPress={jest.fn()}
+        accessibilityHint="Swipe"
+        accessibilityActions={[{ name: 'win', label: 'Record a win' }]}
+        onAccessibilityAction={onAction}
+      />,
+    );
+    expect(screen.getByText('Your avatar')).toBeTruthy();
+    expect(screen.getByTestId('row-title')).toHaveTextContent('Valkros');
+    expect(screen.getByTestId('row').props.accessibilityHint).toBe('Swipe');
+    await fireEvent(screen.getByTestId('row'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'win' },
+    });
+    expect(onAction).toHaveBeenCalled();
+  });
+
+  it('draws an empty state without an icon, and a failure without a retry', async () => {
+    await render(
+      <>
+        <EmptyState inline title="Nothing here" message="No match." />
+        <ErrorState title="Broken" message="Cannot be tried again." />
+      </>,
+    );
+    expect(screen.getByText('Nothing here')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+    // The failure keeps its icon; the empty state has none.
+    expect(glyphCount()).toBe(1);
+  });
+});
+
+describe('Catalogue', () => {
+  it('renders every sample in both schemes', async () => {
+    await render(
+      <SafeAreaInsetsContext.Provider value={{ top: 24, bottom: 16, left: 0, right: 0 }}>
+        <Catalogue />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const tabs = () => screen.getByTestId('catalogue-underline-tabs');
+    expect(flatten(tabs().props.style).borderBottomColor).toBe(colorSchemes.dark.divider);
+    await fireEvent.press(screen.getByTestId('catalogue-scheme'));
+    expect(flatten(tabs().props.style).borderBottomColor).toBe(colorSchemes.light.divider);
   });
 });
