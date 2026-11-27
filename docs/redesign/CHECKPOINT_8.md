@@ -287,6 +287,39 @@ physical device.
 
 **Next, its own step:** Catalogue entries and direct tests for the eleven shared components added in steps 5 to 7.
 
+## Step 8 — Catalogue and tests of the shared components (2026-11-27, `f1397a4`)
+
+The eleven added in steps 5 to 7: `FilterChip`, `SearchInput`, `RecordText`, `SelectedBlock`, `UnderlineTabs`, `Meter`,
+`Notice`, `SelectToggle`, `SelectableRow`, `SelectionBar`, `ThemedField`.
+
+- Each has a sample in the Catalogue's "Redesign" block (so the scheme switch covers it), with the widest content the
+  screens draw. The sample bottom bar no longer takes the screen's inset.
+- Direct tests in `redesignComponents.test.tsx`, including both font-scale branches of the tabs and the row, the props
+  steps 5 and 6 added to `ListRow` and `StateViews`, and a render of the whole Catalogue in both schemes.
+- Fixed while writing them: `SelectableRow` keyed its lines by text, so two equal lines collided.
+- `catalogue.yaml` is written to photograph the new block at four anchors, dark and light. It has never run.
+- The empty band under the sample bottom bar noted in step 4 is gone with the inset.
+- Green: `npm run verify`.
+
+**Seen on the emulator** (restarted for this): the samples in dark and light at 1×, and in dark at 200 %. The samples
+then got the screen gutter: after that only the top of the block at 1× dark and its tabs area at 200 % were seen. Also the
+grade 7 filter of `3cc51ec`: filtered on 7, switched off and read again, "All grades" was selected and the grade 7
+chip gone.
+
+**In light:** the skeleton bars of the loading state are faint on the paper background. The palette is approved; not
+retuned.
+
+**Not checked:** the new samples in light at 200 %, `catalogue.yaml` (Maestro not run; unlike the other two flows it
+does not clear the app's state), the physical device.
+
+## Parere di Fable (advisor) — step 8
+
+Consulted 2026-11-27 before writing: samples inside the "Redesign" block and direct tests, no snapshots, no token
+changes; keep the old section titles the flow scrolls by; fix the row's keys. All accepted.
+
+Consulted again on the built step. Verdict: nearly closed; the new flow steps would have photographed only the first
+samples. Done: centred anchors.
+
 ## Parere di Fable (advisor) — step 7
 
 Consulted 2026-11-26 before writing: the approved figures win over the as-built one; approved copy only; add the field
