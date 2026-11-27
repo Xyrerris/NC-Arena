@@ -15,30 +15,30 @@ export const playerStrings = {
   notFoundBody:
     'This link points at someone who is not on the ladder. They may have left the season, or the link may be stale.',
   errorTitle: 'The stat book could not be read',
-  tryAgain: 'TRY AGAIN',
+  tryAgain: 'Try again',
 
-  tabStats: 'STATS',
-  tabVersus: 'VS YOU',
+  tabStats: 'Stats',
+  tabVersus: 'Vs you',
   tabsA11y: 'Stats or comparison',
   statsFooter: 'exact value left · rounded value right',
 
   combatPowerAbbr: 'CP',
   combatPowerA11y: (exact: string) => `Combat power ${exact}`,
-  rank: (padded: string) => `RANK #${padded}`,
-  level: (level: number) => `LV. ${level}`,
+  rank: (padded: string) => `Rank #${padded}`,
+  level: (level: number) => `Lv. ${level}`,
 
   noAvatarTitle: 'No avatar to compare against',
   noAvatarBody:
     'Once the roster knows which player is yours, this tab compares the two of you stat by stat.',
 
-  headToHead: 'HEAD TO HEAD',
+  headToHead: 'Head to head',
   neverFought: 'never fought',
   wonOf: (wins: number, matches: number) => `you won ${wins} of ${matches} matches`,
   verdict: (ahead: number, total: number) =>
     `you lead in ${ahead} of ${total} stats · delta shown from your values`,
 
-  winsLabel: 'WINS',
-  lossesLabel: 'LOSSES',
+  winsLabel: 'Wins',
+  lossesLabel: 'Losses',
   // Spelled out, because "minus" is what a screen reader would otherwise say about a button
   // whose only content is a glyph.
   removeA11y: (noun: 'win' | 'loss') => `Remove a ${noun} against this player`,

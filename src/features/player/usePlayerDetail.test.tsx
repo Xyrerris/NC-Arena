@@ -158,7 +158,7 @@ describe('usePlayerDetail', () => {
       expect(result.current.state).toMatchObject({
         header: {
           name: 'Valkros',
-          rankLabel: 'RANK #01',
+          rankLabel: 'Rank #01',
           combatPowerExact: '3.084.221',
           combatPowerShort: '3,08 M',
         },

@@ -10,6 +10,10 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { AppBar } from './AppBar';
 import { ArenaText } from './ArenaText';
 import { BottomBar } from './BottomBar';
+import { CompareLine } from './CompareLine';
+import { CountStepper } from './CountStepper';
+import { PushedScreen, PushedScroll } from './PushedScreen';
+import { StatLine } from './StatLine';
 import { Catalogue } from './Catalogue';
 import { Dialog } from './Dialog';
 import { FilterChip } from './FilterChip';
@@ -639,6 +643,97 @@ describe('the props the screens added to the earlier components', () => {
     expect(screen.queryByRole('button')).toBeNull();
     // The failure keeps its icon; the empty state has none.
     expect(glyphCount()).toBe(1);
+  });
+});
+
+describe('PushedScreen', () => {
+  it('lets its scroll clear the bottom inset', async () => {
+    await render(
+      <SafeAreaInsetsContext.Provider value={{ top: 24, bottom: 16, left: 0, right: 0 }}>
+        <PushedScreen>
+          <PushedScroll testID="scroll">
+            <ThemedText>content</ThemedText>
+          </PushedScroll>
+        </PushedScreen>
+      </SafeAreaInsetsContext.Provider>,
+    );
+    expect(flatten(screen.getByTestId('scroll').props.contentContainerStyle)).toMatchObject({
+      paddingBottom: 56,
+    });
+  });
+});
+
+describe('AppBar with a worded action', () => {
+  it('draws it, and no line under a bar that has no title', async () => {
+    await render(
+      <AppBar
+        testID="bar"
+        back={{ accessibilityLabel: 'Back', onPress: jest.fn(), testID: 'back' }}
+        trailing={<ThemedText>Edit</ThemedText>}
+      />,
+    );
+    expect(screen.getByText('Edit')).toBeTruthy();
+    expect(screen.getByTestId('back')).toBeTruthy();
+    expect(styleOf('bar').borderBottomWidth).toBeUndefined();
+  });
+});
+
+describe('StatLine', () => {
+  const line = <StatLine testID="stat" label="ATK" exact="2.418.904.113" short="2,42 B" />;
+
+  it.each([
+    [1, 'row'],
+    [2, 'column'],
+  ])('shows both values at %sx, laid out as a %s', async (scale, direction) => {
+    atFontScale(scale);
+    await render(line);
+    expect(screen.getByText('2.418.904.113')).toBeTruthy();
+    expect(screen.getByText('2,42 B')).toBeTruthy();
+    expect(styleOf('stat').flexDirection).toBe(direction);
+    expect(screen.getByTestId('stat').props.accessibilityLabel).toBe('ATK, 2.418.904.113');
+  });
+});
+
+describe('CompareLine', () => {
+  it.each([
+    [true, 'they lead'],
+    [false, 'you lead'],
+  ])('says who leads in words (%s)', async (opponentAhead, verdict) => {
+    await render(
+      <CompareLine
+        label="ATK"
+        mine={{ exact: '10', short: '10', fraction: 0.5 }}
+        theirs={{ exact: '20', short: '20', fraction: 1 }}
+        delta="+100,0%"
+        opponentAhead={opponentAhead}
+        testID="compare"
+      />,
+    );
+    expect(screen.getByText(verdict)).toBeTruthy();
+    expect(screen.getByTestId('compare').props.accessibilityLabel).toBe(
+      `ATK. You 10, them 20. ${verdict}, +100,0%.`,
+    );
+  });
+});
+
+describe('CountStepper', () => {
+  it('steps by name, and leaves a button that cannot act on screen, disabled', async () => {
+    const onAdd = jest.fn();
+    const onRemove = jest.fn();
+    await render(
+      <CountStepper
+        label="Wins"
+        value={0}
+        valueTestID="count"
+        remove={{ accessibilityLabel: 'Remove', onPress: onRemove, disabled: true }}
+        add={{ accessibilityLabel: 'Add', onPress: onAdd }}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Add' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove' }));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(screen.getByTestId('count')).toHaveTextContent('0');
   });
 });
 

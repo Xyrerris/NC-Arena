@@ -13,7 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ok, type RosterSnapshot, type RosterSource } from '@/core/common';
+import { err, ok, type RosterSnapshot, type RosterSource } from '@/core/common';
 import { layout } from '@/core/design-system';
 import { ArenaDataProvider, type RosterRepository } from '@/core/data';
 import { asPlayerId, type HeadToHead, type Player } from '@/core/model';
@@ -126,7 +126,7 @@ describe('PlayerDetailScreen', () => {
     it('names the player, their rank and their combat power twice', async () => {
       await renderDetail();
       expect(screen.getByText('Valkros')).toBeTruthy();
-      expect(screen.getByTestId('player-rank')).toHaveTextContent('RANK #01');
+      expect(screen.getByTestId('player-rank')).toHaveTextContent('Rank #01');
       expect(screen.getByText('3.084.221')).toBeTruthy();
       expect(screen.getByText('3,08 M')).toBeTruthy();
     });
@@ -167,7 +167,7 @@ describe('PlayerDetailScreen', () => {
 
   describe('the Vs You tab', () => {
     const openVersus = async (): Promise<void> => {
-      fireEvent.press(screen.getByRole('tab', { name: 'VS YOU' }));
+      fireEvent.press(screen.getByRole('tab', { name: 'Vs you' }));
       await waitFor(() => expect(screen.getByTestId('player-versus-tab')).toBeTruthy());
     };
 
@@ -207,10 +207,10 @@ describe('PlayerDetailScreen', () => {
     it('tells the tabs apart to a screen reader', async () => {
       await renderDetail();
       await openVersus();
-      expect(screen.getByRole('tab', { name: 'VS YOU' }).props.accessibilityState).toMatchObject({
+      expect(screen.getByRole('tab', { name: 'Vs you' }).props.accessibilityState).toMatchObject({
         selected: true,
       });
-      expect(screen.getByRole('tab', { name: 'STATS' }).props.accessibilityState).toMatchObject({
+      expect(screen.getByRole('tab', { name: 'Stats' }).props.accessibilityState).toMatchObject({
         selected: false,
       });
     });
@@ -230,7 +230,7 @@ describe('PlayerDetailScreen', () => {
    */
   describe('stepping the record', () => {
     const openVersus = async (): Promise<void> => {
-      fireEvent.press(screen.getByRole('tab', { name: 'VS YOU' }));
+      fireEvent.press(screen.getByRole('tab', { name: 'Vs you' }));
       await waitFor(() => expect(screen.getByTestId('player-versus-tab')).toBeTruthy());
     };
 
@@ -293,7 +293,7 @@ describe('PlayerDetailScreen', () => {
 
     it('goes to the roster instead when the screen was deep-linked into', async () => {
       // Nothing behind this screen: `back()` would leave the app, which is not what a
-      // control labelled "ROSTER" promises — and not where predictive back lands either.
+      // control named "Back to the roster" promises — nor where predictive back lands.
       mockCanGoBack.mockReturnValue(false);
       await renderDetail();
       fireEvent.press(screen.getByTestId('player-back'));
@@ -303,9 +303,41 @@ describe('PlayerDetailScreen', () => {
 
     it('stays reachable when nothing loaded, at the touch minimum', async () => {
       await renderDetail(asPlayerId('plr_does_not_exist'));
-      const back = screen.getByRole('button', { name: 'Back to the roster' });
-      expect(back.props.style).toMatchObject({ minHeight: layout.minTouchTarget });
+      const back = screen.getByTestId('player-back');
+      expect(back.props.accessibilityLabel).toBe('Back to the roster');
+      expect(Object.assign({}, ...[back.props.style].flat(Infinity).filter(Boolean))).toMatchObject(
+        {
+          height: layout.minTouchTarget,
+        },
+      );
     });
+
+    it('offers the way back again, in words, when the player is not there', async () => {
+      await renderDetail(asPlayerId('plr_does_not_exist'));
+      fireEvent.press(screen.getByTestId('player-not-found-back'));
+      expect(mockBack).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('caps the hero numeral, and nothing else in the header', async () => {
+    await renderDetail();
+    expect(screen.getByTestId('player-power').props.maxFontSizeMultiplier).toBe(1.5);
+    expect(screen.getByTestId('player-rank').props.maxFontSizeMultiplier).toBeUndefined();
+  });
+
+  it('says a refused step on the Vs you tab, and forgets it on the next tab', async () => {
+    jest.spyOn(repository, 'removeMatch').mockReturnValue(err(new Error('Nothing to take back.')));
+    await renderDetail();
+    fireEvent.press(screen.getByRole('tab', { name: 'Vs you' }));
+    await waitFor(() => expect(screen.getByTestId('player-versus-tab')).toBeTruthy());
+
+    fireEvent.press(screen.getByLabelText('Remove a win against this player'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('player-record-error')).toHaveTextContent('Nothing to take back.'),
+    );
+    fireEvent.press(screen.getByRole('tab', { name: 'Stats' }));
+    await waitFor(() => expect(screen.queryByTestId('player-record-error')).toBeNull());
   });
 
   describe('the states a deep link can reach', () => {
@@ -326,7 +358,7 @@ describe('PlayerDetailScreen', () => {
       await renderDetail(VALKROS, createStubLiveData({ error: new Error('no book') }));
       expect(screen.getByTestId('player-error')).toBeTruthy();
       expect(screen.getByText('no book')).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'TRY AGAIN' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
     });
   });
 });

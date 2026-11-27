@@ -18,6 +18,9 @@ import { statFormatter } from '../common';
 import { AppBar } from './AppBar';
 import { ArenaButton } from './ArenaButton';
 import { BottomBar } from './BottomBar';
+import { CompareLine } from './CompareLine';
+import { CountStepper } from './CountStepper';
+import { StatLine } from './StatLine';
 import { Dialog } from './Dialog';
 import { FilterChip } from './FilterChip';
 import { InsetGroup } from './InsetGroup';
@@ -384,6 +387,26 @@ function ListSamples() {
           <RecordText wins={2} losses={8} />
           <RecordText wins={0} losses={0} />
         </View>
+      </View>
+      <View>
+        <StatLine
+          label="DEF"
+          exact={statFormatter.exact(Number.MAX_SAFE_INTEGER)}
+          short={statFormatter.short(Number.MAX_SAFE_INTEGER, 'BILLIONS')}
+        />
+        <CompareLine
+          label="ATK"
+          mine={{ exact: '1.184.530.912', short: '1,18 B', fraction: 0.49 }}
+          theirs={{ exact: '2.418.904.113', short: '2,42 B', fraction: 1 }}
+          delta="+104,2%"
+          opponentAhead
+        />
+        <CountStepper
+          label="Wins"
+          value={0}
+          remove={{ accessibilityLabel: 'Remove one', onPress: noop, disabled: true }}
+          add={{ accessibilityLabel: 'Add one', onPress: noop }}
+        />
       </View>
       <SelectedBlock>
         <ListRow title="Valkros" eyebrow="Your avatar" subtitle="1842 pts" last />

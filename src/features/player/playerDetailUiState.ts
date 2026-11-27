@@ -86,10 +86,10 @@ export interface VersusUi {
 
 export interface PlayerHeaderUi {
   name: string;
-  /** `"RANK #09"` — zero-padded, as the prototype pads it. */
+  /** `"Rank #09"` — zero-padded, as the prototype pads it. */
   rankLabel: string;
   /**
-   * `"LV. 488 · #a984"`, or just one half of it, or null.
+   * `"Lv. 488 · #a984"`, or just one half of it, or null.
    *
    * One string rather than two fields, because the two are read together and neither is
    * worth a line of its own: the game prints them on one row beside the name, and a header
@@ -162,7 +162,7 @@ export const toStatRows = (player: Player, unit: ShortUnit): StatRowUi[] =>
 
 /**
  * Level 0 is "nobody recorded one", not "a brand new account": the column defaults to 0 for
- * every row written before the field existed (ADR-0023), so rendering it would put `LV. 0`
+ * every row written before the field existed (ADR-0023), so rendering it would put `Lv. 0`
  * on players whose level the app simply never knew.
  */
 const identityLabel = (player: Player): string | null => {

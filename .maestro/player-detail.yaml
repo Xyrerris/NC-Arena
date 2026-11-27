@@ -91,7 +91,7 @@ appId: com.ncarena.arenascout
 # Saving opens the new player's own page, because the roster is a list and a new row lands
 # at the bottom of it.
 - assertVisible: 'Valkros'
-- assertVisible: 'RANK #01'
+- assertVisible: 'Rank #01'
 - assertVisible: '3\.084\.221'
 - assertVisible: '3,08 M'
 - takeScreenshot: detail-01-header
@@ -110,11 +110,11 @@ appId: com.ncarena.arenascout
 - takeScreenshot: detail-03-stats-footer
 
 # A player this device added is editable; a synced one would not be (ADR-0020).
-- assertVisible: 'EDIT'
+- assertVisible: 'Edit'
 
 # Vs You. There is no viewer yet — open decision 3 — so this tab must explain itself rather
 # than render an empty comparison.
-- tapOn: 'VS YOU'
+- tapOn: 'Vs you'
 - takeScreenshot: detail-04-versus-no-viewer
 
 # A link nobody can reach from inside the app, and everybody can reach from outside it.

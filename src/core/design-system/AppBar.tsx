@@ -4,6 +4,7 @@
  * Safe-area insets are the screen scaffold's job.
  */
 
+import type { ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { STACK_FONT_SCALE } from './fontScaleRules';
@@ -21,13 +22,23 @@ export interface AppBarProps {
   title?: string;
   season?: string;
   seasonTestID?: string;
-  back?: { accessibilityLabel: string; onPress: () => void };
+  back?: { accessibilityLabel: string; onPress: () => void; testID?: string };
   /** At most two, which is what fits beside a title at 360 dp. */
   actions?: readonly [AppBarAction] | readonly [AppBarAction, AppBarAction];
+  /** An action that needs its word, such as "Edit", at the end of the bar. */
+  trailing?: ReactNode;
   testID?: string;
 }
 
-export function AppBar({ title, season, seasonTestID, back, actions, testID }: AppBarProps) {
+export function AppBar({
+  title,
+  season,
+  seasonTestID,
+  back,
+  actions,
+  trailing,
+  testID,
+}: AppBarProps) {
   const { color } = useTheme();
   const { fontScale } = useWindowDimensions();
   const showSeason = season !== undefined && fontScale < STACK_FONT_SCALE;
@@ -37,6 +48,8 @@ export function AppBar({ title, season, seasonTestID, back, actions, testID }: A
       style={[
         styles.root,
         back === undefined && styles.rootTitled,
+        // A bar with only controls belongs to the content under it: no line between them.
+        title !== undefined && styles.lined,
         { borderBottomColor: color.divider },
       ]}
       testID={testID}
@@ -62,6 +75,7 @@ export function AppBar({ title, season, seasonTestID, back, actions, testID }: A
       {actions?.map((action) => (
         <IconButton key={action.icon} {...action} />
       ))}
+      {trailing === undefined ? null : <View style={styles.trailing}>{trailing}</View>}
     </View>
   );
 }
@@ -72,8 +86,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: space[56],
     paddingHorizontal: space[4],
-    borderBottomWidth: 1,
   },
+  lined: { borderBottomWidth: 1 },
+  trailing: { paddingRight: layout.screenGutter - space[4] },
   rootTitled: { paddingLeft: layout.screenGutter },
   titles: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[12] },
   title: { flexShrink: 1 },
