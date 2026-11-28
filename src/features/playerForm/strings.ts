@@ -87,10 +87,10 @@ export const playerFormStrings = {
   choiceErrorTitle: 'The ladder could not be read',
   nobodyTitle: 'Nobody to pick yet',
   nobodyBody: 'Add yourself to the roster first — then come back and say which player you are.',
-  addPlayerButton: '+ New player',
+  addPlayerButton: 'New player',
   addPlayerA11y: 'New player — add a player to the roster',
   combatPower: (exact: string) => `CP ${exact}`,
-  thisIsYou: 'THIS IS YOU',
+  thisIsYou: 'This is you',
   candidateA11y: (name: string, rank: number, combatPower: string, isCurrent: boolean) =>
     `${name}, rank ${rank}, combat power ${combatPower}` +
     (isCurrent ? '. This is who you are now.' : ''),

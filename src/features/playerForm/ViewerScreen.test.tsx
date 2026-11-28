@@ -11,6 +11,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import * as ReactNative from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ok, type RosterSnapshot, type RosterSource } from '@/core/common';
@@ -72,13 +73,11 @@ const METRICS = {
   insets: { top: 24, left: 0, right: 0, bottom: 16 },
 };
 
-const wrapWith = (repository: RosterRepository) =>
+const wrapWith = (repository: RosterRepository, useLiveData = createStubLiveData()) =>
   function Harness({ children }: { children: ReactNode }) {
     return (
       <SafeAreaProvider initialMetrics={METRICS}>
-        <ArenaDataProvider value={{ repository, useLiveData: createStubLiveData() }}>
-          {children}
-        </ArenaDataProvider>
+        <ArenaDataProvider value={{ repository, useLiveData }}>{children}</ArenaDataProvider>
       </SafeAreaProvider>
     );
   };
@@ -266,6 +265,80 @@ describe('ViewerScreen — updating your own stats', () => {
     // Back to the stats, not out to the roster: cancelling undoes the detour, not the visit.
     await waitFor(() => expect(screen.getByTestId('form-field-name').props.value).toBe('Nyx'));
     expect(mockBack).not.toHaveBeenCalled();
+  });
+});
+
+describe('ViewerChoiceScreen — what it shows around the list', () => {
+  let handle: TestDatabase;
+  let repository: RosterRepository;
+  let nyxId: PlayerId;
+
+  const footer = <ArenaText testID="footer-probe">backup</ArenaText>;
+
+  beforeEach(() => {
+    startAct();
+    handle = createTestDatabase();
+    repository = createTestRepository(handle.db, sourceOf(EMPTY)).repository;
+    const nyx = repository.createPlayer(draft('Nyx', 2500));
+    if (!nyx.ok) throw new Error('fixture: the player could not be created');
+    nyxId = nyx.value.id;
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    jest.restoreAllMocks();
+    handle.close();
+  });
+
+  it('says it is reading, with the footer under the skeleton', async () => {
+    await render(<ViewerScreen footer={footer} />, {
+      wrapper: wrapWith(repository, createStubLiveData({ loaded: false })),
+    });
+
+    expect(screen.getByRole('progressbar', { name: 'Reading the ladder…' })).toBeTruthy();
+    expect(screen.getByText('Who are you?')).toBeTruthy();
+    expect(screen.getByTestId('footer-probe')).toBeTruthy();
+  });
+
+  it('says why the ladder could not be read, and keeps the footer', async () => {
+    await render(<ViewerScreen footer={footer} />, {
+      wrapper: wrapWith(repository, createStubLiveData({ error: new Error('disk full') })),
+    });
+
+    expect(screen.getByTestId('viewer-choice-error')).toBeTruthy();
+    expect(screen.getByText('disk full')).toBeTruthy();
+    expect(screen.getByTestId('footer-probe')).toBeTruthy();
+  });
+
+  it('says that a choice was refused', async () => {
+    // A second player, so the list is still there once the first is gone.
+    expect(repository.createPlayer(draft('Orrin', 9000)).ok).toBe(true);
+    await render(<ViewerScreen />, { wrapper: wrapWith(repository) });
+
+    // The row is still drawn; the player behind it is gone.
+    expect(repository.deletePlayer(nyxId).ok).toBe(true);
+    fireEvent.press(screen.getByTestId(`viewer-choice-row-${nyxId}`));
+
+    await waitFor(() => expect(screen.getByTestId('viewer-choice-message')).toBeTruthy());
+    expect(repository.getViewerId()).toBeNull();
+  });
+
+  it('marks the current choice in words at the default text size too', async () => {
+    jest
+      .spyOn(
+        jest.requireActual<{ default: typeof ReactNative.useWindowDimensions }>(
+          'react-native/Libraries/Utilities/useWindowDimensions',
+        ),
+        'default',
+      )
+      .mockReturnValue({ width: 360, height: 740, scale: 3, fontScale: 1 });
+    expect(repository.setViewerId(nyxId).ok).toBe(true);
+    await render(<ViewerScreen />, { wrapper: wrapWith(repository) });
+    await waitFor(() => expect(screen.getByTestId('form-field-name')).toBeTruthy());
+
+    fireEvent.press(screen.getByTestId('form-change-viewer'));
+
+    expect(await screen.findByText('This is you')).toBeTruthy();
   });
 });
 

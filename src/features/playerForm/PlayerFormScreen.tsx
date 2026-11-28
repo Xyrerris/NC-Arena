@@ -202,8 +202,8 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
             <ThemedText variant="bodySmall" tone="muted" align="center">
               {playerFormStrings.loading}
             </ThemedText>
-            {footer}
           </View>
+          {footer}
         </PushedScroll>
       );
 
@@ -217,7 +217,7 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
             message={state.message}
             action={{ label: playerFormStrings.backToRoster, onPress: onLeave }}
           />
-          <View style={styles.content}>{footer}</View>
+          {footer}
         </PushedScroll>
       );
 
@@ -327,9 +327,9 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
                   />
                 </View>
               ) : null}
-
-              {footer}
             </View>
+            {/* Outside the gutter: the blocks in it pad themselves. */}
+            {footer}
           </PushedScroll>
           {pinned ? <PinnedBar testID="form-pinned">{save}</PinnedBar> : null}
         </>

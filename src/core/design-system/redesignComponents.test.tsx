@@ -425,6 +425,11 @@ describe('state views', () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  it('draws a failure without a scroll of its own where something else scrolls it', async () => {
+    await render(<ErrorState inline testID="failed" title="Broken" message="No." />);
+    expect(screen.getByTestId('failed').type).toBe('View');
+  });
+
   it('says what is loading, once', async () => {
     await render(<LoadingState testID="loading" accessibilityLabel="Reading" rows={3} />);
     expect(screen.getByRole('progressbar', { name: 'Reading' })).toBeTruthy();

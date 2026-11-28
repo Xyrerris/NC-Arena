@@ -51,6 +51,8 @@ export interface ErrorStateProps {
   message: string;
   /** Left out where trying again cannot help. */
   retry?: StateAction;
+  /** As on `EmptyState`: set where something else already scrolls it. */
+  inline?: boolean;
   testID?: string;
 }
 
