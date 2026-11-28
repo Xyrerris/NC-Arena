@@ -461,3 +461,60 @@ the owner ("Sì, correggi"). It goes in a commit of its own, apart from step 9.
   a commit of its own.
 - Closing: prove the second test red on its own, attribute each claim to Jest or the emulator, read
   the log again, search for the pattern and not the names. Done as above.
+
+## Step 10 — Player form (built and seen on the emulator 2026-11-27, commit `c363a7b`)
+
+**What changed**
+
+- The form takes the pushed frame: Cancel (and "Not you?") in a bar with no title, the title in the
+  content, the scan button with its caption and result, fields under Identity / Power / Stats, Save
+  in a `PinnedBar` outside the scroll, "Remove player" last as red text.
+- Removing asks in the shared `Dialog` instead of the system alert. Loading and "unavailable" use
+  the shared state views, with the footer still drawn.
+- Level, game code and Crit % hints show on focus; the Score hint and the scan caption stay, the
+  caption also after a scan (it used to give way to the result).
+- Shared: `PinnedBar` (new), `useKeyboardHeight`, `AppBar` takes a leading action, `PushedScroll`
+  keeps taps while the keyboard is up, `ThemedField` takes keyboard settings and a focus-only hint
+  and draws an icon beside an error (no other screen passes one today). `PinnedBar`, the bar with
+  two worded actions and the error field have Catalogue samples.
+
+**Differences from the mockup, and choices to confirm**
+
+- `/me` keeps Save in the content while its footer is there: a pinned Save would sit on the
+  keyboard of the avatar and keystore fields. Temporary, until the You hub removes the footer.
+- The import notice, not drawn, sits in the pinned bar above the button (ADR-0031, "beside Save").
+- New strings, drawn in the mockup but not in "New copy, in one list": Identity, Power, Stats,
+  "Game code (optional)", and the game-code hint without "Optional —". **Owner, 2026-11-28:
+  keep them.**
+- Placeholders are as before: the mockup's "Name" and "#a984" were not added.
+
+**Found on the emulator and fixed:** with a floating keyboard the pinned button dropped onto the
+navigation handle (the inset now goes only when the keyboard takes height); "Remove player" was
+indented from the fields.
+
+**Seen on the emulator** (nothing saved, removed or scanned): new player and edit at 1×, the remove
+dialog closed with Keep, the import notice at 1× and at 360 dp / 200 %, `/me` and its Save in the
+content at 1× and at 360 dp / 200 %, the new Catalogue samples in dark and light, no error in the
+app's log.
+
+**Not checked**
+
+- **A docked keyboard: to try on the phone.** The emulator's stayed floating after three attempts,
+  so whether the bar rides above a docked keyboard or sits under it on Android is unknown, and the
+  branch that drops the inset is covered by a test only.
+- Saving, removing and scanning on the device (tests only); loading, unavailable and validation
+  errors on the device; the form itself in light; TalkBack; a physical device.
+- Maestro. `player-detail.yaml` is unchanged; it centres `form-field-spd`, which now ends the new
+  player's scroll with 16 dp under it.
+
+**Risk:** at 360 dp / 200 % the notice and button take about 30 % of the screen. With a docked
+keyboard the focused field may have little or no room left. An estimate, not seen.
+
+### Parere di Fable (advisor) — step 10
+
+- Before: pin only without the footer; the notice in the bar; look at the keyboard before claiming
+  anything about it; the shared pieces to extend; the strings outside the approved list go to the
+  owner.
+- Closing: look at the notice at 1× and at Save on `/me`, photograph the samples in both schemes,
+  stop on the docked keyboard and say so, two tests more. Done; Save in the content now hugs its
+  label below 1.5×, as in the bar.
