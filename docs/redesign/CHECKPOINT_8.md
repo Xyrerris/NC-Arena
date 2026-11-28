@@ -518,3 +518,45 @@ keyboard the focused field may have little or no room left. An estimate, not see
 - Closing: look at the notice at 1× and at Save on `/me`, photograph the samples in both schemes,
   stop on the docked keyboard and say so, two tests more. Done; Save in the content now hugs its
   label below 1.5×, as in the bar.
+
+## Step 11 — "Who are you?" picker (built and seen on the emulator 2026-11-28, commit `85557ef`)
+
+**What changed**
+
+- `ViewerChoiceScreen` takes the redesigned frame: `PushedScreen`, Cancel in the app bar, the
+  title and the explanation in the content, scrolling away with what is under them.
+- Rows are `ListRow`, as on the ladder; the current choice has the wash, the accent edge and a
+  check with "This is you", under the name from 1.5×.
+- Loading is the skeleton with its caption; failure is `ErrorState`, which now takes `inline`;
+  nobody to pick is `EmptyState` with "New player" as the filled action.
+- A refused choice is a notice between the bar and the list, so it shows wherever the list is.
+- The footer on `/me` stays in all four states, now edge to edge (it pads itself). The form of
+  step 10 had it inside its gutter too, inset twice; it is out of it, so "Not you?" no longer moves
+  the blocks sideways.
+- A tap on a footer control with the keyboard up reaches the control.
+
+**Differences from the mockup**
+
+- No "Try again" on the failure: the picker's read has nothing to run again, so it would be new
+  behaviour and a string the picker does not have.
+- The title and the explanation stay in loading, failure and nobody to pick; the mockup's nobody
+  figure has neither.
+
+**Seen on the emulator** (no row pressed): the picker at 1×, its end with the footer clear of the
+navigation handle, 200 % at the normal width and at about 360 dp (the widest CP wraps to a second
+line there), Cancel back to the form, and the form's footer after the inset fix.
+
+**Not checked**
+
+- Loading, failure, nobody to pick and a refused choice on a device (tests only); light theme;
+  TalkBack; a physical device; Maestro (no flow names the picker's controls or strings).
+- A density change while the picker was open left the list near its end. A change of text size
+  or a split screen is the same kind of event. Not investigated, and not known to predate this step.
+
+### Parere di Fable (advisor) — step 11
+
+- Before: title in the scroll; the refused choice over the list; `ListRow` rows; `ErrorState`
+  takes `inline`; keep the footer in all states; no "Try again" without asking; forbid the rows in
+  the emulator script.
+- Closing: compare the footer's inset with the form's; the explanation in the mockup's body style;
+  complete the log; say what was left running. Done: both fixed in code.
