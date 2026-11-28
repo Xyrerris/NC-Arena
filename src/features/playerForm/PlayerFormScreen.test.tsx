@@ -10,9 +10,8 @@
  * jest-expo runs at fontScale 2, so every render here is also a 200 % font-scale render.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { err, isOk, ok, type Result, type RosterSnapshot, type RosterSource } from '@/core/common';
@@ -32,6 +31,7 @@ import {
 } from '@/core/testing';
 
 import { PlayerFormScreen } from './PlayerFormScreen';
+import { playerFormStrings } from './strings';
 
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
@@ -274,7 +274,7 @@ describe('PlayerFormScreen — adding a player', () => {
     await type('gameCode', '#A1');
 
     expect(await screen.findByTestId('form-import-notice')).toBeTruthy();
-    expect(screen.getByTestId('form-submit')).toHaveTextContent('UPDATE PLAYER');
+    expect(screen.getByTestId('form-submit')).toHaveTextContent('Update player');
     fireEvent.press(screen.getByTestId('form-submit'));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
@@ -301,6 +301,57 @@ describe('PlayerFormScreen — adding a player', () => {
 
     expect(mockBack).not.toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith('/');
+  });
+
+  it('keeps Save outside the scrolling form, so it is always on screen', async () => {
+    await renderCreate();
+
+    expect(within(screen.getByTestId('form-pinned')).getByTestId('form-submit')).toBeTruthy();
+    expect(within(screen.getByTestId('player-form')).queryByTestId('form-submit')).toBeNull();
+  });
+
+  it('keeps Save in the content while a footer with fields of its own follows', async () => {
+    await render(<PlayerFormScreen mode={{ kind: 'create' }} footer={<></>} />, {
+      wrapper: wrapWith(repository),
+    });
+
+    expect(screen.queryByTestId('form-pinned')).toBeNull();
+    expect(within(screen.getByTestId('player-form')).getByTestId('form-submit')).toBeTruthy();
+  });
+
+  it('shows a locating hint only while its field has the focus, and the Score hint always', async () => {
+    await renderCreate();
+    expect(screen.getByText(playerFormStrings.scoreHint)).toBeTruthy();
+    expect(screen.queryByText(playerFormStrings.levelHint)).toBeNull();
+
+    await fireEvent(screen.getByTestId('form-field-level'), 'focus');
+    expect(screen.getByText(playerFormStrings.levelHint)).toBeTruthy();
+
+    await fireEvent(screen.getByTestId('form-field-level'), 'blur');
+    expect(screen.queryByText(playerFormStrings.levelHint)).toBeNull();
+  });
+
+  it('keeps saying what the scan does after it has been used', async () => {
+    await render(
+      <PlayerFormScreen
+        mode={{ kind: 'create' }}
+        scanner={createStatScanner({
+          source: {
+            name: 'fake',
+            pick: async () => err(new Error('No access to your photos.')),
+            discardCopy: async () => ok(undefined),
+            discardOriginal: async () => ok(undefined),
+          },
+          recogniser: { name: 'fake', recognise: async () => ok([]) },
+        })}
+      />,
+      { wrapper: wrapWith(repository) },
+    );
+
+    fireEvent.press(screen.getByTestId('form-scan-button'));
+
+    await screen.findByTestId('form-scan-error');
+    expect(screen.getByText(playerFormStrings.scanHint)).toBeTruthy();
   });
 
   it('offers no remove control when creating, because there is nothing to remove', async () => {
@@ -380,26 +431,29 @@ describe('PlayerFormScreen — editing a player', () => {
   });
 
   it('confirms before removing, and closes the ranking gap afterwards', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await renderEdit(localId);
     await waitFor(() => expect(screen.getByTestId('form-field-name').props.value).toBe('Nyx'));
 
-    fireEvent.press(screen.getByTestId('form-delete'));
+    await fireEvent.press(screen.getByTestId('form-delete'));
 
     // Pressing the control asks; it does not remove.
-    expect(alert).toHaveBeenCalled();
+    expect(screen.getByText(playerFormStrings.confirmRemoveTitle)).toBeTruthy();
     expect(namesInRoster(repository)).toContain('Nyx');
 
-    // Confirming does.
-    const buttons = alert.mock.calls[0]?.[2] ?? [];
-    buttons.find((button) => button.style === 'destructive')?.onPress?.();
+    // Keeping closes the question and changes nothing.
+    await fireEvent.press(screen.getByTestId('form-delete-keep'));
+    expect(screen.queryByTestId('form-delete-dialog')).toBeNull();
+    expect(namesInRoster(repository)).toContain('Nyx');
+
+    // Confirming removes.
+    await fireEvent.press(screen.getByTestId('form-delete'));
+    fireEvent.press(screen.getByTestId('form-delete-confirm'));
 
     await waitFor(() => expect(namesInRoster(repository)).toEqual(['Aurel', 'Brann']));
     const live = repository.observeRoster('RANK', '');
     expect(live.map(live.query.all()).map((entry) => entry.player.rank)).toEqual([1, 2]);
     // Not `back()`: the screen behind an edit is that player's page, which no longer exists.
     expect(mockReplace).toHaveBeenCalledWith('/');
-    alert.mockRestore();
   });
 });
 
@@ -628,8 +682,12 @@ describe('PlayerFormScreen — filling from a screenshot', () => {
 
     const notice = await screen.findByTestId('form-import-notice');
     expect(notice.props.children).toContain('Deus');
+    // With the button it describes, where it is read before the press (ADR-0031).
+    expect(
+      within(screen.getByTestId('form-pinned')).getByTestId('form-import-notice'),
+    ).toBeTruthy();
     expect(notice.props.children).toContain('already on the ladder');
-    expect(screen.getByTestId('form-submit')).toHaveTextContent('UPDATE PLAYER');
+    expect(screen.getByTestId('form-submit')).toHaveTextContent('Update player');
   });
 
   it('says nothing when the screenshot is of somebody new', async () => {
@@ -638,7 +696,7 @@ describe('PlayerFormScreen — filling from a screenshot', () => {
 
     await waitFor(() => expect(screen.getByTestId('form-field-name').props.value).toBe('Deus'));
     expect(screen.queryByTestId('form-import-notice')).toBeNull();
-    expect(screen.getByTestId('form-submit')).toHaveTextContent('ADD PLAYER');
+    expect(screen.getByTestId('form-submit')).toHaveTextContent('Add player');
   });
 
   it('withdraws the notice when the user edits the code away from the match', async () => {
@@ -653,7 +711,7 @@ describe('PlayerFormScreen — filling from a screenshot', () => {
     await type('gameCode', 'zz99');
 
     await waitFor(() => expect(screen.queryByTestId('form-import-notice')).toBeNull());
-    expect(screen.getByTestId('form-submit')).toHaveTextContent('ADD PLAYER');
+    expect(screen.getByTestId('form-submit')).toHaveTextContent('Add player');
   });
 
   it('promises the update for a synced match too', async () => {
@@ -666,7 +724,7 @@ describe('PlayerFormScreen — filling from a screenshot', () => {
 
     const notice = await screen.findByTestId('form-import-notice');
     expect(notice.props.children).toContain('already on the ladder');
-    expect(screen.getByTestId('form-submit')).toHaveTextContent('UPDATE PLAYER');
+    expect(screen.getByTestId('form-submit')).toHaveTextContent('Update player');
   });
 
   it('gives the same notice on a hand-typed match, which Save updates just the same', async () => {
@@ -677,7 +735,7 @@ describe('PlayerFormScreen — filling from a screenshot', () => {
     await type('gameCode', 'a984');
 
     expect(await screen.findByTestId('form-import-notice')).toBeTruthy();
-    expect(screen.getByTestId('form-submit')).toHaveTextContent('UPDATE PLAYER');
+    expect(screen.getByTestId('form-submit')).toHaveTextContent('Update player');
   });
 
   it('names the fields it could not read, so a partial scan does not look complete', async () => {

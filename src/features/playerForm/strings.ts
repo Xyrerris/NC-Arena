@@ -20,8 +20,12 @@ export const playerFormStrings = {
   viewerGone: 'The player you chose as your avatar is no longer on the ladder. Pick another.',
   playerGone: 'That player is no longer on the ladder.',
 
-  viewerEyebrow: 'YOUR AVATAR',
+  viewerEyebrow: 'Your avatar',
   newPlayer: 'New player',
+
+  sectionIdentity: 'Identity',
+  sectionPower: 'Power',
+  sectionStats: 'Stats',
 
   addPlayer: 'Add player',
   updatePlayer: 'Update player',
@@ -67,8 +71,9 @@ export const playerFormStrings = {
     hit: 'HIT',
     spd: 'SPD',
   } satisfies Record<PlayerDraftField, string>,
+  gameCodeOptionalLabel: 'Game code (optional)',
   levelHint: 'The Lv. beside the name.',
-  gameCodeHint: 'The #a984 beside the name. Optional — the # is added for you.',
+  gameCodeHint: 'The #a984 beside the name. The # is added for you.',
   // The one field a screenshot cannot supply, said out loud (ADR-0024).
   scoreHint: 'Not on the profile screen — type this one in.',
   critHint: 'A whole percentage — 113 means 113 %.',

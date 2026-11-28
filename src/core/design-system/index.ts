@@ -36,6 +36,7 @@ export { ThemedField, type ThemedFieldProps } from './ThemedField';
 export { UnderlineTabs, type UnderlineTab, type UnderlineTabsProps } from './UnderlineTabs';
 export { HERO_MAX_SCALE, STACK_FONT_SCALE } from './fontScaleRules';
 export { PushedScreen, PushedScroll } from './PushedScreen';
+export { PinnedBar } from './PinnedBar';
 export { StatLine, type StatLineProps } from './StatLine';
 export { CompareLine, type CompareLineProps } from './CompareLine';
 export { CountStepper, type CountStep, type CountStepperProps } from './CountStepper';

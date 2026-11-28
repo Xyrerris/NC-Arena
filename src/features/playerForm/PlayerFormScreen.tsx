@@ -1,28 +1,39 @@
 /**
  * Add a player, or edit one this device added (ADR-0020).
  *
- * The screen is one `ScrollView` rather than a `FlashList`, and that is deliberate: the
- * field count is fixed at eight, and a recycler that reuses a focused `TextInput` drops the
- * keyboard mid-word — the same reason `RosterScreen` keeps its search field out of the
- * list header.
+ * The screen is one scroll view rather than a `FlashList`, and that is deliberate: the field count
+ * is fixed, and a recycler that reuses a focused `TextInput` drops the keyboard mid-word — the same
+ * reason `RosterScreen` keeps its search field out of the list header.
  *
- * `keyboardShouldPersistTaps="handled"` is load-bearing rather than decorative. Without it
- * the first tap on Save only dismisses the keyboard, so the user presses a button that
- * visibly does nothing and then presses it again.
+ * Save is pinned above the keyboard and the bottom edge (CHECKPOINT_7, Q2). The one exception is
+ * `/me`, while it carries a footer with fields of its own: a pinned "Save my stats" would sit on
+ * the keyboard of somebody typing into one of those, so there it stays in the content.
  */
 
 import { useRouter } from 'expo-router';
-import { useCallback, type ReactNode } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Fragment, useCallback, useState, type ReactNode } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import {
-  ArenaButton,
-  ArenaText,
-  FormField,
-  ScreenScaffold,
-  color,
+  AppBar,
+  Dialog,
+  EmptyState,
+  LoadingState,
+  Notice,
+  PinnedBar,
+  PushedScreen,
+  PushedScroll,
+  STACK_FONT_SCALE,
+  ThemedButton,
+  ThemedField,
+  ThemedText,
   layout,
-  radius,
   space,
 } from '@/core/design-system';
 import type { Player, PlayerDraftField } from '@/core/model';
@@ -66,8 +77,8 @@ export function PlayerFormScreen({ mode, onChangeViewer, scanner, footer }: Play
   const router = useRouter();
 
   const leave = useCallback(() => {
-    // Same rule the detail screen's chevron follows: a deep link has no history behind it,
-    // so `back()` would leave the app from a control labelled CANCEL.
+    // Same rule the detail screen's back control follows: a deep link has no history behind it,
+    // so `back()` would leave the app from a control labelled Cancel.
     if (router.canGoBack()) router.back();
     else router.replace('/');
   }, [router]);
@@ -98,59 +109,74 @@ export function PlayerFormScreen({ mode, onChangeViewer, scanner, footer }: Play
   const submit = useCallback(() => onEvent({ type: 'submit' }), [onEvent]);
   const scan = useCallback(() => onEvent({ type: 'scan' }), [onEvent]);
 
-  const confirmDelete = useCallback(() => {
-    Alert.alert(playerFormStrings.confirmRemoveTitle, playerFormStrings.confirmRemoveBody, [
-      { text: playerFormStrings.confirmKeep, style: 'cancel' },
-      {
-        text: playerFormStrings.confirmRemove,
-        style: 'destructive',
-        onPress: () => onEvent({ type: 'delete' }),
-      },
-    ]);
-  }, [onEvent]);
+  const [confirming, setConfirming] = useState(false);
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
+    <PushedScreen>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
-        <View style={styles.backRow}>
-          <ArenaButton
-            label={playerFormStrings.cancel}
-            variant="secondary"
-            onPress={leave}
-            accessibilityLabel={playerFormStrings.cancelA11y}
-            testID="form-cancel"
-          />
-
-          {/*
-            In the top row rather than beside Save, so it is reachable from every state this
-            screen has — including the one where the chosen player has been deleted and there
-            is no form to put a button under.
-          */}
-          {mode.kind === 'viewer' && onChangeViewer !== undefined ? (
-            <ArenaButton
-              label={playerFormStrings.notYou}
-              variant="secondary"
-              onPress={onChangeViewer}
-              accessibilityLabel={playerFormStrings.notYouA11y}
-              testID="form-change-viewer"
+        {/*
+          "Not you?" is in the bar, so it is reachable from every state this screen has —
+          including the one where the chosen player has been deleted and there is no form.
+        */}
+        <AppBar
+          leading={
+            <ThemedButton
+              label={playerFormStrings.cancel}
+              variant="quiet"
+              onPress={leave}
+              accessibilityLabel={playerFormStrings.cancelA11y}
+              testID="form-cancel"
             />
-          ) : null}
-        </View>
+          }
+          trailing={
+            mode.kind === 'viewer' && onChangeViewer !== undefined ? (
+              <ThemedButton
+                label={playerFormStrings.notYou}
+                variant="quiet"
+                onPress={onChangeViewer}
+                accessibilityLabel={playerFormStrings.notYouA11y}
+                testID="form-change-viewer"
+              />
+            ) : undefined
+          }
+        />
 
         <FormBody
           state={state}
           onChange={change}
           onScan={scan}
           onSubmit={submit}
-          onDelete={confirmDelete}
+          onDelete={() => setConfirming(true)}
           onLeave={leave}
           footer={footer}
         />
       </KeyboardAvoidingView>
-    </ScreenScaffold>
+
+      {confirming ? (
+        <Dialog
+          testID="form-delete-dialog"
+          title={playerFormStrings.confirmRemoveTitle}
+          message={playerFormStrings.confirmRemoveBody}
+          cancel={{
+            label: playerFormStrings.confirmKeep,
+            onPress: () => setConfirming(false),
+            testID: 'form-delete-keep',
+          }}
+          confirm={{
+            label: playerFormStrings.confirmRemove,
+            destructive: true,
+            onPress: () => {
+              setConfirming(false);
+              onEvent({ type: 'delete' });
+            },
+            testID: 'form-delete-confirm',
+          }}
+        />
+      ) : null}
+    </PushedScreen>
   );
 }
 
@@ -165,200 +191,192 @@ interface FormBodyProps {
 }
 
 function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer }: FormBodyProps) {
+  const { fontScale } = useWindowDimensions();
+
   switch (state.kind) {
     case 'loading':
       return (
-        <View style={styles.centred} testID="form-loading">
-          <ArenaText variant="bodySmall" tone="subtle">
-            {playerFormStrings.loading}
-          </ArenaText>
-          {footer}
-        </View>
+        <PushedScroll testID="form-loading">
+          <LoadingState accessibilityLabel={playerFormStrings.loading} />
+          <View style={styles.content}>
+            <ThemedText variant="bodySmall" tone="muted" align="center">
+              {playerFormStrings.loading}
+            </ThemedText>
+            {footer}
+          </View>
+        </PushedScroll>
       );
 
     case 'unavailable':
       return (
-        <View style={styles.centred} testID="form-unavailable">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {playerFormStrings.unavailableTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="subtle" align="center">
-            {state.message}
-          </ArenaText>
-          <ArenaButton
-            label={playerFormStrings.backToRoster}
-            variant="secondary"
-            onPress={onLeave}
+        <PushedScroll testID="form-unavailable">
+          <EmptyState
+            inline
+            icon="users"
+            title={playerFormStrings.unavailableTitle}
+            message={state.message}
+            action={{ label: playerFormStrings.backToRoster, onPress: onLeave }}
           />
-          {footer}
-        </View>
+          <View style={styles.content}>{footer}</View>
+        </PushedScroll>
       );
 
-    case 'ready':
-      return (
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-          testID="player-form"
-        >
-          <View style={styles.titleBlock}>
-            {/*
-              Whose stats these are, above the name they belong to. The screen is reached
-              from a control that says "update my stats", so the name on its own would leave
-              the user with no way to notice the app has the wrong player as their avatar.
-            */}
-            {state.mode.kind === 'viewer' ? (
-              <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
-                {VIEWER_EYEBROW}
-              </ArenaText>
-            ) : null}
-
-            <ArenaText variant="displaySmall" tone="primary" accessibilityRole="header">
-              {state.title}
-            </ArenaText>
-          </View>
-
+    case 'ready': {
+      const pinned = footer === undefined;
+      const save = (
+        <>
           {/*
-            Above the fields rather than beside Save, because it fills them: a control that
-            rewrites nine inputs belongs where the user can see what it changed, and one
-            sitting at the bottom would have scrolled its own effect off the screen.
-          */}
-          <ScanBlock state={state.scan} onScan={onScan} />
-
-          {state.message === null ? null : (
-            <View style={styles.banner} testID="form-message">
-              <ArenaText variant="bodySmall" tone="negative">
-                {state.message}
-              </ArenaText>
-            </View>
-          )}
-
-          {PLAYER_FORM_FIELDS.map((spec, index) => (
-            <FormField
-              key={spec.field}
-              label={spec.label}
-              value={state.values[spec.field]}
-              onChangeText={(next) => onChange(spec.field, next)}
-              error={state.errors[spec.field] ?? null}
-              hint={spec.hint}
-              // `numeric` rather than `number-pad`: a stat is a whole number, and this is
-              // the keyboard every Android device actually has.
-              keyboardType={spec.numeric ? 'numeric' : 'default'}
-              maxLength={spec.maxLength}
-              numeric={spec.numeric}
-              autoFocus={index === 0 && state.mode.kind === 'create'}
-              placeholder={spec.numeric ? '0' : undefined}
-              testID={`form-field-${spec.field}`}
-            />
-          ))}
-
-          {/*
-            Beside Save rather than up with the scan's own note, because it describes what
-            *this button* is about to do — and because the user can still change the name or
-            the code, which is what makes saying it beforehand worth anything (ADR-0031).
+            With the button, because it describes what *this button* is about to do — and the
+            user can still change the name or the code, which is what makes saying it
+            beforehand worth anything (ADR-0031).
           */}
           {state.importNotice === null ? null : (
-            <ArenaText variant="bodyCaption" tone="accent" testID="form-import-notice">
-              {state.importNotice.message}
-            </ArenaText>
+            <Notice
+              text={state.importNotice.message}
+              tone="accent"
+              live
+              testID="form-import-notice"
+            />
           )}
-
-          <View style={styles.actions}>
-            <ArenaButton
-              label={submitLabel(state.mode, state.importNotice)}
-              onPress={onSubmit}
-              busy={state.isSaving}
-              fill
-              testID="form-submit"
-            />
-          </View>
-
-          {state.canDelete ? (
-            <ArenaButton
-              label={playerFormStrings.removePlayer}
-              variant="destructive"
-              onPress={onDelete}
-              accessibilityLabel={playerFormStrings.removePlayerA11y}
-              testID="form-delete"
-            />
-          ) : null}
-
-          {footer}
-        </ScrollView>
+          <ThemedButton
+            label={submitLabel(state.mode, state.importNotice)}
+            onPress={onSubmit}
+            busy={state.isSaving}
+            testID="form-submit"
+          />
+        </>
       );
+
+      return (
+        <>
+          <PushedScroll pinned={pinned} testID="player-form">
+            <View style={styles.content}>
+              <View style={styles.titleBlock}>
+                {/*
+                  Whose stats these are, above the name they belong to. The screen is reached
+                  from a control that says "update my stats", so the name on its own would leave
+                  the user with no way to notice the app has the wrong player as their avatar.
+                */}
+                {state.mode.kind === 'viewer' ? (
+                  <ThemedText variant="labelSmall" tone="strong">
+                    {VIEWER_EYEBROW}
+                  </ThemedText>
+                ) : null}
+                <ThemedText variant="displaySmall" tone="primary" accessibilityRole="header">
+                  {state.title}
+                </ThemedText>
+              </View>
+
+              {/*
+                Above the fields rather than beside Save, because it fills them: a control that
+                rewrites nine inputs belongs where the user can see what it changed.
+              */}
+              <ScanBlock state={state.scan} onScan={onScan} />
+
+              {state.message === null ? null : (
+                <Notice text={state.message} tone="negative" live testID="form-message" />
+              )}
+
+              {PLAYER_FORM_FIELDS.map((spec, index) => (
+                <Fragment key={spec.field}>
+                  {spec.section === undefined ? null : (
+                    <ThemedText
+                      variant="label"
+                      tone="muted"
+                      accessibilityRole="header"
+                      style={styles.section}
+                    >
+                      {spec.section}
+                    </ThemedText>
+                  )}
+                  <ThemedField
+                    label={spec.label}
+                    value={state.values[spec.field]}
+                    onChangeText={(next) => onChange(spec.field, next)}
+                    error={state.errors[spec.field] ?? null}
+                    hint={spec.hint}
+                    hintOnFocus={spec.hintOnFocus}
+                    // `numeric` rather than `number-pad`: a stat is a whole number, and this is
+                    // the keyboard every Android device actually has.
+                    keyboardType={spec.numeric ? 'numeric' : 'default'}
+                    autoCapitalize={spec.numeric ? 'none' : 'words'}
+                    maxLength={spec.maxLength}
+                    numeric={spec.numeric}
+                    autoFocus={index === 0 && state.mode.kind === 'create'}
+                    placeholder={spec.numeric ? '0' : undefined}
+                    testID={`form-field-${spec.field}`}
+                  />
+                </Fragment>
+              ))}
+
+              {/* In the content, the button takes the width by the same rule as in the bar. */}
+              {pinned ? null : (
+                <View style={[styles.save, fontScale < STACK_FONT_SCALE && styles.hugging]}>
+                  {save}
+                </View>
+              )}
+
+              {state.canDelete ? (
+                <View style={styles.remove}>
+                  <ThemedButton
+                    label={playerFormStrings.removePlayer}
+                    variant="danger"
+                    onPress={onDelete}
+                    accessibilityLabel={playerFormStrings.removePlayerA11y}
+                    testID="form-delete"
+                  />
+                </View>
+              ) : null}
+
+              {footer}
+            </View>
+          </PushedScroll>
+          {pinned ? <PinnedBar testID="form-pinned">{save}</PinnedBar> : null}
+        </>
+      );
+    }
   }
 }
 
 /**
  * The screenshot import (ADR-0024).
  *
- * The status line is a sentence, never a colour or a tick: a partial scan and a complete
- * one look identical in the form, so the only way the user learns that SPD was missed is
- * being told which fields still need typing.
+ * What the control does, deleting included, stays written under it before and after the press
+ * (ADR-0026). The result is a sentence: a partial scan and a complete one look identical in the
+ * form, so the only way the user learns that SPD was missed is being told what still needs typing.
  */
 function ScanBlock({ state, onScan }: { state: StatScanUiState; onScan: () => void }) {
   return (
     <View style={styles.scan} testID="form-scan">
-      <ArenaButton
+      <ThemedButton
         label={SCAN_LABEL}
         variant="secondary"
+        icon="image"
         onPress={onScan}
         busy={state.kind === 'scanning'}
         accessibilityLabel={playerFormStrings.scanA11y}
-        fill
         testID="form-scan-button"
       />
-
+      <ThemedText variant="bodySmall" tone="muted">
+        {SCAN_HINT}
+      </ThemedText>
       {state.kind === 'applied' ? (
-        <ArenaText variant="bodyCaption" tone="accent" testID="form-scan-note">
-          {state.note}
-        </ArenaText>
+        <Notice text={state.note} tone="accent" live testID="form-scan-note" />
       ) : state.kind === 'failed' ? (
-        <ArenaText variant="bodyCaption" tone="negative" testID="form-scan-error">
-          {state.message}
-        </ArenaText>
-      ) : (
-        <ArenaText variant="bodyCaption" tone="subtle">
-          {SCAN_HINT}
-        </ArenaText>
-      )}
+        <Notice text={state.message} tone="negative" live testID="form-scan-error" />
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  content: { paddingHorizontal: layout.screenGutter, gap: space[14] },
+  titleBlock: { gap: space[4], paddingTop: space[2] },
   scan: { gap: space[6] },
-  backRow: {
-    paddingHorizontal: layout.screenGutter,
-    flexDirection: 'row',
-    // Wraps rather than shrinks, like the roster's count row: at 200 % font scale two
-    // buttons cannot share a line, and a squeezed button is a clipped label.
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-  },
-  scroll: {
-    paddingHorizontal: layout.screenGutter,
-    paddingBottom: space[40],
-    gap: space[16],
-  },
-  titleBlock: { gap: space[4] },
-  eyebrow: { textTransform: 'uppercase' },
-  banner: {
-    padding: space[12],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.negative,
-    backgroundColor: color.decorative.fill,
-  },
-  actions: { flexDirection: 'row', gap: space[12], paddingTop: space[6] },
-  centred: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: layout.screenGutter,
-    gap: space[12],
-  },
+  section: { paddingTop: space[8] },
+  save: { gap: space[8], paddingTop: space[6] },
+  hugging: { alignItems: 'flex-start' },
+  // A text action pads itself: pulled back so its words line up with the fields.
+  remove: { alignItems: 'flex-start', marginLeft: -space[12] },
 });

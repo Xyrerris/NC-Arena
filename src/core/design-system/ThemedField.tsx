@@ -7,9 +7,16 @@
  */
 
 import { useId, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+  type TextInputProps,
+} from 'react-native';
 
 import { FONTS_BUNDLED } from './fontAssets';
+import { Icon } from './Icon';
 import { ThemedText } from './ThemedText';
 import { layout, radius, space } from './tokens';
 import { fontAssetName, typeScale } from './typography';
@@ -24,8 +31,16 @@ export interface ThemedFieldProps {
   placeholder?: string;
   /** The tabular numeric face, so digits line up. */
   numeric?: boolean;
+  /** For a hint that only helps while typing (where to look, which format). */
+  hintOnFocus?: boolean;
+  keyboardType?: KeyboardTypeOptions;
+  autoCapitalize?: TextInputProps['autoCapitalize'];
+  autoFocus?: boolean;
+  maxLength?: number;
   testID?: string;
 }
+
+const ERROR_ICON = 16;
 
 export function ThemedField({
   label,
@@ -35,6 +50,11 @@ export function ThemedField({
   error = null,
   placeholder,
   numeric = false,
+  hintOnFocus = false,
+  keyboardType,
+  autoCapitalize = 'none',
+  autoFocus,
+  maxLength,
   testID,
 }: ThemedFieldProps) {
   const { color } = useTheme();
@@ -54,8 +74,11 @@ export function ThemedField({
         <TextInput
           accessibilityLabelledBy={labelId}
           aria-invalid={invalid}
-          autoCapitalize="none"
+          autoCapitalize={autoCapitalize}
           autoCorrect={false}
+          autoFocus={autoFocus}
+          keyboardType={keyboardType}
+          maxLength={maxLength}
           cursorColor={color.accent}
           onBlur={() => setFocused(false)}
           onChangeText={onChangeText}
@@ -75,10 +98,19 @@ export function ThemedField({
         />
       </View>
       {invalid ? (
-        <ThemedText variant="bodySmall" tone="negative" testID={testID && `${testID}-error`}>
-          {error}
-        </ThemedText>
-      ) : hint === undefined ? null : (
+        // An icon and words, never the colour alone.
+        <View style={styles.error}>
+          <Icon name="alert" tone="negative" size={ERROR_ICON} />
+          <ThemedText
+            variant="bodySmall"
+            tone="negative"
+            style={styles.errorText}
+            testID={testID && `${testID}-error`}
+          >
+            {error}
+          </ThemedText>
+        </View>
+      ) : hint === undefined || (hintOnFocus && !focused) ? null : (
         <ThemedText variant="bodySmall" tone="muted">
           {hint}
         </ThemedText>
@@ -89,6 +121,8 @@ export function ThemedField({
 
 const styles = StyleSheet.create({
   root: { gap: space[4] },
+  error: { flexDirection: 'row', gap: space[6] },
+  errorText: { flex: 1 },
   ring: { borderWidth: 1, borderRadius: radius.sm },
   input: {
     minHeight: layout.minTouchTarget,

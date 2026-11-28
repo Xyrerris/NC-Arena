@@ -20,6 +20,7 @@ import { ArenaButton } from './ArenaButton';
 import { BottomBar } from './BottomBar';
 import { CompareLine } from './CompareLine';
 import { CountStepper } from './CountStepper';
+import { PinnedBar } from './PinnedBar';
 import { StatLine } from './StatLine';
 import { Dialog } from './Dialog';
 import { FilterChip } from './FilterChip';
@@ -407,6 +408,13 @@ function ListSamples() {
           remove={{ accessibilityLabel: 'Remove one', onPress: noop, disabled: true }}
           add={{ accessibilityLabel: 'Add one', onPress: noop }}
         />
+        <AppBar
+          leading={<ThemedButton label="Cancel" variant="quiet" onPress={noop} />}
+          trailing={<ThemedButton label="Not you?" variant="quiet" onPress={noop} />}
+        />
+        <PinnedBar>
+          <ThemedButton label="Save my stats" onPress={noop} />
+        </PinnedBar>
       </View>
       <SelectedBlock>
         <ListRow title="Valkros" eyebrow="Your avatar" subtitle="1842 pts" last />

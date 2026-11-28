@@ -23,6 +23,8 @@ export interface AppBarProps {
   season?: string;
   seasonTestID?: string;
   back?: { accessibilityLabel: string; onPress: () => void; testID?: string };
+  /** A worded way out at the start of a task screen's bar ("Cancel"), instead of `back`. */
+  leading?: ReactNode;
   /** At most two, which is what fits beside a title at 360 dp. */
   actions?: readonly [AppBarAction] | readonly [AppBarAction, AppBarAction];
   /** An action that needs its word, such as "Edit", at the end of the bar. */
@@ -35,6 +37,7 @@ export function AppBar({
   season,
   seasonTestID,
   back,
+  leading,
   actions,
   trailing,
   testID,
@@ -55,6 +58,7 @@ export function AppBar({
       testID={testID}
     >
       {back === undefined ? null : <IconButton icon="back" {...back} />}
+      {leading}
       <View style={styles.titles}>
         {title === undefined ? null : (
           <ThemedText

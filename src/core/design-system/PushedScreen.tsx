@@ -31,12 +31,26 @@ export function PushedScreen({ children }: { children: ReactNode }) {
   );
 }
 
-/** No side padding: rows and tabs run edge to edge, and pad themselves. */
-export function PushedScroll({ children, testID }: { children: ReactNode; testID?: string }) {
+/**
+ * No side padding: rows and tabs run edge to edge, and pad themselves. A tap on a control while
+ * the keyboard is up reaches the control instead of only closing the keyboard.
+ */
+export function PushedScroll({
+  children,
+  pinned = false,
+  testID,
+}: {
+  children: ReactNode;
+  /** A `PinnedBar` follows, and the navigation bar's inset is its to clear. */
+  pinned?: boolean;
+  testID?: string;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
-      contentContainerStyle={{ paddingBottom: space[40] + insets.bottom }}
+      contentContainerStyle={{ paddingBottom: pinned ? space[16] : space[40] + insets.bottom }}
+      keyboardShouldPersistTaps="handled"
+      style={styles.root}
       testID={testID}
     >
       {children}

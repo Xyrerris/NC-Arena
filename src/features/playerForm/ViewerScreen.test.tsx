@@ -177,7 +177,7 @@ describe('ViewerScreen — choosing your player', () => {
 
     fireEvent.press(screen.getByTestId(`viewer-choice-row-${nyxId}`));
 
-    await waitFor(() => expect(screen.getByText('YOUR AVATAR')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Your avatar')).toBeTruthy());
     expect(screen.getByText('Nyx')).toBeTruthy();
   });
 });

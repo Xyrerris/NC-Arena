@@ -12,6 +12,7 @@ import { ArenaText } from './ArenaText';
 import { BottomBar } from './BottomBar';
 import { CompareLine } from './CompareLine';
 import { CountStepper } from './CountStepper';
+import { PinnedBar } from './PinnedBar';
 import { PushedScreen, PushedScroll } from './PushedScreen';
 import { StatLine } from './StatLine';
 import { Catalogue } from './Catalogue';
@@ -190,7 +191,64 @@ describe('InsetGroup', () => {
   });
 });
 
+describe('PinnedBar', () => {
+  const bar = (
+    <SafeAreaInsetsContext.Provider value={{ top: 24, bottom: 16, left: 0, right: 0 }}>
+      <PinnedBar testID="pinned">
+        <ThemedButton label="Save" onPress={() => undefined} />
+      </PinnedBar>
+    </SafeAreaInsetsContext.Provider>
+  );
+
+  it('lets its action hug the label below the stacking scale', async () => {
+    atFontScale(1);
+    await render(bar);
+    expect(styleOf('pinned').alignItems).toBe('flex-start');
+    expect(styleOf('pinned').borderTopWidth).toBeUndefined();
+    // Clear of the navigation bar while the keyboard is away.
+    expect(styleOf('pinned').paddingBottom).toBe(28);
+  });
+
+  it('drops the navigation inset only for a keyboard that takes height', async () => {
+    atFontScale(1);
+    const heard: Record<string, (event: unknown) => void> = {};
+    jest.spyOn(ReactNative.Keyboard, 'addListener').mockImplementation((name, listener) => {
+      heard[name] = listener as (event: unknown) => void;
+      return { remove: () => undefined } as ReturnType<typeof ReactNative.Keyboard.addListener>;
+    });
+    await render(bar);
+
+    // A floating keyboard covers no edge.
+    await act(async () => heard.keyboardDidShow?.({ endCoordinates: { height: 0 } }));
+    expect(styleOf('pinned').paddingBottom).toBe(28);
+
+    await act(async () => heard.keyboardDidShow?.({ endCoordinates: { height: 300 } }));
+    expect(styleOf('pinned').paddingBottom).toBe(12);
+
+    await act(async () => heard.keyboardDidHide?.({}));
+    expect(styleOf('pinned').paddingBottom).toBe(28);
+  });
+
+  it('is ruled off, with the action across the width, from it', async () => {
+    atFontScale(1.5);
+    await render(bar);
+    expect(styleOf('pinned').borderTopWidth).toBe(1);
+    expect(styleOf('pinned').alignItems).toBeUndefined();
+  });
+});
+
 describe('AppBar', () => {
+  it('takes a worded way out at its start and a worded action at its end', async () => {
+    await render(
+      <AppBar
+        leading={<ThemedButton label="Cancel" variant="quiet" onPress={() => undefined} />}
+        trailing={<ThemedButton label="Not you?" variant="quiet" onPress={() => undefined} />}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Not you?' })).toBeTruthy();
+  });
+
   const bar = (
     <AppBar
       title="Arena"
@@ -434,6 +492,30 @@ describe('SearchInput and ThemedField', () => {
     expect(screen.getByText('Not a number.')).toBeTruthy();
     expect(screen.queryByText('Now 8.')).toBeNull();
     expect(styleOf('field').borderColor).toBe(colorSchemes.dark.negative);
+  });
+
+  it('can keep its hint for the focus, and passes the keyboard settings to the input', async () => {
+    await render(
+      <ThemedField
+        testID="field"
+        label="Level"
+        value=""
+        onChangeText={jest.fn()}
+        hint="Beside the name."
+        hintOnFocus
+        keyboardType="numeric"
+        autoCapitalize="words"
+        maxLength={4}
+      />,
+    );
+    expect(screen.queryByText('Beside the name.')).toBeNull();
+    await fireEvent(screen.getByTestId('field'), 'focus');
+    expect(screen.getByText('Beside the name.')).toBeTruthy();
+    expect(screen.getByTestId('field').props).toMatchObject({
+      keyboardType: 'numeric',
+      autoCapitalize: 'words',
+      maxLength: 4,
+    });
   });
 
   it('takes the accent edge while focused and gives it back', async () => {
