@@ -48,7 +48,7 @@ export { IconButton, type IconButtonProps } from './IconButton';
 export { type IconName } from './icons';
 export { InsetGroup, type InsetGroupProps } from './InsetGroup';
 export { ListRow, type ListRowProps } from './ListRow';
-export { Sheet, type SheetProps } from './Sheet';
+export { Sheet, SheetActions, SheetFooter, type SheetProps } from './Sheet';
 export {
   EmptyState,
   ErrorState,

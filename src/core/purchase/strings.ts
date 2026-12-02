@@ -6,17 +6,17 @@
  */
 
 export const purchaseStrings = {
-  batchTry: 'TRY BUYING THE SELECTION (DRY RUN)',
+  batchTry: 'Try buying the selection (dry run)',
   batchTryA11y: 'Check and sign every selected piece, sending nothing',
-  batchBuy: (total: string) => `BUY THE SELECTION FOR REAL (${total} NCG)`,
+  batchBuy: (total: string) => `Buy the selection for real (${total} NCG)`,
   batchBuyA11y: 'Open the confirmation to pay for every selected piece',
-  batchConfirm: (total: string) => `CONFIRM AND PAY ${total} NCG`,
+  batchConfirm: (total: string) => `Confirm and pay ${total} NCG`,
   batchCancel: 'CANCEL',
   batchWarning: (count: number, total: string) =>
     `You are about to pay ${total} NCG for ${count} ${count === 1 ? 'piece' : 'pieces'}, in groups of ` +
     'up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.',
   batchTitle: 'Buy the selection',
-  batchClose: 'CLOSE',
+  batchClose: 'Close',
   batchCloseA11y: 'Close the batch',
   batchTotalLine: (count: number, total: string) =>
     `${count} ${count === 1 ? 'piece' : 'pieces'} · ${total} NCG in all`,

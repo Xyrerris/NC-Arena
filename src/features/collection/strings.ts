@@ -91,7 +91,7 @@ export const collectionStrings = {
     'Your inventory could not be read right now. The pieces you own are not marked.',
 
   marketTitle: (id: number) => `Market · Collection ${id}`,
-  marketClose: 'CLOSE',
+  marketClose: 'Close',
   marketCloseA11y: 'Close the market list',
   marketPiecesA11y: 'Choose which piece to look for',
   marketReading: (scanned: string) =>
@@ -109,13 +109,13 @@ export const collectionStrings = {
   marketShowing: (shown: number, total: string) => `Showing the cheapest ${shown} of ${total}`,
   marketFailedOffline: 'Could not reach the market. Check the connection and try again.',
   marketFailedOther: 'The market could not be read right now.',
-  marketRetry: 'TRY AGAIN',
+  marketRetry: 'Try again',
   marketRetryA11y: 'Read the market again for this piece',
   marketUnlisted: (count: number) =>
     `${count} ${count === 1 ? 'piece' : 'pieces'} of this collection ` +
     'cannot be searched (not in the game data, or not on the market).',
   purchaseTitle: 'Before buying',
-  purchaseBack: 'BACK',
+  purchaseBack: 'Back',
   purchaseBackA11y: 'Back to the listings',
   purchaseReviewA11y: (summary: string) => `${summary}. Review this purchase`,
   purchaseChecking: 'Checking that the offer is still on sale…',
@@ -133,7 +133,6 @@ export const collectionStrings = {
   purchaseBalanceFailed: 'Your balance could not be read.',
   purchaseLeft: (ncg: string) => `Would leave ${ncg} NCG`,
   purchaseShort: (ncg: string) => `${ncg} NCG short of the price`,
-  purchaseNotBuilt: 'Buying for real is not available yet. Nothing is ever sent from here.',
   listingCp: (cp: string) => `CP ${cp}`,
   listingSeller: (seller: string) => `seller ${seller}`,
 
@@ -230,7 +229,7 @@ export const collectionStrings = {
   offersClear: 'Clear',
   offersClearA11y: 'Clear the selection',
   offersPicksTitle: 'This takes more than one lot. Buy them one at a time:',
-  offersClose: 'CLOSE',
+  offersClose: 'Close',
   offersCloseA11y: 'Close the offer',
   offersSheetTitle: 'Offer',
 

@@ -7,6 +7,9 @@
  * confirmation that says what it will cost and that it cannot be undone, and asks for the passphrase
  * there, at the moment of paying. Only its own button, carrying the price, pays.
  *
+ * In live mode the action is pinned in the sheet's footer (the one filled action of the screen), with
+ * Back or Cancel beside it as text; in the default mode the buttons sit in the body, Back last.
+ *
  * The passphrase lives in this component's state only for as long as it takes to type, and is
  * emptied the moment it is used — it is handed to the attempt as an argument and not kept anywhere.
  * After a purchase has gone through, or while one is in flight, no button offers to buy again.
@@ -17,7 +20,15 @@ import { StyleSheet, View } from 'react-native';
 
 import type { MarketListing } from '@/core/common';
 import type { Planet } from '@/core/model';
-import { ArenaButton, ArenaText, FormField, space } from '@/core/design-system';
+import {
+  SheetActions,
+  SheetFooter,
+  StatusLine,
+  ThemedButton,
+  ThemedField,
+  ThemedText,
+  space,
+} from '@/core/design-system';
 
 import {
   BUY_LABEL,
@@ -34,6 +45,7 @@ import {
   formatNcg,
 } from '@/core/purchase';
 import type { PurchaseCheck } from './purchaseCardState';
+import { collectionStrings as words } from './strings';
 import { usePurchaseAttempt } from './usePurchaseAttempt';
 
 export interface PurchaseTryProps {
@@ -42,11 +54,13 @@ export interface PurchaseTryProps {
   /** What the offer is called, for the confirmation. */
   label: string;
   check: PurchaseCheck;
+  /** Back to the listings: the last control of the card, whatever state it is in. */
+  onBack: () => void;
   /** Told once, when the chain has confirmed the purchase: the listing is gone from the market. */
   onBought?: (productId: string) => void;
 }
 
-export function PurchaseTry({ planet, shown, label, check, onBought }: PurchaseTryProps) {
+export function PurchaseTry({ planet, shown, label, check, onBack, onBought }: PurchaseTryProps) {
   const attempt = usePurchaseAttempt(planet, shown, check);
   const confirmed = attempt.state.kind === 'settled' && attempt.state.outcome.kind === 'confirmed';
   const told = useRef(onBought);
@@ -62,11 +76,24 @@ export function PurchaseTry({ planet, shown, label, check, onBought }: PurchaseT
   const live = attempt.mode === 'live';
   const price = formatNcg(shown.price);
 
+  const back = (
+    <ThemedButton
+      label={words.purchaseBack}
+      accessibilityLabel={words.purchaseBackA11y}
+      variant="quiet"
+      onPress={onBack}
+      testID="purchase-back"
+    />
+  );
+
   if (!attempt.hasKeystore) {
     return (
-      <ArenaText variant="bodyCaption" tone="subtle" testID="purchase-no-keystore">
-        {NO_KEYSTORE_NOTE}
-      </ArenaText>
+      <View style={styles.block}>
+        <ThemedText variant="bodySmall" tone="muted" testID="purchase-no-keystore">
+          {NO_KEYSTORE_NOTE}
+        </ThemedText>
+        <View style={styles.row}>{back}</View>
+      </View>
     );
   }
 
@@ -80,7 +107,7 @@ export function PurchaseTry({ planet, shown, label, check, onBought }: PurchaseT
   };
 
   const passphraseField = (
-    <FormField
+    <ThemedField
       label={PASSPHRASE_LABEL}
       value={passphrase}
       onChangeText={setPassphrase}
@@ -90,63 +117,95 @@ export function PurchaseTry({ planet, shown, label, check, onBought }: PurchaseT
     />
   );
 
-  return (
-    <View style={styles.block} testID="purchase-try">
-      {!live ? (
-        <>
-          {passphraseField}
-          <ArenaButton
-            label={TRY_LABEL}
-            variant="secondary"
-            busy={attempt.state.kind === 'working'}
-            onPress={use}
-            testID="purchase-try-button"
-          />
-        </>
-      ) : bought || inFlight ? null : confirming ? (
-        <View style={styles.block} testID="purchase-confirm">
-          <ArenaText variant="bodySmall" tone="negative" testID="purchase-confirm-warning">
-            {CONFIRM_WARNING(label, price)}
-          </ArenaText>
-          {passphraseField}
-          <ArenaButton
+  // The one filled action of the sheet, pinned, with its way out beside it. Absent once there is
+  // nothing left to press: bought, or in flight.
+  const pinned =
+    !live || bought || inFlight ? null : confirming ? (
+      <SheetActions
+        primary={
+          <ThemedButton
             label={CONFIRM_LABEL(price)}
             onPress={use}
             testID="purchase-confirm-button"
           />
-          <ArenaButton
+        }
+        way={
+          <ThemedButton
             label={CANCEL_LABEL}
-            variant="secondary"
+            variant="quiet"
             onPress={() => {
               setPassphrase('');
               setConfirming(false);
             }}
             testID="purchase-confirm-cancel"
           />
+        }
+      />
+    ) : (
+      <SheetActions
+        primary={
+          <ThemedButton
+            label={BUY_LABEL(price)}
+            onPress={() => setConfirming(true)}
+            testID="purchase-buy-button"
+          />
+        }
+        way={back}
+      />
+    );
+
+  return (
+    <View style={styles.block} testID="purchase-try">
+      {pinned === null ? null : <SheetFooter>{pinned}</SheetFooter>}
+
+      {!live ? (
+        <>
+          {passphraseField}
+          <View style={styles.row}>
+            <ThemedButton
+              label={TRY_LABEL}
+              variant="secondary"
+              busy={attempt.state.kind === 'working'}
+              onPress={use}
+              testID="purchase-try-button"
+            />
+          </View>
+        </>
+      ) : confirming && pinned !== null ? (
+        <View style={styles.block} testID="purchase-confirm">
+          <StatusLine kind="negative" testID="purchase-confirm-warning">
+            {CONFIRM_WARNING(label, price)}
+          </StatusLine>
+          {passphraseField}
         </View>
-      ) : (
-        <ArenaButton
-          label={BUY_LABEL(price)}
-          onPress={() => setConfirming(true)}
-          testID="purchase-buy-button"
-        />
-      )}
+      ) : null}
 
       {result.text === null ? null : (
-        <ArenaText
-          variant="bodySmall"
-          tone={result.tone}
-          accessibilityLiveRegion="polite"
+        <StatusLine
+          kind={
+            result.tone === 'negative'
+              ? 'negative'
+              : result.tone === 'accent'
+                ? 'accent'
+                : 'neutral'
+          }
+          live
           testID={`purchase-attempt-${attempt.state.kind}`}
         >
           {result.text}
-        </ArenaText>
+        </StatusLine>
       )}
-      <ArenaText variant="bodyCaption" tone="subtle" testID="purchase-dry-note">
+      <ThemedText variant="bodySmall" tone="muted" testID="purchase-dry-note">
         {live ? LIVE_NOTE : DRY_RUN_NOTE}
-      </ArenaText>
+      </ThemedText>
+
+      {/* With nothing pinned the way back sits last, in the body. */}
+      {pinned === null ? <View style={styles.row}>{back}</View> : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ block: { gap: space[8] } });
+const styles = StyleSheet.create({
+  block: { gap: space[8] },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
+});

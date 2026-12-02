@@ -1,11 +1,12 @@
 /**
  * What is on sale for the pieces of one collection (ADR-0044, "Next: buying").
  *
- * A bottom sheet over the collections list: the pieces of the collection as chips with how many
- * listings each has, and under them the chosen piece's cheapest offers. A collection of one piece
- * has one chip's worth of choice, so it is shown as a heading and not as a control. Nothing here
- * buys: a row is a price, a combat point and a seller, and the listing already carries what a
- * purchase will need to find it again.
+ * A bottom sheet (`Sheet`) over the collections list: the pieces of the collection as chips with how
+ * many listings each has, and under them the chosen piece's cheapest offers. A collection of one
+ * piece has one chip's worth of choice, so it is shown as a heading and not as a control. Nothing
+ * here buys: a row is a price, a combat point and a seller, and the listing already carries what a
+ * purchase will need to find it again. A row opens its purchase card in the same sheet, which then
+ * takes the title "Before buying" and, in live mode, pins its action in the footer.
  *
  * The scan is a count while it runs, never a bar: the market service does not say how many
  * listings an item has, and a bar would have to guess. Prices are what is **asked**, which the
@@ -13,21 +14,21 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Collection, EquipmentCatalog, OtherItemCatalog } from '@/core/collection';
 import { statFormatter, timeSince, type MarketListing } from '@/core/common';
 import type { Planet } from '@/core/model';
 import {
-  ArenaButton,
-  ArenaText,
-  SortChip,
-  color,
-  layout,
-  radius,
+  FilterChip,
+  Sheet,
+  StatusLine,
+  ThemedButton,
+  ThemedText,
   space,
 } from '@/core/design-system';
 
+import { ListingRow } from './ListingRow';
 import {
   MAX_SHOWN_LISTINGS,
   cheapestLabel,
@@ -82,6 +83,7 @@ export function MarketSheet({ collection, catalog, others, planet, onClose }: Ma
   // The listing whose purchase card is open, if any. Held here: the card replaces the list in the
   // same sheet, and choosing another piece or going back closes it.
   const [reviewing, setReviewing] = useState<MarketListing | null>(null);
+  const card = reviewing !== null && selected !== null;
 
   const choose = (piece: MarketPiece): void => {
     setSelectedKey(piece.key);
@@ -89,95 +91,74 @@ export function MarketSheet({ collection, catalog, others, planet, onClose }: Ma
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <Pressable
-          style={styles.dismiss}
-          onPress={onClose}
-          importantForAccessibility="no"
-          accessible={false}
+    <Sheet
+      title={card ? words.purchaseTitle : words.marketTitle(collection.id)}
+      onClose={onClose}
+      close={{
+        label: words.marketClose,
+        accessibilityLabel: words.marketCloseA11y,
+        testID: 'market-close',
+      }}
+      testID="market-sheet"
+    >
+      {card ? (
+        <PurchaseCard
+          key={reviewing.productId}
+          planet={planet}
+          piece={selected}
+          listing={reviewing}
+          onBack={() => setReviewing(null)}
         />
-        <View style={styles.sheet} accessibilityViewIsModal testID="market-sheet">
-          <View style={styles.header}>
-            <ArenaText
-              variant="titleMedium"
-              tone="primary"
-              accessibilityRole="header"
-              style={styles.title}
+      ) : (
+        <>
+          {offered.pieces.length > 1 ? (
+            <View
+              style={styles.chips}
+              accessibilityLabel={words.marketPiecesA11y}
+              testID="market-pieces"
             >
-              {words.marketTitle(collection.id)}
-            </ArenaText>
-            <ArenaButton
-              label={words.marketClose}
-              accessibilityLabel={words.marketCloseA11y}
-              variant="secondary"
-              onPress={onClose}
-              testID="market-close"
-            />
-          </View>
-
-          <ScrollView contentContainerStyle={styles.body}>
-            {reviewing !== null && selected !== null ? (
-              <PurchaseCard
-                key={reviewing.productId}
-                planet={planet}
-                piece={selected}
-                listing={reviewing}
-                onBack={() => setReviewing(null)}
-              />
-            ) : (
-              <>
-                {offered.pieces.length > 1 ? (
-                  <View
-                    style={styles.chips}
-                    accessibilityLabel={words.marketPiecesA11y}
-                    testID="market-pieces"
-                  >
-                    {offered.pieces.map((piece, index) => (
-                      <SortChip
-                        key={piece.key}
-                        label={`${piece.needsSkill ? `${piece.label} · skill` : piece.label}${badge(market.states[piece.key])}`}
-                        selected={piece.key === selectedKey}
-                        onPress={() => choose(piece)}
-                        testID={`market-piece-${index}`}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-
-                {selected === null ? null : (
-                  <View style={styles.pieceHeader}>
-                    <SkillMark shown={selected.needsSkill} />
-                    <ArenaText variant="titleMedium" tone="primary" style={styles.pieceName}>
-                      {selected.label}
-                    </ArenaText>
-                    {selected.count > 1 ? (
-                      <ArenaText variant="bodySmall" tone="accent" testID="market-needs">
-                        {words.marketNeeds(selected.count)}
-                      </ArenaText>
-                    ) : null}
-                  </View>
-                )}
-
-                <PieceBody
-                  piece={selected}
-                  state={state}
-                  now={now}
-                  onRetry={() => selected !== null && market.retry(selected.key)}
-                  onReview={setReviewing}
+              {offered.pieces.map((piece, index) => (
+                <FilterChip
+                  key={piece.key}
+                  label={`${piece.needsSkill ? `${piece.label} · skill` : piece.label}${badge(market.states[piece.key])}`}
+                  selected={piece.key === selectedKey}
+                  onPress={() => choose(piece)}
+                  testID={`market-piece-${index}`}
                 />
+              ))}
+            </View>
+          ) : null}
 
-                {offered.unlisted === 0 ? null : (
-                  <ArenaText variant="bodyCaption" tone="subtle" testID="market-unlisted">
-                    {words.marketUnlisted(offered.unlisted)}
-                  </ArenaText>
-                )}
-              </>
-            )}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+          {selected === null ? null : (
+            <View style={styles.pieceHeader}>
+              <SkillMark shown={selected.needsSkill} />
+              <ThemedText variant="titleSmall" tone="primary" style={styles.pieceName}>
+                {selected.label}
+              </ThemedText>
+              {selected.count > 1 ? (
+                <ThemedText variant="bodySmall" tone="accent" testID="market-needs">
+                  {words.marketNeeds(selected.count)}
+                </ThemedText>
+              ) : null}
+            </View>
+          )}
+
+          <PieceBody
+            piece={selected}
+            state={state}
+            now={now}
+            onRetry={() => selected !== null && market.retry(selected.key)}
+            onReview={setReviewing}
+          />
+
+          {offered.unlisted === 0 ? null : (
+            <ThemedText variant="bodySmall" tone="muted" testID="market-unlisted">
+              {words.marketUnlisted(offered.unlisted)}
+            </ThemedText>
+          )}
+        </>
+      )}
+    </Sheet>
   );
 }
 
@@ -198,46 +179,30 @@ function PieceBody({
 
   switch (state.kind) {
     case 'not-sold':
-      return (
-        <ArenaText variant="bodySmall" tone="subtle" testID="market-not-sold">
-          {words.marketPieceNotSold}
-        </ArenaText>
-      );
+      return <StatusLine testID="market-not-sold">{words.marketPieceNotSold}</StatusLine>;
     case 'waiting':
-      return (
-        <ArenaText variant="bodySmall" tone="subtle" testID="market-waiting">
-          {words.marketWaiting}
-        </ArenaText>
-      );
+      return <StatusLine testID="market-waiting">{words.marketWaiting}</StatusLine>;
     case 'scanning':
       return (
-        <ArenaText
-          variant="bodySmall"
-          tone="accent"
-          accessibilityLiveRegion="polite"
-          testID="market-reading"
-        >
+        <StatusLine kind="accent" live testID="market-reading">
           {words.marketReading(statFormatter.exact(state.scanned))}
-        </ArenaText>
+        </StatusLine>
       );
     case 'failed':
       return (
         <View style={styles.failure}>
-          <ArenaText
-            variant="bodySmall"
-            tone="negative"
-            accessibilityLiveRegion="polite"
-            testID="market-error"
-          >
+          <StatusLine kind="negative" live testID="market-error">
             {state.reason === 'OFFLINE' ? words.marketFailedOffline : words.marketFailedOther}
-          </ArenaText>
-          <ArenaButton
-            label={words.marketRetry}
-            accessibilityLabel={words.marketRetryA11y}
-            variant="secondary"
-            onPress={onRetry}
-            testID="market-retry"
-          />
+          </StatusLine>
+          <View style={styles.row}>
+            <ThemedButton
+              label={words.marketRetry}
+              accessibilityLabel={words.marketRetryA11y}
+              variant="secondary"
+              onPress={onRetry}
+              testID="market-retry"
+            />
+          </View>
         </View>
       );
     case 'ready':
@@ -258,9 +223,9 @@ function Listings({
   if (total === 0) {
     return (
       <View style={styles.list}>
-        <ArenaText variant="bodySmall" tone="body" testID="market-empty">
+        <ThemedText variant="bodyMedium" tone="body" testID="market-empty">
           {words.marketNothing}
-        </ArenaText>
+        </ThemedText>
         <Freshness state={state} now={now} />
       </View>
     );
@@ -270,34 +235,27 @@ function Listings({
   const cheapest = shown[0];
   return (
     <View style={styles.list}>
-      <ArenaText variant="bodyMedium" tone="primary" testID="market-summary">
+      <ThemedText variant="bodyMedium" tone="strong" testID="market-summary">
         {words.marketSummary(statFormatter.exact(total), total, cheapestLabel(cheapest))}
-      </ArenaText>
+      </ThemedText>
       <Freshness state={state} now={now} />
       {shown.map((listing) => {
         const ui = toListingUi(listing);
         return (
-          <Pressable
+          <ListingRow
             key={ui.key}
-            style={styles.listing}
-            accessibilityRole="button"
+            price={ui.price}
+            detail={ui.detail}
             accessibilityLabel={words.purchaseReviewA11y(ui.a11y)}
             onPress={() => onReview(listing)}
             testID={`market-listing-${ui.key}`}
-          >
-            <ArenaText variant="titleMedium" tone="primary">
-              {ui.price}
-            </ArenaText>
-            <ArenaText variant="bodyCaption" tone="subtle">
-              {ui.detail}
-            </ArenaText>
-          </Pressable>
+          />
         );
       })}
       {total > shown.length ? (
-        <ArenaText variant="bodyCaption" tone="subtle" testID="market-showing">
+        <ThemedText variant="bodySmall" tone="muted" testID="market-showing">
           {words.marketShowing(shown.length, statFormatter.exact(total))}
-        </ArenaText>
+        </ThemedText>
       ) : null}
     </View>
   );
@@ -305,50 +263,17 @@ function Listings({
 
 function Freshness({ state, now }: { state: Extract<PieceState, { kind: 'ready' }>; now: number }) {
   return (
-    <ArenaText variant="bodyCaption" tone="subtle" testID="market-freshness">
+    <ThemedText variant="bodySmall" tone="muted" testID="market-freshness">
       {words.marketFreshness(statFormatter.exact(state.scanned), timeSince(state.readAt, now))}
-    </ArenaText>
+    </ThemedText>
   );
 }
 
 const styles = StyleSheet.create({
-  // No dimming scrim: the design system has no overlay colour, and a raw one is not allowed
-  // outside it. The sheet is a raised card with an edge; the list stays visible above it.
-  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'transparent' },
-  dismiss: { flex: 1 },
-  sheet: {
-    maxHeight: '85%',
-    backgroundColor: color.raised,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    borderColor: color.decorative.hairline,
-    paddingTop: space[16],
-  },
-  header: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-    paddingHorizontal: layout.screenGutter,
-  },
-  title: { flex: 1 },
-  body: {
-    paddingHorizontal: layout.screenGutter,
-    paddingTop: space[12],
-    paddingBottom: space[40],
-    gap: space[12],
-  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   pieceHeader: { flexDirection: 'row', alignItems: 'center', gap: space[6] },
   pieceName: { flex: 1 },
   failure: { gap: space[8] },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
   list: { gap: space[8] },
-  listing: {
-    paddingVertical: space[8],
-    borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
-    gap: space[2],
-  },
 });

@@ -3,7 +3,7 @@
  * the 1x branches are reached by mocking `useWindowDimensions`.
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -33,7 +33,7 @@ import { SelectedBlock } from './SelectedBlock';
 import { SelectionBar } from './SelectionBar';
 import { SelectToggle } from './SelectToggle';
 import { PageSection } from './PageSection';
-import { Sheet } from './Sheet';
+import { Sheet, SheetActions, SheetFooter } from './Sheet';
 import { EmptyState, ErrorState, LoadingState } from './StateViews';
 import { StatusLine } from './StatusLine';
 import { ThemedButton } from './ThemedButton';
@@ -380,6 +380,83 @@ describe('Sheet', () => {
     atFontScale(1);
     await render(pinned);
     expect(styleOf('sheet-footer').borderTopWidth).toBeUndefined();
+  });
+
+  describe('a footer pinned from inside the body (SheetFooter)', () => {
+    const body = (withFooter: boolean) => (
+      <Sheet testID="sheet" title="Before buying" close={{ label: 'Close' }} onClose={jest.fn()}>
+        <ArenaText>card</ArenaText>
+        {withFooter ? (
+          <SheetFooter>
+            <ArenaText testID="pinned-action">pay</ArenaText>
+          </SheetFooter>
+        ) : null}
+      </Sheet>
+    );
+
+    it.each([1, 2] as const)(
+      'puts the action in the footer and drops the header Close while it is there, at %sx',
+      async (scale) => {
+        atFontScale(scale);
+        await render(body(false));
+        expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+        expect(screen.queryByTestId('sheet-footer')).toBeNull();
+
+        await screen.rerender(body(true));
+        const footer = screen.getByTestId('sheet-footer');
+        expect(within(footer).getByTestId('pinned-action')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+
+        await screen.rerender(body(false));
+        expect(screen.queryByTestId('sheet-footer')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+      },
+    );
+
+    const actions = (
+      <Sheet testID="sheet" title="Before buying" close={{ label: 'Close' }} onClose={jest.fn()}>
+        <ArenaText>card</ArenaText>
+        <SheetFooter>
+          <SheetActions
+            primary={<ThemedButton label="Buy for real (3 NCG)" onPress={jest.fn()} />}
+            way={<ThemedButton label="Back" variant="quiet" onPress={jest.fn()} />}
+          />
+        </SheetFooter>
+      </Sheet>
+    );
+
+    it('sets the pair side by side and centred at 1x, the filled action hugging its label', async () => {
+      atFontScale(1);
+      await render(actions);
+      expect(styleOf('sheet-actions')).toMatchObject({
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+      });
+      expect(screen.queryByTestId('sheet-actions-primary')).toBeNull();
+    });
+
+    it('gives the filled action the whole width at 2x, the way out under it', async () => {
+      atFontScale(2);
+      await render(actions);
+      expect(styleOf('sheet-actions-primary').width).toBe('100%');
+      expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+    });
+
+    it('follows the body as its action changes', async () => {
+      atFontScale(1);
+      const withLabel = (label: string) => (
+        <Sheet testID="sheet" title="Buy" close={{ label: 'Close' }} onClose={jest.fn()}>
+          <SheetFooter>
+            <ArenaText testID="pinned-action">{label}</ArenaText>
+          </SheetFooter>
+        </Sheet>
+      );
+      await render(withLabel('Buy for real'));
+      expect(screen.getByTestId('pinned-action').props.children).toBe('Buy for real');
+      await screen.rerender(withLabel('Confirm and pay'));
+      expect(screen.getByTestId('pinned-action').props.children).toBe('Confirm and pay');
+    });
   });
 });
 

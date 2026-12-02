@@ -1,10 +1,9 @@
 /**
  * What the purchase card says, as plain values (ADR-0044, "Next: buying", step A).
  *
- * The card is the last thing between a person and a purchase that does not exist yet: it shows the
- * offer as it is **now** (re-read, not the list's minute-old copy), the balance, and what the buy
- * would leave. Nothing here signs or sends anything, and the card says so on every state that could
- * be mistaken for a button to press.
+ * The card is the last thing between a person and a purchase: it shows the offer as it is **now**
+ * (re-read, not the list's minute-old copy), the balance, and what the buy would leave. Nothing in
+ * this file signs or sends anything; what to press, and what that does, is `PurchaseTry`'s.
  *
  * Two rules the wording keeps. A balance that could not be read is never shown as zero: "you are
  * short" would be a claim about the person's money that nothing supports. And a listing that is no

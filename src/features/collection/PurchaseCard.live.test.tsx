@@ -7,7 +7,15 @@
  * the confirmation does, and whatever the answer is, the card says it plainly.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -31,6 +39,8 @@ import {
   type FakeTransactionNode,
   type TestDatabase,
 } from '@/core/testing';
+
+import { Sheet } from '@/core/design-system';
 
 import type { MarketPiece } from './marketUiState';
 import { PurchaseCard } from './PurchaseCard';
@@ -192,8 +202,11 @@ describe('PurchaseCard, live', () => {
     finalStatus = 'SUCCESS';
     keystoreText = writeTestKeystore(PASSPHRASE);
     purchaseLog = null;
+    // In a sheet, as in the app: the card pins its action in the sheet's footer.
     await render(
-      <PurchaseCard planet="heimdall" piece={piece} listing={listing} onBack={() => {}} />,
+      <Sheet testID="sheet" title="Before buying" onClose={() => {}} close={{ label: 'Close' }}>
+        <PurchaseCard planet="heimdall" piece={piece} listing={listing} onBack={() => {}} />
+      </Sheet>,
       { wrapper: wrapper() },
     );
     await waitFor(() => expect(screen.getByTestId('purchase-buy-button')).toBeTruthy());
@@ -232,6 +245,22 @@ describe('PurchaseCard, live', () => {
     expect(staged).toEqual([]);
     expect(node.calls).toEqual([]);
     expect(purchaseLog).toBeNull();
+  });
+
+  it('pins the paying action in the footer with its way out beside it, and no header Close', async () => {
+    const footer = (): ReturnType<typeof screen.getByTestId> => screen.getByTestId('sheet-footer');
+    expect(within(footer()).getByTestId('purchase-buy-button')).toBeTruthy();
+    expect(within(footer()).getByTestId('purchase-back')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+
+    await press('purchase-buy-button');
+
+    // The confirmation swaps the footer's pair; the warning and the passphrase stay in the body.
+    expect(within(footer()).getByTestId('purchase-confirm-button')).toBeTruthy();
+    expect(within(footer()).getByTestId('purchase-confirm-cancel')).toBeTruthy();
+    expect(within(footer()).queryByTestId('purchase-buy-button')).toBeNull();
+    expect(within(footer()).queryByTestId('purchase-passphrase')).toBeNull();
+    expect(screen.getByTestId('purchase-passphrase')).toBeTruthy();
   });
 
   it('goes back from the confirmation without paying', async () => {

@@ -991,7 +991,8 @@ describe('CollectionScreen', () => {
         expect(text('purchase-price')).toBe('3 NCG');
         expect(text('purchase-balance')).toBe('You hold 10 NCG');
         expect(text('purchase-after')).toBe('Would leave 7 NCG');
-        expect(text('purchase-not-built')).toBe(words.purchaseNotBuilt);
+        // The stale "not available yet" note is gone for good (owner, 2026-12-02).
+        expect(screen.queryByTestId('purchase-not-built')).toBeNull();
 
         await press('purchase-back');
         expect(screen.queryByTestId('purchase-card')).toBeNull();
@@ -1038,7 +1039,7 @@ describe('CollectionScreen', () => {
           expect(screen.getByTestId('purchase-passphrase').props.secureTextEntry).toBe(true);
           expect(screen.getByTestId('purchase-try-button')).toBeTruthy();
           expect(text('purchase-dry-note')).toContain('nothing is sent');
-          expect(text('purchase-not-built')).toBe(words.purchaseNotBuilt);
+          expect(screen.queryByTestId('purchase-not-built')).toBeNull();
         });
 
         it('says to import a keystore first when there is none, and offers no button', async () => {

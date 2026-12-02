@@ -35,7 +35,7 @@ import { SelectableRow } from './SelectableRow';
 import { SelectedBlock } from './SelectedBlock';
 import { SelectionBar } from './SelectionBar';
 import { PageSection } from './PageSection';
-import { Sheet } from './Sheet';
+import { Sheet, SheetActions, SheetFooter } from './Sheet';
 import { EmptyState, ErrorState, LoadingState } from './StateViews';
 import { StatusLine } from './StatusLine';
 import { ThemedButton } from './ThemedButton';
@@ -256,7 +256,7 @@ function Redesign() {
 
 function RedesignSamples() {
   const { color: themed } = useTheme();
-  const [overlay, setOverlay] = useState<'sheet' | 'dialog' | null>(null);
+  const [overlay, setOverlay] = useState<'sheet' | 'pinned' | 'dialog' | null>(null);
   const [toast, setToast] = useState(false);
   const [section, setSection] = useState<'arena' | 'collection' | 'upgrade'>('arena');
   const close = () => setOverlay(null);
@@ -286,6 +286,11 @@ function RedesignSamples() {
         <ListRow title="Wallet" subtitle="In a group" onPress={noop} last />
       </InsetGroup>
       <ThemedButton label="Open sheet" onPress={() => setOverlay('sheet')} />
+      <ThemedButton
+        label="Open sheet, action pinned by its body"
+        variant="secondary"
+        onPress={() => setOverlay('pinned')}
+      />
       <ThemedButton label="Open dialog" variant="secondary" onPress={() => setOverlay('dialog')} />
       <ThemedButton label="Show toast" variant="quiet" onPress={() => setToast(true)} />
       <ThemedButton label="Disabled" onPress={noop} disabled />
@@ -324,6 +329,17 @@ function RedesignSamples() {
           footer={<ThemedButton label="Buy" onPress={close} />}
         >
           <ThemedText>{statFormatter.exact(VALKROS.atk)}</ThemedText>
+        </Sheet>
+      ) : null}
+      {overlay === 'pinned' ? (
+        <Sheet title="Before buying" onClose={close} close={{ label: 'Close' }}>
+          <ThemedText>{statFormatter.exact(VALKROS.atk)}</ThemedText>
+          <SheetFooter>
+            <SheetActions
+              primary={<ThemedButton label="Buy for real (1,200 NCG)" onPress={close} />}
+              way={<ThemedButton label="Back" variant="quiet" onPress={close} />}
+            />
+          </SheetFooter>
         </Sheet>
       ) : null}
       {overlay === 'dialog' ? (

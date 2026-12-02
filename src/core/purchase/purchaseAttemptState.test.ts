@@ -143,8 +143,8 @@ describe('describeAttempt', () => {
   });
 
   it('puts the price in the buttons that spend, and says it cannot be undone', () => {
-    expect(BUY_LABEL('142,5')).toBe('BUY FOR REAL (142,5 NCG)');
-    expect(CONFIRM_LABEL('142,5')).toBe('CONFIRM AND PAY 142,5 NCG');
+    expect(BUY_LABEL('142,5')).toBe('Buy for real (142,5 NCG)');
+    expect(CONFIRM_LABEL('142,5')).toBe('Confirm and pay 142,5 NCG');
     expect(CONFIRM_WARNING('Long Sword +0', '142,5')).toBe(
       'You are about to pay 142,5 NCG for Long Sword +0. The payment cannot be undone once it is sent.',
     );
