@@ -22,7 +22,7 @@ export const purchaseStrings = {
     `${count} ${count === 1 ? 'piece' : 'pieces'} · ${total} NCG in all`,
   batchLimitLine: (limit: string | null) =>
     limit === null
-      ? 'No batch limit is set, so no selection can be bought. Set one on the You tab.'
+      ? 'No batch limit is set, so no selection can be bought. Set one on the You screen.'
       : `Batch limit: ${limit} NCG`,
   batchExcluded: (count: number) =>
     `${count} selected ${count === 1 ? 'offer' : 'offers'} left out: only single pieces of ` +

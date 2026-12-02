@@ -1,9 +1,8 @@
 /**
  * The block on `/me` where the user says which Nine Chronicles avatar they play (ADR-0044).
  *
- * Like the roster backup controls it carries no scaffold: `/me` renders it at the end of the
- * viewer's form. It renders nothing while nobody is "you", because the avatar belongs to the
- * viewer and there is nobody to attach it to.
+ * It carries no scaffold: `/you/avatar` frames it. While nobody is "you" it says so and offers
+ * the choice, because the avatar belongs to the viewer and there is nobody to attach it to.
  */
 
 import { StyleSheet, View } from 'react-native';
@@ -13,6 +12,8 @@ import {
   ArenaText,
   FormField,
   SortChip,
+  ThemedButton,
+  ThemedText,
   color,
   layout,
   radius,
@@ -25,8 +26,11 @@ import {
   ADDRESS_PLACEHOLDER,
   CANCEL_LABEL,
   CHECKING_NOTE,
+  CHOOSE_VIEWER_LABEL,
   CONFIRM_LABEL,
   CONFIRM_QUESTION,
+  NO_VIEWER_ERROR,
+  NO_VIEWER_HINT,
   PLANET_CHOICES,
   PLANET_LABEL,
   SAVED_NOTE,
@@ -39,9 +43,30 @@ import {
 } from './viewerAvatarUiState';
 import { useViewerAvatarForm } from './useViewerAvatarForm';
 
-export function ViewerAvatarSection() {
+export interface ViewerAvatarSectionProps {
+  /** Opens "who are you". The route supplies it: choosing is not this feature's. */
+  onChooseViewer: () => void;
+}
+
+export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps) {
   const form = useViewerAvatarForm();
-  if (!form.hasViewer) return null;
+  if (!form.hasViewer) {
+    return (
+      <View style={styles.nobody} testID="viewer-avatar-nobody">
+        <ThemedText variant="bodySmall" tone="muted">
+          {NO_VIEWER_HINT}
+        </ThemedText>
+        <ThemedText variant="bodyMessage" tone="body">
+          {NO_VIEWER_ERROR}
+        </ThemedText>
+        <ThemedButton
+          label={CHOOSE_VIEWER_LABEL}
+          onPress={onChooseViewer}
+          testID="viewer-avatar-choose"
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.block} testID="viewer-avatar">
@@ -156,6 +181,12 @@ const styles = StyleSheet.create({
   },
   eyebrow: { textTransform: 'uppercase' },
   confirm: { gap: space[8] },
+  nobody: {
+    alignItems: 'flex-start',
+    paddingHorizontal: layout.screenGutter,
+    paddingTop: space[16],
+    gap: space[12],
+  },
   // Wraps rather than shrinks, like every other row of controls: at 200 % font scale three
   // labels cannot share a line, and a squeezed chip is a clipped label.
   planets: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },

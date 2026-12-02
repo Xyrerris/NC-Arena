@@ -469,6 +469,42 @@ describe('RosterScreen — starting a new player', () => {
  * the way to fix them lives — and, before an avatar has been chosen at all, where the
  * question gets asked.
  */
+/**
+ * The way to "You" is in the bar in every state: over an empty roster it is how a wiped phone
+ * reaches its backup (ADR-0033).
+ */
+describe('RosterScreen — reaching "You"', () => {
+  let handle: TestDatabase;
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    jest.clearAllMocks();
+    handle = createTestDatabase();
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    handle.close();
+  });
+
+  it('opens it from an empty roster', async () => {
+    const { repository } = createTestRepository(handle.db);
+    await renderRoster(repository);
+    await waitFor(() => expect(screen.getByTestId('roster-empty')).toBeTruthy());
+
+    fireEvent.press(screen.getByRole('button', { name: 'You' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/you');
+  });
+
+  it('is already there while the roster is being read', async () => {
+    const { repository } = createTestRepository(handle.db);
+    await renderRoster(repository, createStubLiveData({ loaded: false }));
+
+    expect(screen.getByTestId('roster-you')).toBeTruthy();
+  });
+});
+
 describe('RosterScreen — reaching your own stats', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;

@@ -133,3 +133,22 @@ export const describeOpened = (address: string, comparison: Comparison): string 
       );
   }
 };
+
+export const PAGE_TITLE = 'Keystore and purchases';
+
+export const unsettledSummary = (count: number): string =>
+  count === 1 ? '1 purchase whose end is not known' : `${count} purchases whose end is not known`;
+
+/** Real purchases being on is the whole line: nothing beside it may dilute it. */
+export const walletSummary = (view: {
+  readonly saved: boolean;
+  readonly live: boolean;
+  readonly limit: number | null;
+}): string =>
+  view.live
+    ? 'Real purchases: ON'
+    : [
+        view.saved ? 'Keystore saved' : 'No keystore',
+        'Real purchases off',
+        view.limit === null ? 'no limit' : `limit ${String(view.limit).replace('.', ',')} NCG`,
+      ].join(' · ');

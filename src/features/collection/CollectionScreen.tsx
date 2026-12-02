@@ -53,6 +53,7 @@ import {
 import { collectionStrings as words } from './strings';
 import { useCollection, type CollectionController } from './useCollection';
 import { useGameSheets } from './useGameSheets';
+import { useYouAction } from './useYouAction';
 
 /** No equipment is known: no piece has a market. Held once so the sheet's memo keeps its identity. */
 const NO_CATALOG: EquipmentCatalog = new Map();
@@ -84,6 +85,7 @@ export function CollectionScreen({ sheet, sampleData = false }: CollectionScreen
 function SheetGate() {
   const avatar = useViewerAvatar();
   const loaded = useGameSheets(avatar?.planet ?? 'heimdall');
+  const you = useYouAction();
 
   if (loaded.status === 'ready') {
     return (
@@ -99,7 +101,7 @@ function SheetGate() {
 
   return (
     <ScreenScaffold applyBottomInset={false}>
-      <AppBar title={words.title} />
+      <AppBar title={words.title} actions={[you]} />
       <View style={styles.centred} testID="collection-sheets-state">
         {loaded.status === 'loading' ? (
           <ThemedText variant="bodyMessage" tone="muted" accessibilityLiveRegion="polite">
@@ -142,7 +144,8 @@ function CollectionBody({
 }) {
   const controller = useCollection(sheet, catalog, others);
   const router = useRouter();
-  const openViewer = useCallback(() => router.push('/me'), [router]);
+  const openViewer = useCallback(() => router.push('/you/avatar'), [router]);
+  const you = useYouAction();
   // Which collection's market sheet is open, if any. Held here and not in the controller: it is
   // a screen's own modal state, and the sheet reads the market by itself.
   const [marketId, setMarketId] = useState<number | null>(null);
@@ -156,7 +159,7 @@ function CollectionBody({
 
   return (
     <ScreenScaffold applyBottomInset={false}>
-      <AppBar title={words.title} />
+      <AppBar title={words.title} actions={[you]} />
 
       {controller.avatar === null ? (
         <EmptyState

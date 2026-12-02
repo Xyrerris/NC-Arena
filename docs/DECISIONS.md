@@ -1884,6 +1884,14 @@ is the exact complaint ROADMAP.md 4.10.4 makes about `expo-background-task`. The
   answer to "what happens when this phone dies", which is a question the last five phases created
   and no ADR had answered.
 
+**Amended 2026-11-28 — Decision 9 is superseded.** The device's settings left the foot of `/me`
+for a "You" screen (`/you`), a list with one row per page, opened by a person icon in the bar of
+each section; the backup is `/you/backup`. Approved by the owner on 2026-11-20 with the redesign:
+the settings sat several screens below the form's Save, and `/me` was two things in one route. What
+Decision 9 protected still holds, by another way: neither the list nor the backup page needs a
+player to be chosen, and the icon is in the Arena bar while the roster is empty, loading or failed.
+The route still composes the features, now one row from each.
+
 ---
 
 ## ADR-0034 — What each unreferenced dependency is actually for
@@ -2333,6 +2341,11 @@ closing the screen over it would lose the only view of its recovery code.
   closed the app over the code; on `/account` it would have popped the route. The key is already
   stored at that point, so nothing would ever bring the code back. "I have written it down" is the
   one way out.
+
+**Amended 2026-11-28.** "Connect to server" moved with the settings (ADR-0033's amendment): while
+`canLinkAccount` is true the "You" screen has an Account row, which opens `/account`. The sentence
+that stood above the button is shortened to the row's summary. `/account`, the gate and
+`canLinkAccount` are unchanged.
 
 ## ADR-0039 — Removing a synced player removes it on every device
 

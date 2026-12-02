@@ -284,7 +284,7 @@ describe('BatchSheet, dry run', () => {
     expect(screen.queryByTestId('batch-try-button')).toBeNull();
   });
 
-  it('points at the You tab when there is no keystore', async () => {
+  it('points at the You screen when there is no keystore', async () => {
     keystoreText = null;
     await mount(planOf(A));
 

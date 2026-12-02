@@ -16,7 +16,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ok, type RosterSnapshot, type RosterSource } from '@/core/common';
 import { ArenaDataProvider, type RosterRepository } from '@/core/data';
-import { ArenaText } from '@/core/design-system';
 import { asPlayerId, type PlayerDraft, type PlayerId } from '@/core/model';
 import {
   createStubLiveData,
@@ -26,6 +25,7 @@ import {
 } from '@/core/testing';
 
 import { ViewerScreen } from './ViewerScreen';
+import { YouPlayerRow } from './YouPlayerRow';
 
 const mockReplace = jest.fn();
 const mockBack = jest.fn();
@@ -273,8 +273,6 @@ describe('ViewerChoiceScreen — what it shows around the list', () => {
   let repository: RosterRepository;
   let nyxId: PlayerId;
 
-  const footer = <ArenaText testID="footer-probe">backup</ArenaText>;
-
   beforeEach(() => {
     startAct();
     handle = createTestDatabase();
@@ -290,24 +288,22 @@ describe('ViewerChoiceScreen — what it shows around the list', () => {
     handle.close();
   });
 
-  it('says it is reading, with the footer under the skeleton', async () => {
-    await render(<ViewerScreen footer={footer} />, {
+  it('says it is reading', async () => {
+    await render(<ViewerScreen />, {
       wrapper: wrapWith(repository, createStubLiveData({ loaded: false })),
     });
 
     expect(screen.getByRole('progressbar', { name: 'Reading the ladder…' })).toBeTruthy();
     expect(screen.getByText('Who are you?')).toBeTruthy();
-    expect(screen.getByTestId('footer-probe')).toBeTruthy();
   });
 
-  it('says why the ladder could not be read, and keeps the footer', async () => {
-    await render(<ViewerScreen footer={footer} />, {
+  it('says why the ladder could not be read', async () => {
+    await render(<ViewerScreen />, {
       wrapper: wrapWith(repository, createStubLiveData({ error: new Error('disk full') })),
     });
 
     expect(screen.getByTestId('viewer-choice-error')).toBeTruthy();
     expect(screen.getByText('disk full')).toBeTruthy();
-    expect(screen.getByTestId('footer-probe')).toBeTruthy();
   });
 
   it('says that a choice was refused', async () => {
@@ -342,20 +338,9 @@ describe('ViewerChoiceScreen — what it shows around the list', () => {
   });
 });
 
-/**
- * ADR-0033's placement rule, asserted rather than assumed: the backup controls are on `/me`,
- * and `/me` has two faces. The one that matters is the empty one — a phone with nothing to
- * pick from is a phone that has just been wiped, and an import reachable only from the form
- * would be unreachable exactly when somebody needs it.
- *
- * The footer is a plain node here rather than the real component, because what is under test
- * is that both faces render the slot. What the controls do is `RosterBackupControls.test.tsx`.
- */
-describe('ViewerScreen — the footer slot reaches both faces', () => {
+describe('YouPlayerRow', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;
-
-  const footer = <ArenaText testID="footer-probe">backup</ArenaText>;
 
   beforeEach(() => {
     startAct();
@@ -368,31 +353,34 @@ describe('ViewerScreen — the footer slot reaches both faces', () => {
     handle.close();
   });
 
-  it('renders it over an empty roster, which is what a wiped device shows', async () => {
-    await render(<ViewerScreen footer={footer} />, { wrapper: wrapWith(repository) });
-
-    expect(screen.getByTestId('viewer-choice-empty')).toBeTruthy();
-    expect(screen.getByTestId('footer-probe')).toBeTruthy();
-  });
-
-  it('renders it under the list of players to pick from', async () => {
-    const nyx = repository.createPlayer(draft('Nyx', 2500));
-    expect(nyx.ok).toBe(true);
-
-    await render(<ViewerScreen footer={footer} />, { wrapper: wrapWith(repository) });
-
-    expect(screen.getByTestId('viewer-choice-list')).toBeTruthy();
-    expect(screen.getByTestId('footer-probe')).toBeTruthy();
-  });
-
-  it('renders it under your own stats, once there is a viewer', async () => {
+  const choose = (): void => {
     const nyx = repository.createPlayer(draft('Nyx', 2500));
     if (!nyx.ok) throw new Error('fixture: the player could not be created');
     expect(repository.setViewerId(nyx.value.id).ok).toBe(true);
+  };
 
-    await render(<ViewerScreen footer={footer} />, { wrapper: wrapWith(repository) });
+  it('asks who you are while nobody is chosen', async () => {
+    await render(<YouPlayerRow onPress={jest.fn()} />, { wrapper: wrapWith(repository) });
 
-    await waitFor(() => expect(screen.getByTestId('form-field-name').props.value).toBe('Nyx'));
-    expect(screen.getByTestId('footer-probe')).toBeTruthy();
+    expect(screen.getByText('Who are you?')).toBeTruthy();
+    expect(screen.getByText('Pick your own player to compare against')).toBeTruthy();
+  });
+
+  it('says who you are, and where you stand', async () => {
+    choose();
+    await render(<YouPlayerRow onPress={jest.fn()} />, { wrapper: wrapWith(repository) });
+
+    expect(screen.getByText('Your player')).toBeTruthy();
+    expect(screen.getByText(/^Nyx · level 12 · CP /)).toBeTruthy();
+  });
+
+  it('does not ask who you are while your player is still being read', async () => {
+    choose();
+    await render(<YouPlayerRow onPress={jest.fn()} />, {
+      wrapper: wrapWith(repository, createStubLiveData({ loaded: false })),
+    });
+
+    expect(screen.getByRole('button', { name: 'Your player' })).toBeTruthy();
+    expect(screen.queryByText('Who are you?')).toBeNull();
   });
 });

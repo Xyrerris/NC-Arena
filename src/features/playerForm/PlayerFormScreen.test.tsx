@@ -310,15 +310,6 @@ describe('PlayerFormScreen — adding a player', () => {
     expect(within(screen.getByTestId('player-form')).queryByTestId('form-submit')).toBeNull();
   });
 
-  it('keeps Save in the content while a footer with fields of its own follows', async () => {
-    await render(<PlayerFormScreen mode={{ kind: 'create' }} footer={<></>} />, {
-      wrapper: wrapWith(repository),
-    });
-
-    expect(screen.queryByTestId('form-pinned')).toBeNull();
-    expect(within(screen.getByTestId('player-form')).getByTestId('form-submit')).toBeTruthy();
-  });
-
   it('shows a locating hint only while its field has the focus, and the Score hint always', async () => {
     await renderCreate();
     expect(screen.getByText(playerFormStrings.scoreHint)).toBeTruthy();

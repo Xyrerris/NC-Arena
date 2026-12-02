@@ -2,6 +2,7 @@
 
 export const upgradeStrings = {
   title: 'Upgrade',
+  youA11y: 'You',
   intro:
     'Equipment bought as material for raising another piece, ranked by NCG per billion experience ' +
     '(Gexp) against a ceiling for its grade. Nothing is read until you ask.',

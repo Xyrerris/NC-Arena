@@ -12,8 +12,9 @@ import { ArenaText } from './ArenaText';
 import { BottomBar } from './BottomBar';
 import { CompareLine } from './CompareLine';
 import { CountStepper } from './CountStepper';
+import { NavRow } from './NavRow';
 import { PinnedBar } from './PinnedBar';
-import { PushedScreen, PushedScroll } from './PushedScreen';
+import { PushedPage, PushedScreen, PushedScroll } from './PushedScreen';
 import { StatLine } from './StatLine';
 import { Catalogue } from './Catalogue';
 import { Dialog } from './Dialog';
@@ -188,6 +189,25 @@ describe('InsetGroup', () => {
     );
     expect(styleOf('screen-group').backgroundColor).toBe(colorSchemes.dark.surface);
     expect(styleOf('sheet-group').backgroundColor).toBe(colorSchemes.dark.raised);
+  });
+});
+
+describe('NavRow', () => {
+  it.each([1, 2])('says what it opens and where that stands, at %s×', async (scale) => {
+    atFontScale(scale);
+    const onPress = jest.fn();
+    await render(<NavRow title="Roster backup" summary="No players yet" onPress={onPress} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Roster backup. No players yet' }));
+    expect(onPress).toHaveBeenCalled();
+    // The chevron alone.
+    expect(glyphCount()).toBe(1);
+  });
+
+  it('draws an alert beside what needs attention', async () => {
+    await render(<NavRow title="Wallet" summary="ON" alert onPress={jest.fn()} />);
+
+    expect(glyphCount()).toBe(2);
   });
 });
 
@@ -730,6 +750,25 @@ describe('the props the screens added to the earlier components', () => {
     expect(screen.queryByRole('button')).toBeNull();
     // The failure keeps its icon; the empty state has none.
     expect(glyphCount()).toBe(1);
+  });
+});
+
+describe('PushedPage', () => {
+  it('names the page in the bar, goes back, and scrolls its content', async () => {
+    const onPress = jest.fn();
+    await render(
+      <SafeAreaInsetsContext.Provider value={{ top: 24, bottom: 16, left: 0, right: 0 }}>
+        <PushedPage title="You" back={{ accessibilityLabel: 'Back', onPress }} testID="page">
+          <ThemedText>content</ThemedText>
+        </PushedPage>
+      </SafeAreaInsetsContext.Provider>,
+    );
+
+    expect(screen.getByRole('header', { name: 'You' })).toBeTruthy();
+    expect(screen.getByTestId('page')).toBeTruthy();
+    expect(screen.getByText('content')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(onPress).toHaveBeenCalled();
   });
 });
 

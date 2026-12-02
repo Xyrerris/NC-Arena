@@ -230,7 +230,10 @@ describe('CollectionScreen', () => {
     expect(readUnlocked).not.toHaveBeenCalled();
 
     await press('collection-open-viewer');
-    expect(mockPush).toHaveBeenCalledWith('/me');
+    expect(mockPush).toHaveBeenCalledWith('/you/avatar');
+
+    await press('collection-you');
+    expect(mockPush).toHaveBeenCalledWith('/you');
   });
 
   it('offers no market button when the sheet comes without names to say what is equipment', async () => {

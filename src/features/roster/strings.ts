@@ -13,6 +13,7 @@
 
 export const rosterStrings = {
   title: 'Arena',
+  youA11y: 'You',
 
   syncing: 'Syncing…',
   syncRetry: 'Retry',

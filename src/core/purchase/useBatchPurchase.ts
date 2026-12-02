@@ -130,7 +130,7 @@ export const useBatchPurchase = (
         return;
       }
       if (avatar === null) {
-        setState({ kind: 'problem', message: 'Say which avatar you play first (the You tab).' });
+        setState({ kind: 'problem', message: 'Say which avatar you play first (the You screen).' });
         return;
       }
 

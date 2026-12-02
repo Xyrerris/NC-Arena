@@ -5,20 +5,12 @@
  * is fixed, and a recycler that reuses a focused `TextInput` drops the keyboard mid-word — the same
  * reason `RosterScreen` keeps its search field out of the list header.
  *
- * Save is pinned above the keyboard and the bottom edge (CHECKPOINT_7, Q2). The one exception is
- * `/me`, while it carries a footer with fields of its own: a pinned "Save my stats" would sit on
- * the keyboard of somebody typing into one of those, so there it stays in the content.
+ * Save is pinned above the keyboard and the bottom edge (CHECKPOINT_7, Q2).
  */
 
 import { useRouter } from 'expo-router';
-import { Fragment, useCallback, useState, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Fragment, useCallback, useState } from 'react';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import {
   AppBar,
@@ -29,7 +21,6 @@ import {
   PinnedBar,
   PushedScreen,
   PushedScroll,
-  STACK_FONT_SCALE,
   ThemedButton,
   ThemedField,
   ThemedText,
@@ -65,15 +56,9 @@ export interface PlayerFormScreenProps {
    * a scan be exercised without an emulator or a photo library (ADR-0024).
    */
   scanner?: StatScanner;
-  /**
-   * A block rendered at the end of every state this screen has. Supplied only in `viewer`
-   * mode, by `/me`, and it carries the roster backup controls (ADR-0033) — the form itself
-   * holds no opinion about files, exactly as it holds none about identity.
-   */
-  footer?: ReactNode;
 }
 
-export function PlayerFormScreen({ mode, onChangeViewer, scanner, footer }: PlayerFormScreenProps) {
+export function PlayerFormScreen({ mode, onChangeViewer, scanner }: PlayerFormScreenProps) {
   const router = useRouter();
 
   const leave = useCallback(() => {
@@ -151,7 +136,6 @@ export function PlayerFormScreen({ mode, onChangeViewer, scanner, footer }: Play
           onSubmit={submit}
           onDelete={() => setConfirming(true)}
           onLeave={leave}
-          footer={footer}
         />
       </KeyboardAvoidingView>
 
@@ -187,12 +171,9 @@ interface FormBodyProps {
   onSubmit: () => void;
   onDelete: () => void;
   onLeave: () => void;
-  footer?: ReactNode;
 }
 
-function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer }: FormBodyProps) {
-  const { fontScale } = useWindowDimensions();
-
+function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave }: FormBodyProps) {
   switch (state.kind) {
     case 'loading':
       return (
@@ -203,7 +184,6 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
               {playerFormStrings.loading}
             </ThemedText>
           </View>
-          {footer}
         </PushedScroll>
       );
 
@@ -217,39 +197,13 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
             message={state.message}
             action={{ label: playerFormStrings.backToRoster, onPress: onLeave }}
           />
-          {footer}
         </PushedScroll>
       );
 
-    case 'ready': {
-      const pinned = footer === undefined;
-      const save = (
-        <>
-          {/*
-            With the button, because it describes what *this button* is about to do — and the
-            user can still change the name or the code, which is what makes saying it
-            beforehand worth anything (ADR-0031).
-          */}
-          {state.importNotice === null ? null : (
-            <Notice
-              text={state.importNotice.message}
-              tone="accent"
-              live
-              testID="form-import-notice"
-            />
-          )}
-          <ThemedButton
-            label={submitLabel(state.mode, state.importNotice)}
-            onPress={onSubmit}
-            busy={state.isSaving}
-            testID="form-submit"
-          />
-        </>
-      );
-
+    case 'ready':
       return (
         <>
-          <PushedScroll pinned={pinned} testID="player-form">
+          <PushedScroll pinned testID="player-form">
             <View style={styles.content}>
               <View style={styles.titleBlock}>
                 {/*
@@ -309,13 +263,6 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
                 </Fragment>
               ))}
 
-              {/* In the content, the button takes the width by the same rule as in the bar. */}
-              {pinned ? null : (
-                <View style={[styles.save, fontScale < STACK_FONT_SCALE && styles.hugging]}>
-                  {save}
-                </View>
-              )}
-
               {state.canDelete ? (
                 <View style={styles.remove}>
                   <ThemedButton
@@ -328,13 +275,30 @@ function FormBody({ state, onChange, onScan, onSubmit, onDelete, onLeave, footer
                 </View>
               ) : null}
             </View>
-            {/* Outside the gutter: the blocks in it pad themselves. */}
-            {footer}
           </PushedScroll>
-          {pinned ? <PinnedBar testID="form-pinned">{save}</PinnedBar> : null}
+          <PinnedBar testID="form-pinned">
+            {/*
+            With the button, because it describes what *this button* is about to do — and the
+            user can still change the name or the code, which is what makes saying it
+            beforehand worth anything (ADR-0031).
+          */}
+            {state.importNotice === null ? null : (
+              <Notice
+                text={state.importNotice.message}
+                tone="accent"
+                live
+                testID="form-import-notice"
+              />
+            )}
+            <ThemedButton
+              label={submitLabel(state.mode, state.importNotice)}
+              onPress={onSubmit}
+              busy={state.isSaving}
+              testID="form-submit"
+            />
+          </PinnedBar>
         </>
       );
-    }
   }
 }
 
@@ -375,8 +339,6 @@ const styles = StyleSheet.create({
   titleBlock: { gap: space[4], paddingTop: space[2] },
   scan: { gap: space[6] },
   section: { paddingTop: space[8] },
-  save: { gap: space[8], paddingTop: space[6] },
-  hugging: { alignItems: 'flex-start' },
   // A text action pads itself: pulled back so its words line up with the fields.
   remove: { alignItems: 'flex-start', marginLeft: -space[12] },
 });

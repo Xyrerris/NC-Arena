@@ -51,12 +51,6 @@ export const SKIP_HINT =
   'You screen — nothing you add meanwhile is lost.';
 
 /** What the "You" screen says while this device is unpaired (ADR-0038). */
-export const OFFLINE_TITLE = 'Offline only';
-export const OFFLINE_NOTE =
-  'This roster is not synced. Connect it to create an account or join one with a recovery ' +
-  'code; the players on this device are sent up with the first sync.';
-export const CONNECT_LABEL = 'Connect to server';
-
 /** The failures, as sentences. One per `AccountFailure`, so the switch below stays total. */
 export const failureMessage = (reason: AccountFailure): string => {
   switch (reason) {
@@ -105,3 +99,7 @@ export type AccountSetupUiState =
    * itself when the key is stored.
    */
   | { kind: 'created'; apiKey: string; recoveryCode: string };
+
+export const ROW_TITLE = 'Account';
+export const ROW_SUMMARY =
+  'Offline only · connect to the server; the players here are sent up with the first sync';

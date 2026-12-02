@@ -14,7 +14,7 @@ import {
   type TestDatabase,
 } from '@/core/testing';
 
-import { AccountConnectPrompt } from './AccountConnectPrompt';
+import { YouAccountRow } from './YouAccountRow';
 
 const gateway: AccountGateway = {
   name: 'fake',
@@ -37,7 +37,7 @@ const wrapWith = (repository: RosterRepository) =>
     );
   };
 
-describe('AccountConnectPrompt', () => {
+describe('YouAccountRow', () => {
   let handle: TestDatabase;
 
   beforeEach(() => {
@@ -54,25 +54,25 @@ describe('AccountConnectPrompt', () => {
     const { repository } = createTestRepository(handle.db, undefined, gateway);
     repository.skipAccountSetup();
     const onConnect = jest.fn();
-    await render(<AccountConnectPrompt onConnect={onConnect} />, {
+    await render(<YouAccountRow onPress={onConnect} />, {
       wrapper: wrapWith(repository),
     });
 
-    fireEvent.press(screen.getByTestId('account-connect-button'));
+    fireEvent.press(screen.getByTestId('you-row-account'));
     expect(onConnect).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       await repository.linkAccount('some-code');
     });
-    expect(screen.queryByTestId('account-connect')).toBeNull();
+    expect(screen.queryByTestId('you-row-account')).toBeNull();
   });
 
   it('renders nothing in a build with no backend', async () => {
     const { repository } = createTestRepository(handle.db);
-    await render(<AccountConnectPrompt onConnect={jest.fn()} />, {
+    await render(<YouAccountRow onPress={jest.fn()} />, {
       wrapper: wrapWith(repository),
     });
 
-    expect(screen.queryByTestId('account-connect')).toBeNull();
+    expect(screen.queryByTestId('you-row-account')).toBeNull();
   });
 });

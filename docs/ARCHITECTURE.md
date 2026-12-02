@@ -195,7 +195,8 @@ src/
   app/                      Expo Router routes — thin. Screens live in features/
     _layout.tsx             Providers: theme, QueryClient, SQLite + migrations, fonts
     index.tsx               -> features/roster
-    me.tsx                  -> features/playerForm + features/rosterBackup
+    me.tsx                  -> features/playerForm
+    you/index.tsx           -> a row from five features
     player/[id].tsx         -> features/player
     +not-found.tsx          Unmatched deep links
 

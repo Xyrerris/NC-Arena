@@ -12,7 +12,7 @@
  */
 
 import { FlashList } from '@shopify/flash-list';
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -47,20 +47,9 @@ export interface ViewerChoiceScreenProps {
   /** Leaves without choosing. Absent when there is no viewer to fall back to. */
   onCancel?: () => void;
   onAddPlayer: () => void;
-  /**
-   * Rendered at the end of every state this screen has. It carries the roster backup
-   * controls (ADR-0033), and the state that needs them most is `empty`: a phone with nothing
-   * to pick from is a phone that has just been wiped.
-   */
-  footer?: ReactNode;
 }
 
-export function ViewerChoiceScreen({
-  onChosen,
-  onCancel,
-  onAddPlayer,
-  footer,
-}: ViewerChoiceScreenProps) {
+export function ViewerChoiceScreen({ onChosen, onCancel, onAddPlayer }: ViewerChoiceScreenProps) {
   const { state, onChoose } = useViewerChoice({ onChosen });
 
   return (
@@ -79,7 +68,7 @@ export function ViewerChoiceScreen({
         }
       />
 
-      <ChoiceBody state={state} onChoose={onChoose} onAddPlayer={onAddPlayer} footer={footer} />
+      <ChoiceBody state={state} onChoose={onChoose} onAddPlayer={onAddPlayer} />
     </PushedScreen>
   );
 }
@@ -102,10 +91,9 @@ interface ChoiceBodyProps {
   state: ViewerChoiceUiState;
   onChoose: (id: PlayerId) => void;
   onAddPlayer: () => void;
-  footer?: ReactNode;
 }
 
-function ChoiceBody({ state, onChoose, onAddPlayer, footer }: ChoiceBodyProps) {
+function ChoiceBody({ state, onChoose, onAddPlayer }: ChoiceBodyProps) {
   const insets = useSafeAreaInsets();
 
   switch (state.kind) {
@@ -125,7 +113,6 @@ function ChoiceBody({ state, onChoose, onAddPlayer, footer }: ChoiceBodyProps) {
           >
             {playerFormStrings.choiceLoading}
           </ThemedText>
-          {footer}
         </PushedScroll>
       );
 
@@ -134,7 +121,6 @@ function ChoiceBody({ state, onChoose, onAddPlayer, footer }: ChoiceBodyProps) {
         <PushedScroll testID="viewer-choice-error">
           <Intro />
           <ErrorState inline title={playerFormStrings.choiceErrorTitle} message={state.message} />
-          {footer}
         </PushedScroll>
       );
 
@@ -156,7 +142,6 @@ function ChoiceBody({ state, onChoose, onAddPlayer, footer }: ChoiceBodyProps) {
               testID: 'viewer-choice-add-player',
             }}
           />
-          {footer}
         </PushedScroll>
       );
 
@@ -174,12 +159,7 @@ function ChoiceBody({ state, onChoose, onAddPlayer, footer }: ChoiceBodyProps) {
             keyExtractor={(candidate) => candidate.id}
             renderItem={({ item }) => <CandidateRow candidate={item} onPress={onChoose} />}
             contentContainerStyle={{ paddingBottom: space[40] + insets.bottom }}
-            // The footer has fields: a tap on one of its buttons must not only close the keyboard.
-            keyboardShouldPersistTaps="handled"
             ListHeaderComponent={<Intro />}
-            // The list owns the remaining height, so the block goes inside it rather than
-            // under it — under it, the two would compete for the same space at 200 % scale.
-            ListFooterComponent={footer === undefined ? undefined : <>{footer}</>}
             testID="viewer-choice-list"
           />
         </>

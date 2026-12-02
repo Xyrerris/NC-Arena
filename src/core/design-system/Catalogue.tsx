@@ -20,6 +20,7 @@ import { ArenaButton } from './ArenaButton';
 import { BottomBar } from './BottomBar';
 import { CompareLine } from './CompareLine';
 import { CountStepper } from './CountStepper';
+import { NavRow } from './NavRow';
 import { PinnedBar } from './PinnedBar';
 import { StatLine } from './StatLine';
 import { Dialog } from './Dialog';
@@ -411,6 +412,13 @@ function ListSamples() {
         <AppBar
           leading={<ThemedButton label="Cancel" variant="quiet" onPress={noop} />}
           trailing={<ThemedButton label="Not you?" variant="quiet" onPress={noop} />}
+        />
+        <NavRow title="Roster backup" summary="No players yet" onPress={() => undefined} />
+        <NavRow
+          title="Keystore and purchases"
+          summary="Real purchases: ON"
+          alert
+          onPress={() => undefined}
         />
         <PinnedBar>
           <ThemedButton label="Save my stats" onPress={noop} />

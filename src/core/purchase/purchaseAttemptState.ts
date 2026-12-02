@@ -13,7 +13,7 @@ import type { AwaitOutcome, PurchaseOutcome } from '@/core/common/purchaseFlow';
 export const TRY_LABEL = 'TRY BUYING (DRY RUN)';
 export const PASSPHRASE_LABEL = 'Keystore passphrase';
 export const PASSPHRASE_HINT = 'Used once to sign, then forgotten. It is never saved.';
-export const NO_KEYSTORE_NOTE = 'Import your keystore on the You tab to try this.';
+export const NO_KEYSTORE_NOTE = 'Import your keystore on the You screen to try this.';
 export const DRY_RUN_NOTE = 'A dry run: checked and signed here, and nothing is sent.';
 export const WORKING_NOTE = 'Checking and signing… this can take a few seconds.';
 export const WRONG_NOTE = 'Wrong passphrase, or the keystore was changed.';

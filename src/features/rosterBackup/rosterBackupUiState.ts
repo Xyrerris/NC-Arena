@@ -63,3 +63,8 @@ export const IMPORT_CONFIRM_KEEP = 'Keep';
 export const IMPORT_CONFIRM_REPLACE = 'Replace';
 
 export type RosterBackupEvent = { type: 'export' } | { type: 'import' };
+
+export const PAGE_TITLE = 'Roster backup';
+
+export const rowSummary = (players: number): string =>
+  players === 0 ? 'No players yet' : `${plural(players, 'player')}, kept only on this device`;

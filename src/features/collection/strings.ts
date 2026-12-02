@@ -6,6 +6,7 @@
 
 export const collectionStrings = {
   title: 'Collection',
+  youA11y: 'You',
 
   viewCollections: 'Collections',
   viewItems: 'Items',

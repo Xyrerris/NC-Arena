@@ -61,11 +61,13 @@ import {
 } from './upgradeUiState';
 import { useUpgradeMarket } from './useUpgradeMarket';
 import { useUpgradeSheets } from './useUpgradeSheets';
+import { useYouAction } from './useYouAction';
 
 export function UpgradeScreen() {
   const avatar = useViewerAvatar();
   const planet = avatar?.planet ?? 'heimdall';
   const loaded = useUpgradeSheets(planet);
+  const you = useYouAction();
 
   if (loaded.status === 'ready') {
     return (
@@ -82,7 +84,7 @@ export function UpgradeScreen() {
 
   return (
     <ScreenScaffold applyBottomInset={false}>
-      <AppBar title={words.title} />
+      <AppBar title={words.title} actions={[you]} />
       <View style={styles.centred} testID="upgrade-sheets-state">
         {loaded.status === 'loading' ? (
           <ThemedText variant="bodyMessage" tone="muted" accessibilityLiveRegion="polite">
@@ -127,6 +129,7 @@ const SHOW_TOP_BUTTON_AFTER = 600;
 
 function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeBodyProps) {
   const { color } = useTheme();
+  const you = useYouAction();
   const [withValkyrie, setWithValkyrie] = useState(true);
   const candidates = useMemo(
     () => materialCandidates(base, { minGrade: withValkyrie ? 7 : 8 }),
@@ -466,7 +469,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
 
   return (
     <ScreenScaffold applyBottomInset={false}>
-      <AppBar title={words.title} />
+      <AppBar title={words.title} actions={[you]} />
       <View style={styles.fill}>
         <View style={styles.fill}>
           <FlashList

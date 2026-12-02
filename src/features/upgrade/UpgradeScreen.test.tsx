@@ -89,6 +89,9 @@ const SWORD: HeldEquipment = {
   equipped: false,
 };
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
 describe('UpgradeScreen', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;
@@ -165,6 +168,15 @@ describe('UpgradeScreen', () => {
     await cleanup();
     handle.close();
     jest.useRealTimers();
+  });
+
+  it('opens "You" from its bar, before the sheets are in and after', async () => {
+    await render(<UpgradeScreen />, { wrapper: wrapper() });
+    await press('upgrade-you');
+    await act(async () => {});
+    await press('upgrade-you');
+
+    expect(mockPush.mock.calls).toEqual([['/you'], ['/you']]);
   });
 
   it('reads nothing until asked, then lists what is in range, best share of the ceiling first', async () => {

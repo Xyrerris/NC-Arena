@@ -55,4 +55,4 @@ short one — read it before you plan anything, because it says which decisions 
   project and may not import `react-native`; `.test.tsx` runs under jest-expo. See `jest.config.js`.
 - **A feature may not import another feature**, or `core/db`, or `core/network` — enforced by
   `eslint-plugin-boundaries`. Where two features have to meet, the **route** composes them: that is
-  what `src/app/me.tsx` does with `playerForm` and `rosterBackup`.
+  what `src/app/you/index.tsx` does with a row from each of five features.

@@ -62,3 +62,9 @@ export type ViewerAvatarUiState =
   | { kind: 'unchecked'; avatar: ViewerAvatar; message: string }
   | { kind: 'saved' }
   | { kind: 'failed'; message: string };
+
+export const PAGE_TITLE = 'Nine Chronicles avatar';
+export const NO_VIEWER_SUMMARY = 'Choose who you are first';
+export const NO_AVATAR_SUMMARY = 'No avatar saved';
+export const NO_VIEWER_HINT = 'Used to track your collection. It follows who you are.';
+export const CHOOSE_VIEWER_LABEL = 'Choose who you are';

@@ -53,6 +53,7 @@ import {
 import { useDebouncedValue } from './useDebouncedValue';
 import { rosterStrings } from './strings';
 import { useRoster } from './useRoster';
+import { useYouAction } from './useYouAction';
 import { ViewerRow } from './ViewerRow';
 
 export function RosterScreen() {
@@ -83,6 +84,7 @@ export function RosterScreen() {
   const retry = useCallback(() => onEvent({ type: 'refresh' }), [onEvent]);
   const addPlayer = useCallback(() => router.push('/player/new'), [router]);
   const openViewer = useCallback(() => router.push('/me'), [router]);
+  const you = useYouAction();
 
   const header = state.kind === 'ready' || state.kind === 'empty' ? state.header : null;
   const syncError = state.kind === 'ready' || state.kind === 'empty' ? state.syncError : null;
@@ -96,8 +98,9 @@ export function RosterScreen() {
         seasonTestID="roster-season"
         actions={
           header === null
-            ? undefined
+            ? [you]
             : [
+                you,
                 {
                   icon: 'plus',
                   tone: 'accent',

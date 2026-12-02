@@ -1,12 +1,9 @@
 /**
  * Export and import, as a pair of controls rather than a screen (ADR-0033).
  *
- * It has no `ScreenScaffold` of its own on purpose: `/me` is where it lives, and `/me`
- * already has two faces — the "who are you" list and the viewer's own form. This is a block
- * either of them can put at the end of itself, which is what "no new screen" has to mean if
- * the controls are to be reachable in **both** states. The state that matters most is the
- * one where the roster is empty: a phone that has just been wiped has no avatar to show, and
- * an import reachable only from the form would be unreachable exactly when it is needed.
+ * It has no frame of its own: `/you/backup` gives it one. The page, and the row that leads to
+ * it, need no player to be chosen (ADR-0033, as amended): a phone that has just been wiped has
+ * nobody to be, and it is the one that needs the import.
  *
  * Import asks first. It is a replace, and what it replaces is everything the user has typed,
  * so it goes through the same `Alert` confirmation the delete control does.

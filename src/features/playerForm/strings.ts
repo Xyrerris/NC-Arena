@@ -21,6 +21,10 @@ export const playerFormStrings = {
   playerGone: 'That player is no longer on the ladder.',
 
   viewerEyebrow: 'Your avatar',
+  youRowTitle: 'Your player',
+  youRowNobody: 'Pick your own player to compare against',
+  youRowSummary: (name: string, level: number, combatPower: string) =>
+    `${name} · level ${level} · CP ${combatPower}`,
   newPlayer: 'New player',
 
   sectionIdentity: 'Identity',
