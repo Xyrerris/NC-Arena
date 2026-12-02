@@ -777,3 +777,32 @@ coverage, backend included. Catalogue: "Open sheet, action pinned by its body".
   card is not reached on this data. Open: whether the footer flashes Close before it is pinned (not seen; the effect
   would become a layout effect if it does), and what is pinned after "the send got no clear answer" (an unknown outcome):
   the filled "Buy for real" is offered again there, as before this step. **Question for the owner, not decided.**
+
+## Step 14, part 2 — Sheets: the batch sheet (built 2026-12-02, commit `ecd2f07`)
+
+**What changed**
+
+- `BatchSheet` is a `Sheet` now (scrim, fade, Barlow title, scrolling body). Lines are `ThemedText` / `StatusLine`
+  (`live` where a result arrives after a press), the passphrase is `ThemedField` `secret`, and the batch's lines are
+  hairline rows built from `useTheme` colours (no feature row component is reachable from `core/purchase`).
+- **Live:** the pinned footer holds "Buy the selection for real (total NCG)" with Close as text; after pressing it,
+  "Confirm and pay (total) NCG" with Cancel as text. The warning (negative, with its icon) and the passphrase stay in the body.
+  The confirmation repeats no summary line (CHECKPOINT_7, Q4).
+- **Dry run, running, finished, refused, empty, no keystore:** nothing is pinned and the header carries Close
+  (`batch-close`). Once the batch has run the footer goes and the header Close returns.
+- `batchCancel: 'CANCEL'` was unused and not in sentence case: removed. Every testID, the passphrase clearing and
+  `useBatchPurchase` are unchanged; `batchState.ts` is untouched.
+
+**Tests:** live — the pair is pinned in `batch-sheet-footer` with Close beside it and no header Close; the confirmation
+pins Confirm and Cancel; after the result the footer is gone and Close is back. Dry run — no footer, header Close.
+`npm run verify` green.
+
+**Not checked:** the sheet on a device (the build is `liveBuilt` false, so the live states are seen only in tests); the
+keyboard covering the pinned Confirm while the passphrase is typed; 2×, 360 dp, light scheme, TalkBack.
+
+### Parere di Fable (advisor) — step 14, part 2
+
+- Before: do not pass a footer unconditionally (a sheet with neither footer nor Close cannot be dismissed): choose
+  `close` or `footer` from the state; keep the confirmation's warning and field in the body; map the batch tones in the
+  sheet and leave `batchState.ts` alone; check that `StatusLine` keeps the testID on the text; no import of a feature's
+  row. Done.

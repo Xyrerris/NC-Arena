@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 14, part 1. This
+**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 14, part 2. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -9,7 +9,7 @@ step, each with what changed, what differs from the mockup, what was seen on the
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
 `CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–13 and part 1 of step 14 (sheets) are built, committed and pushed.** `npm run verify` is green: 1651 tests
+implementation, is in progress: steps 1–13 and parts 1–2 of step 14 (sheets) are built, committed and pushed.** `npm run verify` is green: 1651 tests
 in the app, 1163 under coverage, backend included.
 
 | Step | What                                                           | Commit (code)                   |
@@ -26,14 +26,14 @@ in the app, 1163 under coverage, backend included.
 | 12   | "You" hub: `/you`, `/you/avatar`, `/you/wallet`, `/you/backup` | `9cfb173`                       |
 | 13   | The contents of those three pages                              | `8e450b2`                       |
 | 14.1 | Sheets: footer slot, Market, Offer, the purchase card          | `23e22cf`                       |
+| 14.2 | Sheets: the batch sheet                                        | `ecd2f07`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
 ## What comes next (the owner has not chosen the order; ask)
 
-1. **Finish the sheets and the planner (step 14, parts 2 to 4)**, each with its own "commit?" (the money path): **2**
-   the batch sheet (`BatchSheet`: ready, confirm, stopped, other states; its footer is one component's state, so it
-   can pass `footer` directly); **3** the planner (`PlannerSheet`, three figures); **4** the two inline confirmations
+1. **Finish the sheets and the planner (step 14, parts 3 and 4)**, each with its own "commit?" (the money path): **3**
+   the planner (`PlannerSheet`, three figures); **4** the two inline confirmations
    (the avatar's "Is this you?", "Turn on real purchases?") into sheets. `Sheet`, `SheetFooter` and `SheetActions` are
    built and used by Market, Offer and the purchase card; the log's step 14, part 1, has what is decided (no header
    Close with a footer; the "not available yet" note is gone) and what is open: purchase-bar option B (a new balance
