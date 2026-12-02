@@ -9,7 +9,15 @@
  * thing that goes wrong and leaves the rest untouched.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -253,6 +261,28 @@ describe('BatchSheet, live', () => {
     expect(staged).toEqual([]);
     expect(node.calls).toEqual([]);
     expect(purchaseLog).toBeNull();
+  });
+
+  it('pins the paying action in the footer with Close beside it, and no header Close', async () => {
+    const footer = within(screen.getByTestId('batch-sheet-footer'));
+    expect(footer.getByTestId('batch-buy-button')).toBeTruthy();
+    expect(footer.getByTestId('batch-close')).toBeTruthy();
+    expect(screen.getAllByTestId('batch-close')).toHaveLength(1);
+
+    await press('batch-buy-button');
+
+    const confirming = within(screen.getByTestId('batch-sheet-footer'));
+    expect(confirming.getByTestId('batch-confirm-button')).toBeTruthy();
+    expect(confirming.getByTestId('batch-confirm-cancel')).toBeTruthy();
+    expect(screen.queryByTestId('batch-close')).toBeNull();
+  });
+
+  it('drops the footer once the batch has run, and the header Close returns', async () => {
+    await confirmWith(PASSPHRASE);
+    await waitFor(() => expect(screen.getByTestId('batch-result')).toBeTruthy());
+
+    expect(screen.queryByTestId('batch-sheet-footer')).toBeNull();
+    expect(screen.getByTestId('batch-close')).toBeTruthy();
   });
 
   it('goes back from the confirmation without paying', async () => {

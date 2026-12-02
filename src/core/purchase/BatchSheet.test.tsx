@@ -195,6 +195,9 @@ describe('BatchSheet, dry run', () => {
     expect(screen.getByTestId(`batch-line-${B.productId}`)).toBeTruthy();
     expect(text('batch-mode-note')).toContain('nothing is sent');
     expect(screen.queryByTestId('batch-buy-button')).toBeNull();
+    // Nothing is pinned in the dry run: the header carries Close.
+    expect(screen.queryByTestId('batch-sheet-footer')).toBeNull();
+    expect(screen.getByTestId('batch-close')).toBeTruthy();
   });
 
   it('checks and signs every piece, writes a record for each, and sends nothing', async () => {

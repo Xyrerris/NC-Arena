@@ -11,7 +11,6 @@ export const purchaseStrings = {
   batchBuy: (total: string) => `Buy the selection for real (${total} NCG)`,
   batchBuyA11y: 'Open the confirmation to pay for every selected piece',
   batchConfirm: (total: string) => `Confirm and pay ${total} NCG`,
-  batchCancel: 'CANCEL',
   batchWarning: (count: number, total: string) =>
     `You are about to pay ${total} NCG for ${count} ${count === 1 ? 'piece' : 'pieces'}, in groups of ` +
     'up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.',

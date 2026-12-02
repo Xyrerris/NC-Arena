@@ -10,22 +10,26 @@
  * and that the batch stops at the first thing that goes wrong, and asks for the passphrase there.
  * Only its own button, carrying the total, pays.
  *
+ * In live mode the paying action is pinned in the sheet's footer with its way out beside it as text
+ * (Close, or Cancel in the confirmation); in every other state the header carries Close.
+ *
  * The passphrase lives in this component's state for as long as it takes to type and is emptied the
  * moment it is used. While the batch runs, and after it has run, no button offers to run it again.
  */
 
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Planet } from '@/core/model';
 import {
-  ArenaButton,
-  ArenaText,
-  FormField,
-  color,
-  layout,
-  radius,
+  Sheet,
+  SheetActions,
+  StatusLine,
+  ThemedButton,
+  ThemedField,
+  ThemedText,
   space,
+  useTheme,
 } from '@/core/design-system';
 
 import {
@@ -58,9 +62,11 @@ export interface BatchSheetProps {
   onBought?: (productId: string) => void;
 }
 
-const rowText = (
-  row: BatchRowState | undefined,
-): { text: string; tone: 'subtle' | 'accent' | 'negative' } => {
+type Tone = 'subtle' | 'accent' | 'negative';
+const lineKind = (tone: Tone): 'neutral' | 'accent' | 'negative' =>
+  tone === 'subtle' ? 'neutral' : tone;
+
+const rowText = (row: BatchRowState | undefined): { text: string; tone: Tone } => {
   switch (row?.kind) {
     case 'working':
       return { text: words.batchRowWorking, tone: 'accent' };
@@ -74,6 +80,7 @@ const rowText = (
 };
 
 export function BatchSheet({ planet, plan, onClose, onBought }: BatchSheetProps) {
+  const { color } = useTheme();
   const batch = useBatchPurchase(planet, plan.items, onBought);
   const [passphrase, setPassphrase] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -84,6 +91,7 @@ export function BatchSheet({ planet, plan, onClose, onBought }: BatchSheetProps)
   const rows = state.kind === 'running' || state.kind === 'finished' ? state.rows : null;
   const busy = state.kind === 'preparing' || state.kind === 'running';
   const canRun = plan.items.length > 0 && !busy && state.kind !== 'finished';
+  const offered = canRun && batch.hasKeystore;
 
   const use = (): void => {
     const typed = passphrase;
@@ -92,7 +100,7 @@ export function BatchSheet({ planet, plan, onClose, onBought }: BatchSheetProps)
     batch.onRun(typed);
   };
   const passphraseField = (
-    <FormField
+    <ThemedField
       label={PASSPHRASE_LABEL}
       value={passphrase}
       onChangeText={setPassphrase}
@@ -102,204 +110,179 @@ export function BatchSheet({ planet, plan, onClose, onBought }: BatchSheetProps)
     />
   );
 
+  // The one filled action of the sheet, pinned, with its way out beside it. Only in live mode, and
+  // only while there is something left to press.
+  const pinned =
+    !live || !offered ? null : confirming ? (
+      <SheetActions
+        primary={
+          <ThemedButton
+            label={words.batchConfirm(total)}
+            onPress={use}
+            testID="batch-confirm-button"
+          />
+        }
+        way={
+          <ThemedButton
+            label={CANCEL_LABEL}
+            variant="quiet"
+            onPress={() => {
+              setPassphrase('');
+              setConfirming(false);
+            }}
+            testID="batch-confirm-cancel"
+          />
+        }
+      />
+    ) : (
+      <SheetActions
+        primary={
+          <ThemedButton
+            label={words.batchBuy(total)}
+            accessibilityLabel={words.batchBuyA11y}
+            onPress={() => setConfirming(true)}
+            testID="batch-buy-button"
+          />
+        }
+        way={
+          <ThemedButton
+            label={words.batchClose}
+            accessibilityLabel={words.batchCloseA11y}
+            variant="quiet"
+            onPress={onClose}
+            testID="batch-close"
+          />
+        }
+      />
+    );
+
+  const ending =
+    pinned === null
+      ? {
+          close: {
+            label: words.batchClose,
+            accessibilityLabel: words.batchCloseA11y,
+            testID: 'batch-close',
+          },
+        }
+      : { footer: pinned };
+
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <Pressable
-          style={styles.dismiss}
-          onPress={onClose}
-          importantForAccessibility="no"
-          accessible={false}
-        />
-        <View style={styles.sheet} accessibilityViewIsModal testID="batch-sheet">
-          <View style={styles.header}>
-            <ArenaText
-              variant="titleMedium"
-              tone="primary"
-              accessibilityRole="header"
-              style={styles.title}
-            >
-              {words.batchTitle}
-            </ArenaText>
-            <ArenaButton
-              label={words.batchClose}
-              accessibilityLabel={words.batchCloseA11y}
+    <Sheet title={words.batchTitle} onClose={onClose} testID="batch-sheet" {...ending}>
+      {plan.items.length === 0 ? (
+        <ThemedText variant="bodyMedium" tone="primary" testID="batch-nothing">
+          {words.batchNothing}
+        </ThemedText>
+      ) : (
+        <>
+          <ThemedText variant="titleMedium" tone="primary" testID="batch-total">
+            {totalLine(plan)}
+          </ThemedText>
+          <StatusLine
+            kind={batch.batchLimit === null ? 'negative' : 'neutral'}
+            testID="batch-limit"
+          >
+            {limitLine(batch.batchLimit)}
+          </StatusLine>
+          <ThemedText variant="bodySmall" tone="muted">
+            {words.batchOrder}
+          </ThemedText>
+          <View>
+            {batchLines(plan).map((line, index) => {
+              const shown = rowText(rows?.[index]);
+              return (
+                <View
+                  key={line.key}
+                  style={[styles.line, { borderBottomColor: color.divider }]}
+                  testID={`batch-line-${line.key}`}
+                >
+                  <ThemedText variant="bodyMedium" tone="primary">
+                    {line.text}
+                  </ThemedText>
+                  {rows === null ? null : (
+                    <StatusLine kind={lineKind(shown.tone)} live testID={`batch-row-${line.key}`}>
+                      {shown.text}
+                    </StatusLine>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        </>
+      )}
+
+      {plan.excluded === 0 ? null : (
+        <ThemedText variant="bodySmall" tone="muted" testID="batch-excluded">
+          {words.batchExcluded(plan.excluded)}
+        </ThemedText>
+      )}
+
+      {!batch.hasKeystore && plan.items.length > 0 ? (
+        <ThemedText variant="bodySmall" tone="muted" testID="batch-no-keystore">
+          {NO_KEYSTORE_NOTE}
+        </ThemedText>
+      ) : offered && !live ? (
+        <View style={styles.block}>
+          {passphraseField}
+          <View style={styles.row}>
+            <ThemedButton
+              label={words.batchTry}
+              accessibilityLabel={words.batchTryA11y}
               variant="secondary"
-              onPress={onClose}
-              testID="batch-close"
+              onPress={use}
+              testID="batch-try-button"
             />
           </View>
-
-          <ScrollView contentContainerStyle={styles.body}>
-            {plan.items.length === 0 ? (
-              <ArenaText variant="bodySmall" tone="body" testID="batch-nothing">
-                {words.batchNothing}
-              </ArenaText>
-            ) : (
-              <>
-                <ArenaText variant="titleMedium" tone="primary" testID="batch-total">
-                  {totalLine(plan)}
-                </ArenaText>
-                <ArenaText
-                  variant="bodySmall"
-                  tone={batch.batchLimit === null ? 'negative' : 'subtle'}
-                  testID="batch-limit"
-                >
-                  {limitLine(batch.batchLimit)}
-                </ArenaText>
-                <ArenaText variant="bodyCaption" tone="subtle">
-                  {words.batchOrder}
-                </ArenaText>
-                {batchLines(plan).map((line, index) => {
-                  const shown = rowText(rows?.[index]);
-                  return (
-                    <View key={line.key} style={styles.line} testID={`batch-line-${line.key}`}>
-                      <ArenaText variant="bodyMedium" tone="primary">
-                        {line.text}
-                      </ArenaText>
-                      {rows === null ? null : (
-                        <ArenaText
-                          variant="bodyCaption"
-                          tone={shown.tone}
-                          accessibilityLiveRegion="polite"
-                          testID={`batch-row-${line.key}`}
-                        >
-                          {shown.text}
-                        </ArenaText>
-                      )}
-                    </View>
-                  );
-                })}
-              </>
-            )}
-
-            {plan.excluded === 0 ? null : (
-              <ArenaText variant="bodyCaption" tone="subtle" testID="batch-excluded">
-                {words.batchExcluded(plan.excluded)}
-              </ArenaText>
-            )}
-
-            {!batch.hasKeystore && plan.items.length > 0 ? (
-              <ArenaText variant="bodyCaption" tone="subtle" testID="batch-no-keystore">
-                {NO_KEYSTORE_NOTE}
-              </ArenaText>
-            ) : canRun && batch.hasKeystore ? (
-              !live ? (
-                <View style={styles.block}>
-                  {passphraseField}
-                  <ArenaButton
-                    label={words.batchTry}
-                    accessibilityLabel={words.batchTryA11y}
-                    variant="secondary"
-                    onPress={use}
-                    testID="batch-try-button"
-                  />
-                </View>
-              ) : confirming ? (
-                <View style={styles.block} testID="batch-confirm">
-                  <ArenaText variant="bodySmall" tone="negative" testID="batch-confirm-warning">
-                    {words.batchWarning(plan.items.length, total)}
-                  </ArenaText>
-                  {passphraseField}
-                  <ArenaButton
-                    label={words.batchConfirm(total)}
-                    onPress={use}
-                    testID="batch-confirm-button"
-                  />
-                  <ArenaButton
-                    label={CANCEL_LABEL}
-                    variant="secondary"
-                    onPress={() => {
-                      setPassphrase('');
-                      setConfirming(false);
-                    }}
-                    testID="batch-confirm-cancel"
-                  />
-                </View>
-              ) : (
-                <ArenaButton
-                  label={words.batchBuy(total)}
-                  accessibilityLabel={words.batchBuyA11y}
-                  onPress={() => setConfirming(true)}
-                  testID="batch-buy-button"
-                />
-              )
-            ) : null}
-
-            {state.kind === 'preparing' ? (
-              <ArenaText variant="bodySmall" tone="subtle" testID="batch-preparing">
-                {WORKING_NOTE}
-              </ArenaText>
-            ) : null}
-            {state.kind === 'wrong' ? (
-              <ArenaText variant="bodySmall" tone="negative" testID="batch-wrong">
-                {WRONG_NOTE}
-              </ArenaText>
-            ) : null}
-            {state.kind === 'problem' ? (
-              <ArenaText variant="bodySmall" tone="negative" testID="batch-problem">
-                {state.message}
-              </ArenaText>
-            ) : null}
-            {state.kind === 'refused' ? (
-              <ArenaText variant="bodySmall" tone="negative" testID="batch-refused">
-                {state.refusal.message}
-              </ArenaText>
-            ) : null}
-            {state.kind === 'finished' ? (
-              <ArenaText
-                variant="bodyMedium"
-                tone={describeResult(state.result, !live).tone}
-                accessibilityLiveRegion="polite"
-                testID="batch-result"
-              >
-                {describeResult(state.result, !live).text}
-              </ArenaText>
-            ) : null}
-
-            <ArenaText variant="bodyCaption" tone="subtle" testID="batch-mode-note">
-              {live ? LIVE_NOTE : DRY_RUN_NOTE}
-            </ArenaText>
-          </ScrollView>
         </View>
-      </View>
-    </Modal>
+      ) : offered && live && confirming ? (
+        <View style={styles.block} testID="batch-confirm">
+          <StatusLine kind="negative" testID="batch-confirm-warning">
+            {words.batchWarning(plan.items.length, total)}
+          </StatusLine>
+          {passphraseField}
+        </View>
+      ) : null}
+
+      {state.kind === 'preparing' ? (
+        <StatusLine kind="neutral" testID="batch-preparing">
+          {WORKING_NOTE}
+        </StatusLine>
+      ) : null}
+      {state.kind === 'wrong' ? (
+        <StatusLine kind="negative" live testID="batch-wrong">
+          {WRONG_NOTE}
+        </StatusLine>
+      ) : null}
+      {state.kind === 'problem' ? (
+        <StatusLine kind="negative" live testID="batch-problem">
+          {state.message}
+        </StatusLine>
+      ) : null}
+      {state.kind === 'refused' ? (
+        <StatusLine kind="negative" live testID="batch-refused">
+          {state.refusal.message}
+        </StatusLine>
+      ) : null}
+      {state.kind === 'finished' ? (
+        <StatusLine
+          kind={lineKind(describeResult(state.result, !live).tone)}
+          live
+          large
+          testID="batch-result"
+        >
+          {describeResult(state.result, !live).text}
+        </StatusLine>
+      ) : null}
+
+      <ThemedText variant="bodySmall" tone="muted" testID="batch-mode-note">
+        {live ? LIVE_NOTE : DRY_RUN_NOTE}
+      </ThemedText>
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  // No dimming scrim, as the other sheets: the design system has no overlay colour.
-  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'transparent' },
-  dismiss: { flex: 1 },
-  sheet: {
-    maxHeight: '90%',
-    backgroundColor: color.raised,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    borderTopWidth: 1,
-    borderColor: color.decorative.hairline,
-    paddingTop: space[16],
-  },
-  header: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-    paddingHorizontal: layout.screenGutter,
-  },
-  title: { flex: 1 },
-  body: {
-    paddingHorizontal: layout.screenGutter,
-    paddingTop: space[12],
-    paddingBottom: space[40],
-    gap: space[12],
-  },
   block: { gap: space[8] },
-  line: {
-    paddingVertical: space[8],
-    borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
-    gap: space[2],
-  },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
+  line: { paddingVertical: space[8], borderBottomWidth: 1, gap: space[2] },
 });
