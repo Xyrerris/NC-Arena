@@ -665,15 +665,33 @@ the `NavRow` samples in the Catalogue, the alert row at 1× (dark) and 2× (both
 
 **Not checked**
 
-- Not looked at on the emulator or a device, in either scheme, at 1.3×/1.45×/2×. Tests only.
+- Not looked at on a physical device, in the light scheme (off in the app: see below), or at 1.3×/1.45×.
 - TalkBack. The wallet keeps its live regions; the avatar and backup result lines gained one each.
 - Unsettled entries are not re-composed ("Valkyrie Blade +12 · 1,200 NCG · sent 2 hours ago" in the
   mockup): the existing `unsettledLine` is used.
 - Maestro: nothing names these controls.
 - After the backup dialog closes the file picker opens at once; tests use a fake file, so the
   hand-over from the dialog to the system picker is untried.
-- `/you/*` pages in dark and light, 1× and 360 dp / 200 %, and the new Catalogue sample (it sits in a
-  guttered view, so `PageSection` is probably indented twice there): **not seen**.
+- The new Catalogue sample (it sits in a guttered view, so `PageSection` is probably indented twice
+  there): **not seen**.
+- The wallet's unsettled block, the "turn on real purchases" confirmation, and every result line
+  (saved, wrong passphrase, backup note): they need a tap or data the emulator does not have.
+
+**Seen on the emulator (2026-12-02, dark, `/you/avatar`, `/you/wallet`, `/you/backup`)**
+
+- At 1× and at 360 dp with 200 % text, nothing is clipped and no control leaves the screen. At 200 %
+  the backup's two buttons stack, and "Save limit" / "Remove limit" stay side by side. Look and
+  scroll only: nothing was tapped on the wallet or backup pages.
+- Avatar: one filled action, "Save avatar". Wallet: "Purchases" first (no unsettled entry on this
+  data), then "Wallet keystore", a hairline between. This build shows the "switched off" note, so
+  the real-purchase switch was not on screen.
+- The light scheme could not be seen: with the system in light mode the app stays dark, because
+  `userInterfaceStyle` is not yet `automatic` (the last group). Light is covered by the tests only.
+- Found: "Remove keystore" (the shared `danger` variant, 12 px of side padding) started 12 px inside
+  the page margin. Fixed on the wallet page only, with a negative margin (`686686c`); the variant is unchanged, so "Remove player" and the dialog confirm do not move.
+  Whether the variant itself should lose that padding is open.
+- A development warning toast ("Open debugger to view warnings") was on screen; its text was not
+  read, and Metro's log does not carry it.
 
 **Also changed after review**
 
