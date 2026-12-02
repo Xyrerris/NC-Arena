@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to `8cfddd6` (nothing uncommitted). This
+**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to `78b0cc4`; step 13 is committed locally (`8e450b2`) and not pushed. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -9,8 +9,8 @@ step, each with what changed, what differs from the mockup, what was seen on the
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
 `CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–12 are built, committed and pushed.** `npm run verify` is green: 102 suites
-and 1635 tests in the app, 77 and 1163 under coverage, backend included.
+implementation, is in progress: steps 1–12 are built, committed and pushed; step 13 is committed, not pushed, and
+not yet seen on the emulator.** `npm run verify` is green: 1645 tests in the app, 1163 under coverage, backend included.
 
 | Step | What                                                           | Commit (code)                   |
 | ---- | -------------------------------------------------------------- | ------------------------------- |
@@ -24,17 +24,16 @@ and 1635 tests in the app, 77 and 1163 under coverage, backend included.
 | 10   | Player form (pinned Save, `PinnedBar`)                         | `c363a7b`                       |
 | 11   | "Who are you?" picker                                          | `85557ef`                       |
 | 12   | "You" hub: `/you`, `/you/avatar`, `/you/wallet`, `/you/backup` | `9cfb173`                       |
+| 13   | The contents of those three pages                              | `8e450b2`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
 ## What comes next (the owner has not chosen the order; ask)
 
-1. **The pages of the "You" hub, contents.** Step 12 moved the old blocks onto their pages unchanged. To do, from
-   sections 9 and 10 of the mockup: drop each block's own heading (the page title replaces it); the avatar page with
-   one filled action, "Save avatar"; the wallet page in the approved order (unsettled purchases first, then
-   "Purchases" with the real-purchase switch above the limits, then the keystore); the backup page. Sentence case
-   everywhere, and the mockup's keystore hint (the old one says "buying is not built yet", which is no longer true).
-   The two confirmations stay inline until the sheets.
+1. **Look at step 13's pages on the emulator** (`/you/avatar`, `/you/wallet`, `/you/backup`, dark and light, 1× and
+   360 dp at 200 %; look and scroll only, no taps on the wallet or backup pages) and at the Catalogue sample of
+   `PageSection` and `StatusLine`. Also unseen: the file picker right after the backup dialog closes, TalkBack. The
+   two confirmations (avatar, "Turn on real purchases") stay inline and secondary until the sheets.
 2. **The sheets and the planner** (mockup section 8): Market ×3, Offer, purchase card ×4, Batch ×4, planner ×3, the
    avatar "Is this you?" confirmation, "Turn on real purchases?". The pinned-action rule (Q2) and the Barlow title
    capped at 1.3× (Q3) apply. The purchase bar's option B (balance in the bar) lands here.

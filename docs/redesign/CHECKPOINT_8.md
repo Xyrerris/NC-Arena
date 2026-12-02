@@ -625,3 +625,71 @@ the `NavRow` samples in the Catalogue, the alert row at 1× (dark) and 2× (both
 - Closing: the rows must wait for their first read; the keyboard on the pushed pages; tests for
   `PushedPage` and Upgrade's icon; the label out of the hooks; stale headers; look at the bar
   between 1.3× and 1.45× and at the alert row. Done.
+
+## Step 13 — "You" pages, contents (built 2026-12-02, not seen on the emulator, commit `8e450b2`)
+
+**What changed**
+
+- Avatar, wallet and backup pages lose their own headings, boxed cards and uppercase labels. Each is
+  now `PageSection`s (label, caption, controls, a hairline between sections) with `ThemedField`,
+  `ThemedButton`, `FilterChip` and `StatusLine` (results: neutral, accent, or negative with an icon).
+- Avatar page: "Save avatar" is the one filled action. The nobody-chosen state is one section with
+  "Choose who you are" filled.
+- Wallet page, in the approved order: unsettled purchases (label in negative, only when there are
+  any), "Purchases" (the real-purchase line and switch above the two limits), then the keystore.
+  "Remove keystore" is red text, "Remove limit" quiet text. The `liveBuilt === false` and
+  `purchase === null` branches are unchanged.
+- Backup page: stakes sentence as the caption, Export and Import as two secondary buttons, the
+  import confirmation in the shared `Dialog` (Keep / Replace, Replace red) instead of the system
+  alert.
+- Shared: `PageSection` and `StatusLine` (new), `ThemedField` takes `multiline` and `secret`. Tests
+  at 1× and 2×, and a Catalogue sample.
+
+**Owner's answers, 2026-12-02**
+
+- Keystore hint: only the first sentence ("Paste your Nine Chronicles keystore (the JSON file) so the
+  app can check that it is yours."). "buying is not built yet" is gone; the passphrase promise stays
+  in the passphrase field's own hint.
+- The two inline confirmations ("Yes, this is me", "Yes, turn them on") are secondary until the
+  sheets step, so a page never has two filled buttons.
+- Backup import uses the shared `Dialog`.
+
+**Differences from the mockup**
+
+- Labels are the mockup's: "Purchases" and "Wallet keystore" (the page title is "Keystore and
+  purchases"). The avatar and backup pages carry no label: the page title says it. The mockup has no
+  backup page figure; this one follows the avatar's.
+- The keystore field is a multiline `ThemedField`, not the mockup's fixed 120 px box.
+- The mockup's "empty keystore" figure still says "buying is not built yet"; the owner's choice above
+  overrides it.
+
+**Not checked**
+
+- Not looked at on the emulator or a device, in either scheme, at 1.3×/1.45×/2×. Tests only.
+- TalkBack. The wallet keeps its live regions; the avatar and backup result lines gained one each.
+- Unsettled entries are not re-composed ("Valkyrie Blade +12 · 1,200 NCG · sent 2 hours ago" in the
+  mockup): the existing `unsettledLine` is used.
+- Maestro: nothing names these controls.
+- After the backup dialog closes the file picker opens at once; tests use a fake file, so the
+  hand-over from the dialog to the system picker is untried.
+- `/you/*` pages in dark and light, 1× and 360 dp / 200 %, and the new Catalogue sample (it sits in a
+  guttered view, so `PageSection` is probably indented twice there): **not seen**.
+
+**Also changed after review**
+
+- The avatar's "could not check" message is a neutral line again (the mockup's), not negative.
+- "Real purchases: ON" is body size like the OFF line (`StatusLine` takes `large`).
+- `ThemedField` `secret` and `multiline` carry everything `FormField` set (no autofill, no context
+  menu, no spell check).
+- Tests of the step's own requirements: wallet order, one filled button on the avatar page, red
+  text for "Remove keystore", secret and multiline fields.
+- Docs: no ADR text mentions the backup `Alert` or the old keystore hint (searched `DECISIONS.md`
+  and `ARCHITECTURE.md`).
+
+### Parere di Fable (advisor) — step 13
+
+- Before: read the section-10 figures and the approved copy first; three passes (avatar, backup,
+  wallet last); the hint, the two inline confirmations and the backup dialog go to the owner.
+- Closing: tests for what the step changed, not only the old ones; `ThemedField` parity with
+  `FormField`; the ON line must not shrink; the unchecked message back to neutral; log corrections;
+  an emulator look (not possible here: `adb` is not on the path). Done, except the look.
