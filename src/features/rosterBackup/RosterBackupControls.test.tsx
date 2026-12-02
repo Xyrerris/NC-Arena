@@ -7,15 +7,14 @@
  * to the share sheet, and "the roster was restored" is one about the rows that are in the
  * table afterwards. Neither is an assertion about a spy having been called.
  *
- * The confirmation `Alert` is driven the way the delete control's is: the button is pressed
- * by reaching into the mocked `Alert.alert`, because a system dialog has no test id.
+ * The confirmation is the shared `Dialog` (as the player's remove control uses): its two answers
+ * are pressed by their test ids.
  *
  * jest-expo runs at fontScale 2, so every render here is also a 200 % font-scale render.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { Alert, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { err, ok, type Result } from '@/core/common';
@@ -34,7 +33,7 @@ import {
 } from '@/core/testing';
 
 import { RosterBackupControls } from './RosterBackupControls';
-import { IMPORT_CONFIRM_REPLACE, IMPORT_CONFIRM_TITLE } from './rosterBackupUiState';
+import { IMPORT_CONFIRM_TITLE } from './rosterBackupUiState';
 
 const draft = (name: string, combatPower: number): PlayerDraft => ({
   name,
@@ -95,24 +94,27 @@ const startAct = (): void => {
   jest.clearAllMocks();
 };
 
-/** Presses the destructive button in the confirmation the import opens. */
-const confirmReplace = (alert: jest.SpyInstance<typeof Alert.alert>): void => {
-  const call = alert.mock.calls[alert.mock.calls.length - 1] as
-    [string, string, AlertButton[]] | undefined;
-  expect(call?.[0]).toBe(IMPORT_CONFIRM_TITLE);
-  const replace = (call?.[2] ?? []).find((button) => button.text === IMPORT_CONFIRM_REPLACE);
-  expect(replace).toBeDefined();
-  replace?.onPress?.();
+/** Presses "Replace" in the dialog the import opens, after checking it asked the right thing. */
+const confirmReplace = async (): Promise<void> => {
+  expect(screen.getByText(IMPORT_CONFIRM_TITLE)).toBeTruthy();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('roster-backup-replace'));
+  });
+};
+
+/** Presses "Import roster", which opens the question. */
+const askImport = async (): Promise<void> => {
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('roster-backup-import'));
+  });
 };
 
 describe('RosterBackupControls', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;
-  let alert: jest.SpyInstance<typeof Alert.alert>;
 
   beforeEach(() => {
     startAct();
-    alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined) as never;
     handle = createTestDatabase();
     repository = createTestRepository(handle.db).repository;
   });
@@ -189,9 +191,13 @@ describe('RosterBackupControls', () => {
     const file = fakeFile(async () => ok(serialiseBackup(repository.exportSnapshot())));
     await render(<RosterBackupControls file={file} />, { wrapper: wrapWith(repository) });
 
-    fireEvent.press(screen.getByTestId('roster-backup-import'));
+    await askImport();
 
-    expect(Alert.alert).toHaveBeenCalled();
+    expect(screen.getByTestId('roster-backup-confirm')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('roster-backup-keep'));
+    });
+    expect(screen.queryByTestId('roster-backup-confirm')).toBeNull();
     // The picker was never opened: dismissing the question is the end of it.
     expect(screen.queryByTestId('roster-backup-note')).toBeNull();
   });
@@ -209,8 +215,8 @@ describe('RosterBackupControls', () => {
     const file = fakeFile(async () => ok(backup));
     await render(<RosterBackupControls file={file} />, { wrapper: wrapWith(fresh) });
 
-    fireEvent.press(screen.getByTestId('roster-backup-import'));
-    confirmReplace(alert);
+    await askImport();
+    await confirmReplace();
 
     await waitFor(() =>
       expect(screen.getByTestId('roster-backup-note').props.children).toBe(
@@ -227,8 +233,8 @@ describe('RosterBackupControls', () => {
     const file = fakeFile(async () => ok('{ "not": "ours" }'));
     await render(<RosterBackupControls file={file} />, { wrapper: wrapWith(repository) });
 
-    fireEvent.press(screen.getByTestId('roster-backup-import'));
-    confirmReplace(alert);
+    await askImport();
+    await confirmReplace();
 
     await waitFor(() =>
       expect(screen.getByTestId('roster-backup-error').props.children).toContain(
@@ -243,8 +249,8 @@ describe('RosterBackupControls', () => {
     const file = fakeFile(async () => ok(null));
     await render(<RosterBackupControls file={file} />, { wrapper: wrapWith(repository) });
 
-    fireEvent.press(screen.getByTestId('roster-backup-import'));
-    confirmReplace(alert);
+    await askImport();
+    await confirmReplace();
 
     await waitFor(() => expect(screen.queryByTestId('roster-backup-note')).toBeNull());
     expect(screen.queryByTestId('roster-backup-error')).toBeNull();

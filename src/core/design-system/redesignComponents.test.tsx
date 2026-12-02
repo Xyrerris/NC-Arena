@@ -32,8 +32,10 @@ import { SelectableRow } from './SelectableRow';
 import { SelectedBlock } from './SelectedBlock';
 import { SelectionBar } from './SelectionBar';
 import { SelectToggle } from './SelectToggle';
+import { PageSection } from './PageSection';
 import { Sheet } from './Sheet';
 import { EmptyState, ErrorState, LoadingState } from './StateViews';
+import { StatusLine } from './StatusLine';
 import { ThemedButton } from './ThemedButton';
 import { ThemedField } from './ThemedField';
 import { ThemedText } from './ThemedText';
@@ -874,5 +876,73 @@ describe('Catalogue', () => {
     expect(flatten(tabs().props.style).borderBottomColor).toBe(colorSchemes.dark.divider);
     await fireEvent.press(screen.getByTestId('catalogue-scheme'));
     expect(flatten(tabs().props.style).borderBottomColor).toBe(colorSchemes.light.divider);
+  });
+});
+
+describe('PageSection and StatusLine', () => {
+  const section = (first: boolean, alert = false) => (
+    <PageSection
+      first={first}
+      alert={alert}
+      label="Purchases"
+      caption="What these do."
+      captionTestID="caption"
+      testID="section"
+    >
+      <ThemedText>Body</ThemedText>
+    </PageSection>
+  );
+
+  it.each([1, 2])('names the section and keeps its caption visible at %s×', async (scale) => {
+    atFontScale(scale);
+    await render(section(false));
+    expect(screen.getByRole('header', { name: 'Purchases' })).toBeTruthy();
+    expect(screen.getByTestId('caption').props.children).toBe('What these do.');
+    expect(screen.getByText('Body')).toBeTruthy();
+  });
+
+  it('sets a section off with a hairline, except the first of a page', async () => {
+    await render(section(false));
+    expect(styleOf('section').borderTopWidth).toBe(1);
+    expect(styleOf('section').borderTopColor).toBe(colorSchemes.dark.divider);
+    await screen.rerender(section(true));
+    expect(styleOf('section').borderTopWidth).toBe(0);
+  });
+
+  it('draws an alert label in the negative tone', async () => {
+    await render(section(true, true));
+    expect(flatten(screen.getByText('Purchases').props.style).color).toBe(
+      colorSchemes.dark.negative,
+    );
+  });
+
+  it('gives a negative line an icon and keeps accent and neutral lines plain', async () => {
+    await render(
+      <>
+        <StatusLine kind="negative" live testID="bad">
+          Wrong passphrase.
+        </StatusLine>
+        <StatusLine kind="accent" testID="good">
+          Saved.
+        </StatusLine>
+      </>,
+    );
+    expect(screen.getByTestId('bad').props.accessibilityLiveRegion).toBe('polite');
+    expect(screen.getByTestId('good').props.accessibilityLiveRegion).toBeUndefined();
+    expect(glyphCount()).toBe(1);
+    expect(flatten(screen.getByTestId('good').props.style).color).toBe(colorSchemes.dark.accent);
+  });
+
+  it('lets a field take pasted text over several lines, or hide a passphrase', async () => {
+    await render(
+      <>
+        <ThemedField testID="paste" label="Text" value="" onChangeText={jest.fn()} multiline />
+        <ThemedField testID="secret" label="Passphrase" value="" onChangeText={jest.fn()} secret />
+      </>,
+    );
+    expect(screen.getByTestId('paste').props.multiline).toBe(true);
+    expect(screen.getByTestId('paste').props.secureTextEntry).toBe(false);
+    expect(screen.getByTestId('secret').props.secureTextEntry).toBe(true);
+    expect(styleOf('paste').minHeight).toBeGreaterThan(styleOf('secret').minHeight as number);
   });
 });

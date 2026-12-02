@@ -37,6 +37,10 @@ export interface ThemedFieldProps {
   autoCapitalize?: TextInputProps['autoCapitalize'];
   autoFocus?: boolean;
   maxLength?: number;
+  /** A taller box that wraps, for pasted text. */
+  multiline?: boolean;
+  /** Dots instead of the text, and no suggestions: a passphrase. */
+  secret?: boolean;
   testID?: string;
 }
 
@@ -55,6 +59,8 @@ export function ThemedField({
   autoCapitalize = 'none',
   autoFocus,
   maxLength,
+  multiline = false,
+  secret = false,
   testID,
 }: ThemedFieldProps) {
   const { color } = useTheme();
@@ -75,10 +81,17 @@ export function ThemedField({
           accessibilityLabelledBy={labelId}
           aria-invalid={invalid}
           autoCapitalize={autoCapitalize}
+          autoComplete={secret ? 'off' : undefined}
           autoCorrect={false}
+          contextMenuHidden={secret}
+          importantForAutofill={secret ? 'no' : undefined}
+          spellCheck={secret || multiline ? false : undefined}
           autoFocus={autoFocus}
           keyboardType={keyboardType}
           maxLength={maxLength}
+          multiline={multiline}
+          secureTextEntry={secret}
+          textAlignVertical={multiline ? 'top' : 'center'}
           cursorColor={color.accent}
           onBlur={() => setFocused(false)}
           onChangeText={onChangeText}
@@ -87,6 +100,7 @@ export function ThemedField({
           placeholderTextColor={color.text.muted}
           style={[
             styles.input,
+            multiline && styles.multiline,
             // A background of its own replaces Android's input drawable, whose line shows otherwise.
             { backgroundColor: color.background, borderColor: edge },
             { color: color.text.primary, fontSize: spec.fontSize },
@@ -132,4 +146,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
   },
+  multiline: { minHeight: layout.minTouchTarget * 2.5 },
 });

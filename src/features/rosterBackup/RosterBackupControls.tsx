@@ -6,14 +6,14 @@
  * nobody to be, and it is the one that needs the import.
  *
  * Import asks first. It is a replace, and what it replaces is everything the user has typed,
- * so it goes through the same `Alert` confirmation the delete control does.
+ * so it goes through the same `Dialog` the player's remove control does.
  */
 
-import { useCallback } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import type { BackupFile } from '@/core/data';
-import { ArenaButton, ArenaText, color, layout, radius, space } from '@/core/design-system';
+import { Dialog, PageSection, StatusLine, ThemedButton, space } from '@/core/design-system';
 
 import {
   EXPORT_A11Y,
@@ -24,7 +24,6 @@ import {
   IMPORT_A11Y,
   IMPORT_CONFIRM_TITLE,
   IMPORT_LABEL,
-  SECTION_TITLE,
 } from './rosterBackupUiState';
 import { useRosterBackup } from './useRosterBackup';
 
@@ -39,34 +38,22 @@ export interface RosterBackupControlsProps {
 
 export function RosterBackupControls({ file }: RosterBackupControlsProps) {
   const { state, stakes, canExport, onEvent } = useRosterBackup({ file });
+  const [asking, setAsking] = useState(false);
 
   const exportRoster = useCallback(() => onEvent({ type: 'export' }), [onEvent]);
-
-  const confirmImport = useCallback(() => {
-    Alert.alert(IMPORT_CONFIRM_TITLE, IMPORT_CONFIRM_BODY, [
-      { text: IMPORT_CONFIRM_KEEP, style: 'cancel' },
-      {
-        text: IMPORT_CONFIRM_REPLACE,
-        style: 'destructive',
-        onPress: () => onEvent({ type: 'import' }),
-      },
-    ]);
+  const askImport = useCallback(() => setAsking(true), []);
+  const keep = useCallback(() => setAsking(false), []);
+  const replace = useCallback(() => {
+    setAsking(false);
+    onEvent({ type: 'import' });
   }, [onEvent]);
 
   const busy = state.kind === 'busy';
 
   return (
-    <View style={styles.block} testID="roster-backup">
-      <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
-        {SECTION_TITLE}
-      </ArenaText>
-
-      <ArenaText variant="bodyCaption" tone="subtle" testID="roster-backup-stakes">
-        {stakes}
-      </ArenaText>
-
+    <PageSection first caption={stakes} captionTestID="roster-backup-stakes" testID="roster-backup">
       <View style={styles.actions}>
-        <ArenaButton
+        <ThemedButton
           label={EXPORT_LABEL}
           variant="secondary"
           onPress={exportRoster}
@@ -77,10 +64,10 @@ export function RosterBackupControls({ file }: RosterBackupControlsProps) {
           accessibilityLabel={EXPORT_A11Y}
           testID="roster-backup-export"
         />
-        <ArenaButton
+        <ThemedButton
           label={IMPORT_LABEL}
           variant="secondary"
-          onPress={confirmImport}
+          onPress={askImport}
           busy={busy}
           accessibilityLabel={IMPORT_A11Y}
           testID="roster-backup-import"
@@ -88,36 +75,35 @@ export function RosterBackupControls({ file }: RosterBackupControlsProps) {
       </View>
 
       {state.kind === 'done' ? (
-        <ArenaText variant="bodyCaption" tone="accent" testID="roster-backup-note">
+        <StatusLine kind="accent" live testID="roster-backup-note">
           {state.message}
-        </ArenaText>
+        </StatusLine>
       ) : state.kind === 'failed' ? (
-        <ArenaText variant="bodyCaption" tone="negative" testID="roster-backup-error">
+        <StatusLine kind="negative" live testID="roster-backup-error">
           {state.message}
-        </ArenaText>
+        </StatusLine>
       ) : null}
-    </View>
+
+      {asking ? (
+        <Dialog
+          title={IMPORT_CONFIRM_TITLE}
+          message={IMPORT_CONFIRM_BODY}
+          cancel={{ label: IMPORT_CONFIRM_KEEP, onPress: keep, testID: 'roster-backup-keep' }}
+          confirm={{
+            label: IMPORT_CONFIRM_REPLACE,
+            onPress: replace,
+            destructive: true,
+            testID: 'roster-backup-replace',
+          }}
+          testID="roster-backup-confirm"
+        />
+      ) : null}
+    </PageSection>
   );
 }
 
 const styles = StyleSheet.create({
-  block: {
-    marginHorizontal: layout.screenGutter,
-    marginTop: space[16],
-    padding: space[16],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.decorative.divider,
-    backgroundColor: color.decorative.fill,
-    gap: space[8],
-  },
-  eyebrow: { textTransform: 'uppercase' },
-  actions: {
-    flexDirection: 'row',
-    // Wraps rather than shrinks, like every other two-button row in the app: at 200 % font
-    // scale two labels cannot share a line, and a squeezed button is a clipped label.
-    flexWrap: 'wrap',
-    gap: space[8],
-    paddingTop: space[4],
-  },
+  // Wraps rather than shrinks, like every other two-button row in the app: at 200 % font
+  // scale two labels cannot share a line, and a squeezed button is a clipped label.
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
 });

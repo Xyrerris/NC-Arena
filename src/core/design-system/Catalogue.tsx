@@ -34,8 +34,10 @@ import { SearchInput } from './SearchInput';
 import { SelectableRow } from './SelectableRow';
 import { SelectedBlock } from './SelectedBlock';
 import { SelectionBar } from './SelectionBar';
+import { PageSection } from './PageSection';
 import { Sheet } from './Sheet';
 import { EmptyState, ErrorState, LoadingState } from './StateViews';
+import { StatusLine } from './StatusLine';
 import { ThemedButton } from './ThemedButton';
 import { ThemedField } from './ThemedField';
 import { ThemedText } from './ThemedText';
@@ -377,6 +379,21 @@ function ListSamples() {
           numeric
         />
         <ThemedField label="Name" value="" onChangeText={noop} error="A player needs a name." />
+        <PageSection
+          first
+          label="Keystore"
+          caption="Paste the file so the app can check that it is yours."
+        >
+          <ThemedField label="Keystore text" value="" onChangeText={noop} multiline />
+          <ThemedField label="Passphrase" value="secret" onChangeText={noop} secret />
+          <StatusLine kind="accent">Saved. It is still locked.</StatusLine>
+          <StatusLine kind="negative">Wrong passphrase, or the keystore was changed.</StatusLine>
+        </PageSection>
+        <PageSection
+          alert
+          label="Purchases not settled"
+          caption="Only clear one if you are sure."
+        />
         <Meter fraction={0.52} accessibilityLabel="490 of 942 collections unlocked" />
         <Notice text="Reading the market: 56 of 78 items…" tone="accent" />
         <Notice

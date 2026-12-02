@@ -10,6 +10,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { colorSchemes } from '@/core/design-system';
 import { err, ok, type AvatarSource } from '@/core/common';
 import { ArenaDataProvider, type RosterRepository } from '@/core/data';
 import type { PlayerDraft } from '@/core/model';
@@ -198,6 +199,25 @@ describe('ViewerAvatarSection', () => {
 
       expect(repository.getViewerAvatar()).toEqual({ planet: 'heimdall', address: ADDRESS });
       expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_NOTE);
+    });
+
+    it('has exactly one filled button while it asks, and it is Save avatar', async () => {
+      makeViewer();
+      const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
+      await enter(ADDRESS);
+      await save();
+
+      const filled = ['Save avatar', 'Yes, this is me', 'Change'].filter((label) => {
+        const style = Object.assign(
+          {},
+          ...[screen.getByText(label).props.style].flat(Infinity).filter(Boolean),
+        );
+        return style.color === colorSchemes.dark.onAccent;
+      });
+      expect(filled).toEqual(['Save avatar']);
     });
 
     it('stores nothing when the user says it is not them', async () => {

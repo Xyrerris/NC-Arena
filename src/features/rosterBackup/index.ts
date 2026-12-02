@@ -18,7 +18,6 @@ export {
   IMPORT_CONFIRM_REPLACE,
   IMPORT_CONFIRM_TITLE,
   IMPORT_LABEL,
-  SECTION_TITLE,
   exported,
   restored,
   stakes,

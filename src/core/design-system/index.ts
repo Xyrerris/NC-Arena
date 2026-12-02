@@ -32,6 +32,8 @@ export { Notice, type NoticeProps } from './Notice';
 export { SelectToggle, type SelectToggleProps } from './SelectToggle';
 export { SelectableRow, type SelectableRowProps } from './SelectableRow';
 export { SelectionBar, type SelectionBarAction, type SelectionBarProps } from './SelectionBar';
+export { PageSection, type PageSectionProps } from './PageSection';
+export { StatusLine, type StatusLineProps } from './StatusLine';
 export { ThemedField, type ThemedFieldProps } from './ThemedField';
 export { UnderlineTabs, type UnderlineTab, type UnderlineTabsProps } from './UnderlineTabs';
 export { HERO_MAX_SCALE, STACK_FONT_SCALE } from './fontScaleRules';

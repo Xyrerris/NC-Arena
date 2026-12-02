@@ -7,8 +7,6 @@
 import type { AvatarIdentity } from '@/core/common';
 import { PLANETS, type Planet, type ViewerAvatar } from '@/core/model';
 
-export const SECTION_TITLE = 'Your Nine Chronicles avatar';
-
 export const SECTION_HINT =
   'Used to track your collection. It follows who you are: choosing somebody else clears it.';
 
@@ -16,7 +14,7 @@ export const ADDRESS_LABEL = 'Avatar address';
 export const ADDRESS_PLACEHOLDER = '0x…';
 export const ADDRESS_HINT = '0x followed by 40 characters, as shown by the game or an explorer.';
 export const ADDRESS_ERROR = 'That is not an avatar address: it is 0x followed by 40 hex digits.';
-export const SAVE_LABEL = 'SAVE AVATAR';
+export const SAVE_LABEL = 'Save avatar';
 export const SAVED_NOTE = 'Saved. It reaches your account on the next refresh.';
 export const NO_VIEWER_ERROR = 'Choose who you are first.';
 
@@ -34,9 +32,9 @@ export const describeAvatar = (avatar: ViewerAvatar): string =>
 
 export const CHECKING_NOTE = 'Checking the address…';
 export const CONFIRM_QUESTION = 'Is this you?';
-export const CONFIRM_LABEL = 'YES, THIS IS ME';
-export const CANCEL_LABEL = 'CHANGE';
-export const SAVE_UNCHECKED_LABEL = 'SAVE WITHOUT CHECKING';
+export const CONFIRM_LABEL = 'Yes, this is me';
+export const CANCEL_LABEL = 'Change';
+export const SAVE_UNCHECKED_LABEL = 'Save without checking';
 
 /** `Xyrerris · level 494` — what the user recognises their own avatar by. */
 export const describeIdentity = (identity: AvatarIdentity): string =>

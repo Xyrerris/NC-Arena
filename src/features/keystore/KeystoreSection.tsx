@@ -1,21 +1,22 @@
 /**
- * The block on `/me` where the person imports their Nine Chronicles keystore and checks that a
- * passphrase opens it (ADR-0044, "Next: buying", step B). Nothing here buys.
+ * The body of `/you/wallet`: what is not settled, the purchase mode and limits, and the Nine
+ * Chronicles keystore the person imports and checks a passphrase against (ADR-0044, "Next:
+ * buying", step B). Nothing here buys.
  *
- * It is always offered, avatar or not: an opened keystore is a proof even when there is no avatar
- * to compare it with, and the result says when that comparison could not be made.
+ * The keystore is always offered, avatar or not: an opened keystore is a proof even when there is
+ * no avatar to compare it with, and the result says when that comparison could not be made.
+ * Unsettled purchases come first, then the mode with the limits under it, then the keystore.
  */
 
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
-  ArenaButton,
-  ArenaText,
-  FormField,
-  color,
-  layout,
-  radius,
+  PageSection,
+  StatusLine,
+  ThemedButton,
+  ThemedField,
+  ThemedText,
   space,
 } from '@/core/design-system';
 
@@ -42,6 +43,7 @@ import {
   PASSPHRASE_HINT,
   PASSPHRASE_LABEL,
   PROVING_NOTE,
+  PURCHASES_TITLE,
   REMOVE_BUTTON,
   REMOVE_NOTE,
   SAVED_NOTE,
@@ -99,270 +101,273 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
   };
 
   const { proof } = keystore;
+  const unsettled = record !== null && record.unsettled.length > 0;
   return (
-    <View style={styles.block} testID="keystore">
-      <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
-        {SECTION_TITLE}
-      </ArenaText>
-      <ArenaText variant="bodyCaption" tone="subtle">
-        {SECTION_HINT}
-      </ArenaText>
-
-      {keystore.stored === null ? (
-        <>
-          <FormField
-            label={IMPORT_LABEL}
-            value={text}
-            onChangeText={setText}
-            error={keystore.importError}
-            hint={IMPORT_HINT}
-            multiline
-            testID="keystore-text"
-          />
-          <ArenaButton
-            label={IMPORT_BUTTON}
-            variant="secondary"
-            onPress={save}
-            testID="keystore-save"
-          />
-          {keystore.removed ? (
-            <ArenaText variant="bodyCaption" tone="subtle" testID="keystore-removed">
-              {REMOVE_NOTE}
-            </ArenaText>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <ArenaText variant="bodyMedium" testID="keystore-stored">
-            {storedLine(keystore.stored.claimedAddress)}
-          </ArenaText>
-          {justSaved ? (
-            <ArenaText variant="bodyCaption" tone="accent" testID="keystore-saved">
-              {SAVED_NOTE}
-            </ArenaText>
-          ) : null}
-
-          <FormField
-            label={PASSPHRASE_LABEL}
-            value={passphrase}
-            onChangeText={setPassphrase}
-            hint={PASSPHRASE_HINT}
-            secret
-            testID="keystore-passphrase"
-          />
-          <ArenaButton
-            label={TEST_BUTTON}
-            variant="secondary"
-            busy={proof.kind === 'proving'}
-            onPress={test}
-            testID="keystore-test"
-          />
-
-          {proof.kind === 'proving' ? (
-            <ArenaText
-              variant="bodyCaption"
-              tone="subtle"
-              accessibilityLiveRegion="polite"
-              testID="keystore-proving"
-            >
-              {PROVING_NOTE}
-            </ArenaText>
-          ) : null}
-          {proof.kind === 'wrong' ? (
-            <ArenaText
-              variant="bodyCaption"
-              tone="negative"
-              accessibilityLiveRegion="polite"
-              testID="keystore-wrong"
-            >
-              {WRONG_NOTE}
-            </ArenaText>
-          ) : null}
-          {proof.kind === 'failed' ? (
-            <ArenaText variant="bodyCaption" tone="negative" testID="keystore-failed">
-              {proof.message}
-            </ArenaText>
-          ) : null}
-          {proof.kind === 'opened' ? (
-            <View style={styles.result}>
-              <ArenaText
-                variant="bodySmall"
-                tone={proof.comparison.kind === 'differs' ? 'negative' : 'accent'}
-                accessibilityLiveRegion="polite"
-                testID="keystore-opened"
-              >
-                {describeOpened(proof.address, proof.comparison)}
-              </ArenaText>
-              {proof.claimedDiffers ? (
-                <ArenaText variant="bodyCaption" tone="subtle" testID="keystore-claimed">
-                  {CLAIMED_DIFFERS_NOTE}
-                </ArenaText>
-              ) : null}
+    <View testID="keystore">
+      {record === null || record.unsettled.length === 0 ? null : (
+        <PageSection
+          first
+          alert
+          label={UNSETTLED_TITLE}
+          caption={UNSETTLED_HINT}
+          testID="unsettled"
+        >
+          {record.unsettled.map((entry) => (
+            <View key={entry.id} style={styles.group}>
+              <ThemedText variant="bodyMedium" tone="body" testID={`unsettled-${entry.id}`}>
+                {unsettledLine(entry)}
+              </ThemedText>
+              <View style={styles.row}>
+                <ThemedButton
+                  label={UNSETTLED_CLEAR}
+                  accessibilityLabel={UNSETTLED_CLEAR_A11Y(String(entry.itemId))}
+                  variant="secondary"
+                  onPress={() => record.onClear(entry.id)}
+                  testID={`unsettled-clear-${entry.id}`}
+                />
+              </View>
             </View>
-          ) : null}
-
-          <ArenaButton
-            label={REMOVE_BUTTON}
-            variant="secondary"
-            onPress={remove}
-            testID="keystore-remove"
-          />
-        </>
+          ))}
+        </PageSection>
       )}
 
       {purchase === null ? null : (
-        <View style={styles.limit} testID="purchase-limit">
-          <ArenaText variant="bodyMedium" testID="purchase-limit-line">
-            {limitLine(purchase.limit)}
-          </ArenaText>
-          <FormField
-            label={LIMIT_LABEL}
-            value={limitText}
-            onChangeText={setLimitText}
-            error={purchase.error}
-            hint={LIMIT_HINT}
-            keyboardType="decimal-pad"
-            numeric
-            testID="purchase-limit-input"
-          />
-          <ArenaButton
-            label={LIMIT_SAVE}
-            variant="secondary"
-            onPress={() => {
-              if (purchase.onSave(limitText)) setLimitText('');
-            }}
-            testID="purchase-limit-save"
-          />
-          {purchase.limit === null ? null : (
-            <ArenaButton
-              label={LIMIT_REMOVE}
-              variant="secondary"
-              onPress={purchase.onRemove}
-              testID="purchase-limit-remove"
-            />
-          )}
-          <ArenaText variant="bodyMedium" testID="batch-limit-line">
-            {batchLimitLine(purchase.batchLimit)}
-          </ArenaText>
-          <FormField
-            label={BATCH_LIMIT_LABEL}
-            value={batchText}
-            onChangeText={setBatchText}
-            error={purchase.batchError}
-            hint={BATCH_LIMIT_HINT}
-            keyboardType="decimal-pad"
-            numeric
-            testID="batch-limit-input"
-          />
-          <ArenaButton
-            label={LIMIT_SAVE}
-            variant="secondary"
-            onPress={() => {
-              if (purchase.onSaveBatch(batchText)) setBatchText('');
-            }}
-            testID="batch-limit-save"
-          />
-          {purchase.batchLimit === null ? null : (
-            <ArenaButton
-              label={LIMIT_REMOVE}
-              variant="secondary"
-              onPress={purchase.onRemoveBatch}
-              testID="batch-limit-remove"
-            />
-          )}
+        <PageSection first={!unsettled} label={PURCHASES_TITLE} testID="purchase-limit">
           {!purchase.liveBuilt ? (
-            <ArenaText variant="bodyCaption" tone="subtle" testID="purchase-mode">
+            <ThemedText variant="bodySmall" tone="muted" testID="purchase-mode">
               {MODE_NOTE}
-            </ArenaText>
+            </ThemedText>
           ) : (
-            <View style={styles.limit} testID="purchase-mode-block">
-              <ArenaText
-                variant="bodyMedium"
-                tone={purchase.mode === 'live' ? 'negative' : 'body'}
-                testID="purchase-mode"
-              >
-                {purchase.mode === 'live' ? MODE_ON_LINE : MODE_OFF_LINE}
-              </ArenaText>
+            <View style={styles.group} testID="purchase-mode-block">
               {purchase.mode === 'live' ? (
-                <ArenaButton
-                  label={MODE_TURN_OFF}
-                  variant="secondary"
-                  onPress={() => purchase.onMode('dry-run')}
-                  testID="purchase-mode-off"
-                />
-              ) : confirmingMode ? (
-                <View style={styles.limit} testID="purchase-mode-confirm">
-                  <ArenaText variant="bodySmall" tone="negative">
-                    {MODE_WARNING}
-                  </ArenaText>
-                  <ArenaButton
-                    label={MODE_CONFIRM_ON}
-                    onPress={() => {
-                      setConfirmingMode(false);
-                      purchase.onMode('live');
-                    }}
-                    testID="purchase-mode-yes"
-                  />
-                  <ArenaButton
-                    label={MODE_CANCEL}
+                <StatusLine kind="negative" large testID="purchase-mode">
+                  {MODE_ON_LINE}
+                </StatusLine>
+              ) : (
+                <ThemedText variant="bodyMedium" tone="body" testID="purchase-mode">
+                  {MODE_OFF_LINE}
+                </ThemedText>
+              )}
+              {purchase.mode === 'live' ? (
+                <View style={styles.row}>
+                  <ThemedButton
+                    label={MODE_TURN_OFF}
                     variant="secondary"
-                    onPress={() => setConfirmingMode(false)}
-                    testID="purchase-mode-cancel"
+                    onPress={() => purchase.onMode('dry-run')}
+                    testID="purchase-mode-off"
                   />
                 </View>
+              ) : confirmingMode ? (
+                <View style={styles.group} testID="purchase-mode-confirm">
+                  <StatusLine kind="negative">{MODE_WARNING}</StatusLine>
+                  <View style={styles.row}>
+                    {/* Inline and secondary until the sheets step: this page has no filled action. */}
+                    <ThemedButton
+                      label={MODE_CONFIRM_ON}
+                      variant="secondary"
+                      onPress={() => {
+                        setConfirmingMode(false);
+                        purchase.onMode('live');
+                      }}
+                      testID="purchase-mode-yes"
+                    />
+                    <ThemedButton
+                      label={MODE_CANCEL}
+                      variant="quiet"
+                      onPress={() => setConfirmingMode(false)}
+                      testID="purchase-mode-cancel"
+                    />
+                  </View>
+                </View>
               ) : (
-                <ArenaButton
-                  label={MODE_TURN_ON}
-                  variant="secondary"
-                  onPress={() => setConfirmingMode(true)}
-                  testID="purchase-mode-on"
-                />
+                <View style={styles.row}>
+                  <ThemedButton
+                    label={MODE_TURN_ON}
+                    variant="secondary"
+                    onPress={() => setConfirmingMode(true)}
+                    testID="purchase-mode-on"
+                  />
+                </View>
               )}
             </View>
           )}
-        </View>
+
+          <View style={[styles.group, styles.limits]}>
+            <ThemedText variant="bodyMedium" tone="body" testID="purchase-limit-line">
+              {limitLine(purchase.limit)}
+            </ThemedText>
+            <ThemedField
+              label={LIMIT_LABEL}
+              value={limitText}
+              onChangeText={setLimitText}
+              error={purchase.error}
+              hint={LIMIT_HINT}
+              keyboardType="decimal-pad"
+              numeric
+              testID="purchase-limit-input"
+            />
+            <View style={styles.row}>
+              <ThemedButton
+                label={LIMIT_SAVE}
+                variant="secondary"
+                onPress={() => {
+                  if (purchase.onSave(limitText)) setLimitText('');
+                }}
+                testID="purchase-limit-save"
+              />
+              {purchase.limit === null ? null : (
+                <ThemedButton
+                  label={LIMIT_REMOVE}
+                  variant="quiet"
+                  onPress={purchase.onRemove}
+                  testID="purchase-limit-remove"
+                />
+              )}
+            </View>
+          </View>
+
+          <View style={styles.group}>
+            <ThemedText variant="bodyMedium" tone="body" testID="batch-limit-line">
+              {batchLimitLine(purchase.batchLimit)}
+            </ThemedText>
+            <ThemedField
+              label={BATCH_LIMIT_LABEL}
+              value={batchText}
+              onChangeText={setBatchText}
+              error={purchase.batchError}
+              hint={BATCH_LIMIT_HINT}
+              keyboardType="decimal-pad"
+              numeric
+              testID="batch-limit-input"
+            />
+            <View style={styles.row}>
+              <ThemedButton
+                label={LIMIT_SAVE}
+                variant="secondary"
+                onPress={() => {
+                  if (purchase.onSaveBatch(batchText)) setBatchText('');
+                }}
+                testID="batch-limit-save"
+              />
+              {purchase.batchLimit === null ? null : (
+                <ThemedButton
+                  label={LIMIT_REMOVE}
+                  variant="quiet"
+                  onPress={purchase.onRemoveBatch}
+                  testID="batch-limit-remove"
+                />
+              )}
+            </View>
+          </View>
+        </PageSection>
       )}
 
-      {record === null || record.unsettled.length === 0 ? null : (
-        <View style={styles.limit} testID="unsettled">
-          <ArenaText variant="bodyMedium" tone="negative">
-            {UNSETTLED_TITLE}
-          </ArenaText>
-          <ArenaText variant="bodyCaption" tone="subtle">
-            {UNSETTLED_HINT}
-          </ArenaText>
-          {record.unsettled.map((entry) => (
-            <View key={entry.id} style={styles.limit}>
-              <ArenaText variant="bodySmall" testID={`unsettled-${entry.id}`}>
-                {unsettledLine(entry)}
-              </ArenaText>
-              <ArenaButton
-                label={UNSETTLED_CLEAR}
-                accessibilityLabel={UNSETTLED_CLEAR_A11Y(String(entry.itemId))}
+      <PageSection
+        first={!unsettled && purchase === null}
+        label={SECTION_TITLE}
+        caption={SECTION_HINT}
+      >
+        {keystore.stored === null ? (
+          <>
+            <ThemedField
+              label={IMPORT_LABEL}
+              value={text}
+              onChangeText={setText}
+              error={keystore.importError}
+              hint={IMPORT_HINT}
+              multiline
+              testID="keystore-text"
+            />
+            <View style={styles.row}>
+              <ThemedButton
+                label={IMPORT_BUTTON}
                 variant="secondary"
-                onPress={() => record.onClear(entry.id)}
-                testID={`unsettled-clear-${entry.id}`}
+                onPress={save}
+                testID="keystore-save"
               />
             </View>
-          ))}
-        </View>
-      )}
+            {keystore.removed ? (
+              <StatusLine testID="keystore-removed">{REMOVE_NOTE}</StatusLine>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <ThemedText variant="bodyMedium" tone="strong" testID="keystore-stored">
+              {storedLine(keystore.stored.claimedAddress)}
+            </ThemedText>
+            {justSaved ? (
+              <StatusLine kind="accent" testID="keystore-saved">
+                {SAVED_NOTE}
+              </StatusLine>
+            ) : null}
+
+            <ThemedField
+              label={PASSPHRASE_LABEL}
+              value={passphrase}
+              onChangeText={setPassphrase}
+              hint={PASSPHRASE_HINT}
+              secret
+              testID="keystore-passphrase"
+            />
+            <View style={styles.row}>
+              <ThemedButton
+                label={TEST_BUTTON}
+                variant="secondary"
+                busy={proof.kind === 'proving'}
+                onPress={test}
+                testID="keystore-test"
+              />
+            </View>
+
+            {proof.kind === 'proving' ? (
+              <StatusLine live testID="keystore-proving">
+                {PROVING_NOTE}
+              </StatusLine>
+            ) : null}
+            {proof.kind === 'wrong' ? (
+              <StatusLine kind="negative" live testID="keystore-wrong">
+                {WRONG_NOTE}
+              </StatusLine>
+            ) : null}
+            {proof.kind === 'failed' ? (
+              <StatusLine kind="negative" testID="keystore-failed">
+                {proof.message}
+              </StatusLine>
+            ) : null}
+            {proof.kind === 'opened' ? (
+              <View style={styles.result}>
+                <StatusLine
+                  kind={proof.comparison.kind === 'differs' ? 'negative' : 'accent'}
+                  live
+                  testID="keystore-opened"
+                >
+                  {describeOpened(proof.address, proof.comparison)}
+                </StatusLine>
+                {proof.claimedDiffers ? (
+                  <StatusLine testID="keystore-claimed">{CLAIMED_DIFFERS_NOTE}</StatusLine>
+                ) : null}
+              </View>
+            ) : null}
+
+            <View style={styles.row}>
+              <ThemedButton
+                label={REMOVE_BUTTON}
+                variant="danger"
+                onPress={remove}
+                testID="keystore-remove"
+              />
+            </View>
+          </>
+        )}
+      </PageSection>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  block: {
-    marginHorizontal: layout.screenGutter,
-    marginTop: space[16],
-    padding: space[16],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.decorative.divider,
-    backgroundColor: color.decorative.fill,
-    gap: space[8],
-  },
-  eyebrow: { textTransform: 'uppercase' },
   result: { gap: space[4] },
-  limit: { gap: space[8], marginTop: space[8] },
+  group: { gap: space[8] },
+  // A hairline's worth of air between the mode and the limits.
+  limits: { paddingTop: space[8] },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
 });

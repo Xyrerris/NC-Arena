@@ -14,6 +14,7 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { err, ok, type AvatarSource } from '@/core/common';
+import { colorSchemes } from '@/core/design-system';
 import {
   ArenaDataProvider,
   type KeystoreStore,
@@ -476,6 +477,60 @@ describe('KeystoreSection', () => {
       await render(<KeystoreSection />, { wrapper: wrapper() });
 
       expect(screen.queryByTestId('purchase-limit')).toBeNull();
+    });
+  });
+
+  describe('the wallet page', () => {
+    const unsettledEntry = {
+      id: 'a',
+      productId: 'product-a',
+      planet: 'heimdall',
+      itemId: 10110000,
+      price: 12.5,
+      mode: 'live',
+      status: 'sent',
+      at: 1_700_000_000_000,
+      transactionId: null,
+      note: 'no answer to the send',
+    };
+    const labelColor = (label: string): unknown =>
+      Object.assign(
+        {},
+        ...[screen.getAllByText(label)[0]?.props.style].flat(Infinity).filter(Boolean),
+      ).color;
+
+    it('puts what is not settled first, then the purchases, with the mode above the limits', async () => {
+      log = JSON.stringify([unsettledEntry]);
+      await render(<KeystoreSection liveBuilt />, { wrapper: wrapper() });
+
+      const tree = JSON.stringify(screen.toJSON());
+      const at = (id: string): number => tree.indexOf(`"testID":"${id}"`);
+      expect(at('unsettled')).toBeGreaterThan(-1);
+      expect(at('unsettled')).toBeLessThan(at('purchase-limit'));
+      expect(at('purchase-mode')).toBeLessThan(at('purchase-limit-input'));
+      expect(at('purchase-limit-input')).toBeLessThan(at('batch-limit-input'));
+      expect(at('batch-limit-input')).toBeLessThan(at('keystore-text'));
+    });
+
+    it('keeps the page free of a filled action, and the keystore removal as red text', async () => {
+      kept = writeKeystore('hunter2');
+      await render(<KeystoreSection liveBuilt />, { wrapper: wrapper() });
+
+      expect(labelColor('Remove keystore')).toBe(colorSchemes.dark.negative);
+      for (const label of ['Save limit', 'Test passphrase', 'Turn on real purchases']) {
+        expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+        expect(labelColor(label)).not.toBe(colorSchemes.dark.onAccent);
+      }
+    });
+
+    it('hides the passphrase and lets the keystore be pasted over several lines', async () => {
+      await render(<KeystoreSection />, { wrapper: wrapper() });
+      expect(screen.getByTestId('keystore-text').props.multiline).toBe(true);
+
+      await cleanup();
+      kept = writeKeystore('hunter2');
+      await render(<KeystoreSection />, { wrapper: wrapper() });
+      expect(screen.getByTestId('keystore-passphrase').props.secureTextEntry).toBe(true);
     });
   });
 

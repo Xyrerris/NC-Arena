@@ -1,22 +1,19 @@
 /**
- * The block on `/me` where the user says which Nine Chronicles avatar they play (ADR-0044).
+ * The body of `/you/avatar`, where the user says which Nine Chronicles avatar they play (ADR-0044).
  *
- * It carries no scaffold: `/you/avatar` frames it. While nobody is "you" it says so and offers
+ * It carries no scaffold and no heading: the page's title says what it is. While nobody is "you" it says so and offers
  * the choice, because the avatar belongs to the viewer and there is nobody to attach it to.
  */
 
 import { StyleSheet, View } from 'react-native';
 
 import {
-  ArenaButton,
-  ArenaText,
-  FormField,
-  SortChip,
+  FilterChip,
+  PageSection,
+  StatusLine,
   ThemedButton,
+  ThemedField,
   ThemedText,
-  color,
-  layout,
-  radius,
   space,
 } from '@/core/design-system';
 
@@ -37,7 +34,6 @@ import {
   SAVE_LABEL,
   SAVE_UNCHECKED_LABEL,
   SECTION_HINT,
-  SECTION_TITLE,
   describeAvatar,
   describeIdentity,
 } from './viewerAvatarUiState';
@@ -52,40 +48,33 @@ export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps
   const form = useViewerAvatarForm();
   if (!form.hasViewer) {
     return (
-      <View style={styles.nobody} testID="viewer-avatar-nobody">
-        <ThemedText variant="bodySmall" tone="muted">
-          {NO_VIEWER_HINT}
-        </ThemedText>
-        <ThemedText variant="bodyMessage" tone="body">
+      <PageSection first caption={NO_VIEWER_HINT} testID="viewer-avatar-nobody">
+        <ThemedText variant="bodyMessage" tone="strong">
           {NO_VIEWER_ERROR}
         </ThemedText>
-        <ThemedButton
-          label={CHOOSE_VIEWER_LABEL}
-          onPress={onChooseViewer}
-          testID="viewer-avatar-choose"
-        />
-      </View>
+        <View style={styles.action}>
+          <ThemedButton
+            label={CHOOSE_VIEWER_LABEL}
+            onPress={onChooseViewer}
+            testID="viewer-avatar-choose"
+          />
+        </View>
+      </PageSection>
     );
   }
 
+  const { state } = form;
   return (
-    <View style={styles.block} testID="viewer-avatar">
-      <ArenaText variant="labelSmall" tone="accent" style={styles.eyebrow}>
-        {SECTION_TITLE}
-      </ArenaText>
-      <ArenaText variant="bodyCaption" tone="subtle">
-        {SECTION_HINT}
-      </ArenaText>
-
+    <PageSection first caption={SECTION_HINT} testID="viewer-avatar">
       {form.avatar !== null ? (
-        <ArenaText variant="bodyMedium" testID="viewer-avatar-current">
+        <ThemedText variant="bodyMedium" tone="strong" testID="viewer-avatar-current">
           {describeAvatar(form.avatar)}
-        </ArenaText>
+        </ThemedText>
       ) : null}
 
       <View style={styles.planets}>
         {PLANET_CHOICES.map((planet) => (
-          <SortChip
+          <FilterChip
             key={planet}
             label={PLANET_LABEL[planet]}
             selected={form.planet === planet}
@@ -95,99 +84,92 @@ export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps
         ))}
       </View>
 
-      <FormField
+      <ThemedField
         label={ADDRESS_LABEL}
         value={form.address}
         onChangeText={form.onAddress}
         error={form.addressError}
         hint={ADDRESS_HINT}
         placeholder={ADDRESS_PLACEHOLDER}
+        numeric
         testID="viewer-avatar-address"
       />
 
-      <ArenaButton
-        label={SAVE_LABEL}
-        variant="secondary"
-        busy={form.state.kind === 'checking'}
-        onPress={form.onSave}
-        testID="viewer-avatar-save"
-      />
+      {/* The page's one filled action. The confirmation below stays inline and secondary until
+          the sheets step moves it, so there is never a second filled button. */}
+      <View style={styles.action}>
+        <ThemedButton
+          label={SAVE_LABEL}
+          busy={state.kind === 'checking'}
+          onPress={form.onSave}
+          testID="viewer-avatar-save"
+        />
+      </View>
 
-      {form.state.kind === 'checking' ? (
-        <ArenaText variant="bodyCaption" tone="subtle" testID="viewer-avatar-checking">
+      {state.kind === 'checking' ? (
+        <StatusLine live testID="viewer-avatar-checking">
           {CHECKING_NOTE}
-        </ArenaText>
+        </StatusLine>
       ) : null}
 
-      {form.state.kind === 'confirm' ? (
+      {state.kind === 'confirm' ? (
         <View style={styles.confirm} testID="viewer-avatar-confirm">
-          <ArenaText variant="bodyCaption" tone="subtle">
+          <ThemedText variant="bodySmall" tone="muted">
             {CONFIRM_QUESTION}
-          </ArenaText>
-          <ArenaText variant="bodyMedium" testID="viewer-avatar-identity">
-            {describeIdentity(form.state.identity)}
-          </ArenaText>
-          <ArenaButton
-            label={CONFIRM_LABEL}
-            onPress={form.onConfirm}
-            testID="viewer-avatar-confirm-yes"
-          />
-          <ArenaButton
-            label={CANCEL_LABEL}
-            variant="secondary"
-            onPress={form.onCancel}
-            testID="viewer-avatar-confirm-no"
-          />
+          </ThemedText>
+          <ThemedText variant="bodyMedium" tone="strong" testID="viewer-avatar-identity">
+            {describeIdentity(state.identity)}
+          </ThemedText>
+          <View style={styles.row}>
+            <ThemedButton
+              label={CONFIRM_LABEL}
+              variant="secondary"
+              onPress={form.onConfirm}
+              testID="viewer-avatar-confirm-yes"
+            />
+            <ThemedButton
+              label={CANCEL_LABEL}
+              variant="quiet"
+              onPress={form.onCancel}
+              testID="viewer-avatar-confirm-no"
+            />
+          </View>
         </View>
       ) : null}
 
-      {form.state.kind === 'unchecked' ? (
+      {state.kind === 'unchecked' ? (
         <View style={styles.confirm}>
-          <ArenaText variant="bodyCaption" tone="subtle" testID="viewer-avatar-unchecked">
-            {form.state.message}
-          </ArenaText>
-          <ArenaButton
-            label={SAVE_UNCHECKED_LABEL}
-            variant="secondary"
-            onPress={form.onSaveUnchecked}
-            testID="viewer-avatar-save-unchecked"
-          />
+          <StatusLine testID="viewer-avatar-unchecked">{state.message}</StatusLine>
+          <View style={styles.row}>
+            <ThemedButton
+              label={SAVE_UNCHECKED_LABEL}
+              variant="secondary"
+              onPress={form.onSaveUnchecked}
+              testID="viewer-avatar-save-unchecked"
+            />
+          </View>
         </View>
       ) : null}
 
-      {form.state.kind === 'saved' ? (
-        <ArenaText variant="bodyCaption" tone="accent" testID="viewer-avatar-note">
+      {state.kind === 'saved' ? (
+        <StatusLine kind="accent" live testID="viewer-avatar-note">
           {SAVED_NOTE}
-        </ArenaText>
-      ) : form.state.kind === 'failed' || form.state.kind === 'notFound' ? (
-        <ArenaText variant="bodyCaption" tone="negative" testID="viewer-avatar-error">
-          {form.state.message}
-        </ArenaText>
+        </StatusLine>
+      ) : state.kind === 'failed' || state.kind === 'notFound' ? (
+        <StatusLine kind="negative" live testID="viewer-avatar-error">
+          {state.message}
+        </StatusLine>
       ) : null}
-    </View>
+    </PageSection>
   );
 }
 
 const styles = StyleSheet.create({
-  block: {
-    marginHorizontal: layout.screenGutter,
-    marginTop: space[16],
-    padding: space[16],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.decorative.divider,
-    backgroundColor: color.decorative.fill,
-    gap: space[8],
-  },
-  eyebrow: { textTransform: 'uppercase' },
   confirm: { gap: space[8] },
-  nobody: {
-    alignItems: 'flex-start',
-    paddingHorizontal: layout.screenGutter,
-    paddingTop: space[16],
-    gap: space[12],
-  },
-  // Wraps rather than shrinks, like every other row of controls: at 200 % font scale three
+  // Wraps rather than shrinks, like every other row of controls: at 200 % font scale two
   // labels cannot share a line, and a squeezed chip is a clipped label.
   planets: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
+  // Hugs its label instead of stretching across the page (as the form's Save does).
+  action: { alignItems: 'flex-start' },
 });
