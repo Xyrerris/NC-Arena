@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to `78b0cc4`; step 13 is committed locally (`8e450b2`) and not pushed. This
+**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 14, part 1. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -9,8 +9,8 @@ step, each with what changed, what differs from the mockup, what was seen on the
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
 `CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–12 are built, committed and pushed; step 13 is committed, not pushed, and
-not yet seen on the emulator.** `npm run verify` is green: 1645 tests in the app, 1163 under coverage, backend included.
+implementation, is in progress: steps 1–13 and part 1 of step 14 (sheets) are built, committed and pushed.** `npm run verify` is green: 1651 tests
+in the app, 1163 under coverage, backend included.
 
 | Step | What                                                           | Commit (code)                   |
 | ---- | -------------------------------------------------------------- | ------------------------------- |
@@ -25,18 +25,22 @@ not yet seen on the emulator.** `npm run verify` is green: 1645 tests in the app
 | 11   | "Who are you?" picker                                          | `85557ef`                       |
 | 12   | "You" hub: `/you`, `/you/avatar`, `/you/wallet`, `/you/backup` | `9cfb173`                       |
 | 13   | The contents of those three pages                              | `8e450b2`                       |
+| 14.1 | Sheets: footer slot, Market, Offer, the purchase card          | `23e22cf`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
 ## What comes next (the owner has not chosen the order; ask)
 
-1. **Look at step 13's pages on the emulator** (`/you/avatar`, `/you/wallet`, `/you/backup`, dark and light, 1× and
-   360 dp at 200 %; look and scroll only, no taps on the wallet or backup pages) and at the Catalogue sample of
-   `PageSection` and `StatusLine`. Also unseen: the file picker right after the backup dialog closes, TalkBack. The
-   two confirmations (avatar, "Turn on real purchases") stay inline and secondary until the sheets.
-2. **The sheets and the planner** (mockup section 8): Market ×3, Offer, purchase card ×4, Batch ×4, planner ×3, the
-   avatar "Is this you?" confirmation, "Turn on real purchases?". The pinned-action rule (Q2) and the Barlow title
-   capped at 1.3× (Q3) apply. The purchase bar's option B (balance in the bar) lands here.
+1. **Finish the sheets and the planner (step 14, parts 2 to 4)**, each with its own "commit?" (the money path): **2**
+   the batch sheet (`BatchSheet`: ready, confirm, stopped, other states; its footer is one component's state, so it
+   can pass `footer` directly); **3** the planner (`PlannerSheet`, three figures); **4** the two inline confirmations
+   (the avatar's "Is this you?", "Turn on real purchases?") into sheets. `Sheet`, `SheetFooter` and `SheetActions` are
+   built and used by Market, Offer and the purchase card; the log's step 14, part 1, has what is decided (no header
+   Close with a footer; the "not available yet" note is gone) and what is open: purchase-bar option B (a new balance
+   read in the batch sheet: ask) and what is pinned after an unknown outcome ("Buy for real" returns: ask).
+2. **Look at what part 1 and step 13 left unseen on a device:** the purchase card and listings (needs a piece with
+   offers; read only, never press try, buy or confirm), the Catalogue's pinned-sheet sample, the keyboard over a
+   sheet's passphrase field, the file picker after the backup dialog closes, TalkBack.
 3. **The account gate** (`AccountSetupScreen`: ask, error, secrets), the boot failure, not found, the remaining
    notices (mockup section 9).
 4. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it

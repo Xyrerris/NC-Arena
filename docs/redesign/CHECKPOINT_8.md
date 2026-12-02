@@ -626,7 +626,7 @@ the `NavRow` samples in the Catalogue, the alert row at 1× (dark) and 2× (both
   `PushedPage` and Upgrade's icon; the label out of the hooks; stale headers; look at the bar
   between 1.3× and 1.45× and at the alert row. Done.
 
-## Step 13 — "You" pages, contents (built 2026-12-02, not seen on the emulator, commit `8e450b2`)
+## Step 13 — "You" pages, contents (built 2026-12-02, seen on the emulator after the commit, commit `8e450b2`)
 
 **What changed**
 
@@ -711,3 +711,69 @@ the `NavRow` samples in the Catalogue, the alert row at 1× (dark) and 2× (both
 - Closing: tests for what the step changed, not only the old ones; `ThemedField` parity with
   `FormField`; the ON line must not shrink; the unchecked message back to neutral; log corrections;
   an emulator look (not possible here: `adb` is not on the path). Done, except the look.
+
+## Step 14, part 1 — Sheets: the frame, Market, Offer, the purchase card (built 2026-12-02, commit `23e22cf`)
+
+The step is split in four, each with its own "commit?" (it is the path that moves money): **1** the sheet frame, Market,
+Offer and the purchase card; **2** the batch sheet; **3** the planner; **4** the two inline confirmations (avatar, "Turn on
+real purchases"). Parts 2 to 4 are not started.
+
+**What changed**
+
+- `Sheet` gains a footer slot: `SheetFooter` (exported) pins its children in the sheet's footer for as long as it is
+  mounted and follows them as they change; while one is pinned the header has no Close (the sheet's rule). It exists
+  because a purchase card's buttons depend on state that lives inside the card (its check, its attempt), which mounts only
+  once the check is ready and resets with `key`: lifting that state would change when the hooks mount.
+- `MarketSheet`, `OfferSheet` are `Sheet`s now (scrim, fade, Barlow title capped at 1.3×). The title becomes "Before
+  buying" while a card is open. Chips are `FilterChip`s, results are `StatusLine`s, listings are hairline rows
+  (`ListingRow`, shared by both sheets).
+- `PurchaseCard` / `PurchaseTry`: dry run keeps its buttons in the body (secondary "Try buying (dry run)", Back as text,
+  last). **Live:** the pinned footer holds the one filled action, "Buy for real (price)" with Back as text, and after
+  pressing it "Confirm and pay (price)" with Cancel as text; the warning (negative, with its icon) and the passphrase
+  stay in the body. After a purchase is confirmed or in flight nothing is pinned and Back sits in the body. The
+  passphrase field is `ThemedField` `secret`.
+- Labels in sentence case: Close, Back, Cancel, Try again, Try buying (dry run), Buy for real, Confirm and pay (the batch's
+  too, since they share the constants).
+- `SheetActions` (new, exported) is the footer's pair: side by side and centred at 1×; from 1.5× the filled action takes
+  the whole width with the way out under it (the mockup's `.pin` / `.btnrow`). Tested at 1× and 2×.
+- Every testID, the passphrase cleared on use and on cancel, the `key` reset and the `onBought` ref are unchanged.
+
+**Owner's answers, 2026-12-02**
+
+- Close with a footer: the sheet's rule wins (no header Close while a footer is pinned). The mockup's Close in those
+  figures is an inconsistency of the figure.
+- "Buying for real is not available yet. Nothing is ever sent from here." is gone in every mode (it was false: a real
+  purchase has been made). The dry-run note says what matters.
+- Purchase bar option B (the balance in the review sheet, the bar's note gone from 1.5×) is **not** done: the batch sheet
+  shows no balance and a new read is new behaviour. The bar keeps its lines. Still open.
+
+**Tests:** `SheetFooter` (pins, drops Close, restores it, follows the body) at 1× and 2×; the live card pins its pair in
+`sheet-footer` and keeps the passphrase out of it; the live card tests now render inside a `Sheet`; two assertions on the
+removed note now say it is absent. `npm run verify` green: 102 suites and 1651 tests in the app, 77 and 1163 under
+coverage, backend included. Catalogue: "Open sheet, action pinned by its body".
+
+**Seen on the emulator (2026-12-02, dark)**
+
+- The market sheet of Collection 17 ("Nothing of this piece is on sale right now"), at 1× and at 360 dp / 200 %: scrim,
+  Barlow title, Close beside it, the piece line and the notes wrap and nothing is clipped. A read only; nothing pressed.
+
+**Not checked**
+
+- The purchase card and listings on a device: the piece opened had nothing on sale, so no card was reached. This build is
+  `liveBuilt` false, so the live and confirm states can only be seen in tests and the Catalogue (not looked at either).
+  Try, buy and confirm are never pressed on the emulator.
+- The keyboard over a sheet's passphrase field (the pinned footer above a docked keyboard): unchecked, as in steps 10 and 12.
+- The footer follows the body one effect later (`SheetFooter` sets it after render): no flicker seen in tests, not seen on a
+  device.
+- Light scheme on a device (off until the last group). TalkBack.
+
+### Parere di Fable (advisor) — step 14, part 1
+
+- Before: split the step in four with a "commit?" each (money path); settle three things with the owner first (Close with a
+  footer, the stale "not available yet" note, purchase-bar option B); put the footer in one frame owned by the sheet
+  rather than lifting the purchase hooks or giving each state its own `Sheet` (a `Modal` would remount). Done.
+- Closing: the footer pair must follow the mockup's `.pin` / `.btnrow` and live in `Sheet` (row at 1×, full-width at 2×),
+  not in a local row: done as `SheetActions`, with a 2× assertion. Look at the emulator: done for the market sheet; the
+  card is not reached on this data. Open: whether the footer flashes Close before it is pinned (not seen; the effect
+  would become a layout effect if it does), and what is pinned after "the send got no clear answer" (an unknown outcome):
+  the filled "Buy for real" is offered again there, as before this step. **Question for the owner, not decided.**
