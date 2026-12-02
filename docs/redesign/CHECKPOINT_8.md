@@ -560,3 +560,68 @@ line there), Cancel back to the form, and the form's footer after the inset fix.
   the emulator script.
 - Closing: compare the footer's inset with the form's; the explanation in the mockup's body style;
   complete the log; say what was left running. Done: both fixed in code.
+
+## Step 12 — "You" hub, structure (built and seen on the emulator 2026-11-28, commit `9cfb173`)
+
+**What changed**
+
+- New screens `/you`, `/you/avatar`, `/you/wallet`, `/you/backup`: `PushedPage` (back and title in
+  the bar) over the route. The list has one `NavRow` per page, each owned by its feature and
+  stacked by the route: your player (or "Who are you?"), avatar, unsettled purchases while there
+  are any, keystore and purchases, backup, account while unpaired.
+- A person icon, neutral, in the bar of Arena, Collection and Upgrade, in every state.
+- `/me` has no footer: the form, or the picker. Save is always pinned.
+- Collection's "Open You" opens `/you/avatar`, which with nobody chosen says so and offers the
+  choice.
+- "the You tab" is "the You screen" in four strings (the checkpoint counted three).
+- The wallet row reads the stores again on every focus.
+- The player and backup rows say nothing until their first read, instead of "Who are you?" or
+  "No players yet".
+- `PushedPage` keeps its fields above the iOS keyboard, as the form does (not tried on iOS).
+- `AccountConnectPrompt` is gone, replaced by the Account row.
+- ADR-0033 Decision 9 and ADR-0038 are amended; the route example in `CLAUDE.md` and
+  `ARCHITECTURE.md` is repointed.
+
+**Not done: the pages' contents.** The avatar, keystore and backup blocks are the old ones, moved
+as they are, each still under its own heading. Their redesign (headings dropped, one filled action
+on the avatar page, unsettled first and the mode above the limits on the wallet page) is the next
+step. The two confirmations stay inline until the sheets step.
+
+**Differences from the mockup, and choices to confirm**
+
+- The avatar row shows planet and short address: the avatar's name is on the chain, and the list
+  does not read it.
+- New string, in no approved list: "No avatar saved" (a viewer with no avatar). "Back" is the back
+  control's spoken name.
+- After "Choose who you are" the person lands on the form, one Cancel away from the avatar page.
+- Seen, existing text left as it is: the keystore block still says "buying is not built yet",
+  which is no longer true. The mockup's sentence drops it; it goes with the page's redesign.
+
+**Seen on the emulator** (nothing saved or removed): the icon on Arena and Collection, the list,
+the avatar, wallet and backup pages, the form with Save pinned; at about 360 dp and 200 % the Arena and
+Collection bars and the list.
+
+Also seen: the Arena bar at about 360 dp and 1.45× with the season inline beside both icons, and
+the `NavRow` samples in the Catalogue, the alert row at 1× (dark) and 2× (both schemes).
+
+**Seen on the roster, not changed by this step**
+
+- At about 360 dp and 1.45× the viewer card breaks the name inside the word.
+- A change of text size from 1.3× to 1.45× with the app open left text clipped across the roster
+  and the bottom bar until the next launch. Not investigated.
+
+**Not checked**
+
+- The wallet row's reading on return to the list is covered with a mocked `useFocusEffect` only.
+- On a device: nobody chosen, unsettled purchases, "Real purchases: ON", the Account row, the
+  Upgrade bar; light theme; TalkBack; a physical device; Maestro.
+- The pinned Save now covers `/me` too, so the docked keyboard case left open in step 10 includes
+  it.
+
+### Parere di Fable (advisor) — step 12
+
+- Before: two passes, structure first; one shared row; the icon in every state of the three bars;
+  move the ADR-0033 guarantee into tests rather than drop it; re-read the stores on focus.
+- Closing: the rows must wait for their first read; the keyboard on the pushed pages; tests for
+  `PushedPage` and Upgrade's icon; the label out of the hooks; stale headers; look at the bar
+  between 1.3× and 1.45× and at the alert row. Done.
