@@ -349,7 +349,7 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
               </View>
             ) : null}
 
-            <View style={styles.row}>
+            <View style={[styles.row, styles.flushDanger]}>
               <ThemedButton
                 label={REMOVE_BUTTON}
                 variant="danger"
@@ -370,4 +370,6 @@ const styles = StyleSheet.create({
   // A hairline's worth of air between the mode and the limits.
   limits: { paddingTop: space[8] },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
+  // A danger button is text with its own side padding: pull its label back to the page's margin.
+  flushDanger: { marginLeft: -space[12] },
 });
