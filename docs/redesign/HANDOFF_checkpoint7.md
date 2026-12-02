@@ -1,5 +1,8 @@
 # Handoff — Checkpoint 7: prepare the advisor's review of the mockups
 
+> **Obsolete.** Checkpoint 7 was approved on 2026-11-22 and the implementation is under way: see
+> [HANDOFF.md](HANDOFF.md) and [CHECKPOINT_8.md](CHECKPOINT_8.md). Kept for the record.
+
 **Written 2026-11-20, for a new session.** Goal of that session: **prepare and run the advisor's quality review of the
 mockups (Checkpoint 7, MASTER_PROMPT §11 and §15), report it, and ask the owner to approve.** No implementation, no
 application code. Read `MASTER_PROMPT.md` (process and rules), `HANDOFF.md` (map and decisions), then this file.

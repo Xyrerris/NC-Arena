@@ -1,95 +1,131 @@
-# Handoff — UI/UX redesign, end of day 1
+# Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-11-19.** Branch `feature/application-design-restyle`. This file is the map for tomorrow;
-the reasoning is in the checkpoint documents next to it. Read `MASTER_PROMPT.md` first (the process and the
-rules), then this.
+**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to `8cfddd6` (nothing uncommitted). This
+file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
+process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
+step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
 
 ## Where we are
 
-**Updated 2026-11-20 (end of day 2).** Checkpoints 1–5 are done and approved. **Checkpoint 6 is fully drawn** (every
-screen and state, `CHECKPOINT_6.md`, `mockups/screens.html`, sections 1–10) and **all its decisions are answered**
-(`CHECKPOINT_6_DECISIONS.md`). **No application code has changed for the redesign yet.** Next: Checkpoint 7, the advisor's
-quality review of the mockups, then your approval; the plan for it is in `HANDOFF_checkpoint7.md` (for a new session).
+Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
+`CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
+implementation, is in progress: steps 1–12 are built, committed and pushed.** `npm run verify` is green: 102 suites
+and 1635 tests in the app, 77 and 1163 under coverage, backend included.
 
-| Checkpoint            | Document                                                               | Status                              |
-| --------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| 1 Repository analysis | `CHECKPOINT_1.md`                                                      | approved                            |
-| 2 UI/UX audit         | `CHECKPOINT_2_AUDIT.md`                                                | approved                            |
-| 3 Three directions    | `CHECKPOINT_3.md`, `mockups/directions.html`                           | approved: hybrid B+A                |
-| 4 Decisions           | `CHECKPOINT_4.md`, `PROPOSAL_bottom_bar.md`, `mockups/bottom-bar.html` | approved, incl. bottom bar Option 1 |
-| 5 Design system       | `CHECKPOINT_5.md`                                                      | approved (1–11)                     |
-| 6 Screen mockups      | `CHECKPOINT_6.md`, `CHECKPOINT_6_DECISIONS.md`, `mockups/screens.html` | drawn; decisions answered           |
-| 7 Mockup approval     | `CHECKPOINT_7.md`                                                      | approved 2026-11-22; next: CP 8     |
+| Step | What                                                           | Commit (code)                   |
+| ---- | -------------------------------------------------------------- | ------------------------------- |
+| 1–2  | Colour schemes, typography                                     | `1382ae4`, `37242ad`            |
+| 3    | The new components (icons, app bar, sheet, rows, states, …)    | `a2ab64d`                       |
+| 4    | Section bar, bottom bar                                        | `7239382`                       |
+| 5–7  | Roster, Collection, Upgrade                                    | `7aa132b`, `aeed103`, `f4f671e` |
+| 8    | Catalogue and tests of the shared components                   | `f1397a4`                       |
+| 9    | Player detail                                                  | `c38cc59`                       |
+| —    | Fix: a change of filter crashed Offers                         | `48df1b9`                       |
+| 10   | Player form (pinned Save, `PinnedBar`)                         | `c363a7b`                       |
+| 11   | "Who are you?" picker                                          | `85557ef`                       |
+| 12   | "You" hub: `/you`, `/you/avatar`, `/you/wallet`, `/you/backup` | `9cfb173`                       |
+
+Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
+
+## What comes next (the owner has not chosen the order; ask)
+
+1. **The pages of the "You" hub, contents.** Step 12 moved the old blocks onto their pages unchanged. To do, from
+   sections 9 and 10 of the mockup: drop each block's own heading (the page title replaces it); the avatar page with
+   one filled action, "Save avatar"; the wallet page in the approved order (unsettled purchases first, then
+   "Purchases" with the real-purchase switch above the limits, then the keystore); the backup page. Sentence case
+   everywhere, and the mockup's keystore hint (the old one says "buying is not built yet", which is no longer true).
+   The two confirmations stay inline until the sheets.
+2. **The sheets and the planner** (mockup section 8): Market ×3, Offer, purchase card ×4, Batch ×4, planner ×3, the
+   avatar "Is this you?" confirmation, "Turn on real purchases?". The pinned-action rule (Q2) and the Barlow title
+   capped at 1.3× (Q3) apply. The purchase bar's option B (balance in the bar) lands here.
+3. **The account gate** (`AccountSetupScreen`: ask, error, secrets), the boot failure, not found, the remaining
+   notices (mockup section 9).
+4. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
+   is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1.
+5. **The last group:** light theme on (`userInterfaceStyle: 'automatic'` in `app.config.ts`, a documented build-config
+   change), the `color` alias switch to the themed colours, the lint rule against the old `color`, `tokens.test.ts`
+   rewritten for both schemes, the old `Arena*` components and `FormField` / `StatRow` / … removed once nothing uses
+   them, `LIGHT_SCHEME_ENABLED` turned on.
+
+## Open items found on the way (none is decided; each is in the log of the step that found it)
+
+- **The docked keyboard on a phone** (steps 10 and 12): does the pinned Save sit above it? The emulator's keyboard
+  stayed floating. The owner's phone (adb id `R3CTA0BZTJT`) is usually attached: **do not run anything on it unasked**.
+- **Picker failure has no "Try again"** (step 11): the mockup draws it; the read has nothing to re-run, so it would be
+  new behaviour and a string. Ask the owner.
+- **"Record vs you"** heading of the detail screen's record error (step 9): not in the approved copy. The owner kept the
+  form's new strings (step 10), which could settle this one too.
+- **Roster, at about 360 dp and 1.45×:** the viewer card breaks the name inside the word ("Xyrer ris"). **A change of
+  text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch. Not investigated.
+- **At 360 dp and 200 %:** the rounded combat power breaks before its "M" (step 5). Cinzel's accented capitals are
+  clipped (earlier step). Light skeletons are faint (step 8).
+- **`useUpgradeMarket.ts`** has the same fresh fallback object that crashed Offers; no state is set during render, so
+  no loop, but a read interrupted by toggling Grade 7 and back may stay "running" until Stop. Not reproduced.
+- **Maestro flows never run:** `player-detail.yaml` and `catalogue.yaml` (`clearState`: **never on the paired
+  emulator**). Nothing names the picker's or the hub's controls.
+- **ADR notes the redesign owes:** `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033 and ADR-0038 are amended; check
+  the rest, including the ADR-0018 note mentioned in the log).
+- Not checked anywhere yet: TalkBack, a physical device, most light-theme screens on a device.
 
 ## Decisions already made (do not reopen without the owner)
 
-1. **Direction: hybrid B+A.** Deep green-black, ivory text, mint accent; Cinzel only for the wordmark, screen
-   titles and rank numerals; mono numerals; hairline lists instead of cards; one filled action per screen;
-   quiet underlined tabs; **fixed app bar** (owner, 2026-11-20: replaces the scrolling large title). Dark **and** light themes (light paper
-   `#f1eee6` from B, neutral A lists).
-2. **Fonts: keep the bundled trio** (Barlow, Cinzel, JetBrains Mono). No new font file, no download. Only bundled
-   weights: Cinzel 500/700, Barlow 400–700, JetBrains Mono 400/500.
-3. **Icons: `react-native-svg` approved**, SDK-listed 15.15.4, installed with `npx expo install react-native-svg`
-   (ADR-0003), in the first implementation group (one native rebuild of the dev client and EAS).
-4. **Bottom bar: Option 1** — docked, not floating, same `router.replace`, no route moves, hidden on pushed
-   screens, `animation: 'none'` on the three section routes, hidden while the keyboard is open, 200 % checked on
-   the device.
-5. **AA contrast stays the floor** (owner delegated it). All six themes in the mockup measure ≥ 4.61:1; the
-   per-theme palette goes into `tokens.ts` with the contrast table redone for light surfaces.
-6. **Flow changes (F) need the owner's approval each time**: filters in a sheet, prose into info sheets,
-   "Read again" in a toolbar, tappable viewer card, helper text only on focus, sticky Save.
+1. **Direction: hybrid B+A.** Deep green-black, ivory text, mint accent; Cinzel only for the wordmark, screen titles
+   and rank numerals; mono numerals; hairline lists instead of cards; one filled action per screen; quiet underlined
+   tabs; **fixed app bar**. Dark **and** light themes.
+2. **Fonts: the bundled trio** (Barlow, Cinzel, JetBrains Mono). `react-native-svg` for icons (ADR-0003).
+3. **Bottom bar: Option 1** (three sections, docked, hidden on pushed screens and while the keyboard is open).
+4. **AA contrast stays the floor.**
+5. **Flow changes need the owner's approval each time** (filters in a sheet, prose into info sheets, "Read again" in a
+   toolbar, sticky Save, …). The approved ones: the tappable viewer card, helper text only on focus, the pinned Save,
+   **the "You" hub entered by a person icon** (owner, 2026-11-20).
+6. **CHECKPOINT_7 §9 answers:** Q1 the detail hero stops at 1.5×; Q2 the wider pinned-action rule (it stops at the
+   avatar page, the account gate and the secrets screen); Q3 the title rule (Cinzel for root and task screens, Barlow
+   in the bar of browse sub-pages, Barlow at most 1.3× in sheets); Q4 as recorded there.
+7. **Copy:** the approved list is "New copy, in one list" in `CHECKPOINT_6.md`; the owner asked for no strings outside
+   it. Kept by the owner since: "Identity", "Power", "Stats", "Game code (optional)", the game-code hint.
 
-## Rules of the process (from `MASTER_PROMPT.md`)
+## Rules of the process
 
-- The advisor (`/advisor claude-fable-5-2`) **must** be consulted before presenting Checkpoints 5, 7 and 10,
-  before any irreversible style choice and before closing each group of screens. Report it in a section
-  "Parere di Fable (advisor)", only if it really answered; it has rejected drafts twice, expect that.
-- No implementation before the mockups are approved (Checkpoint 7). No commit or push without the owner saying so.
-- Do not touch backend, database, API contracts, logic or behaviour; new dependencies only with the owner's OK.
+- The advisor (`/advisor claude-fable-5-2`) is consulted **before writing a step and before closing it**; report it in
+  the log as "Parere di Fable (advisor) — step N", only if it really answered. It has asked for changes at every close.
+- **No commit and no push without the owner saying so.** In practice: build the step, verify, log it, close with the
+  question "commit?"; on "Esegui il commit" do the code commit, then a second commit that puts the hash in the log
+  heading; push only on "Sì, push". (An older memory says "push after each step": the redesign rule wins.)
+- Do not touch backend, database, API contracts, logic or behaviour; new dependencies only with the owner's OK. A step
+  that needs a behaviour (a "Try again", a new read) is a question, not a decision.
+- Every step: sentence case, no raw colour or spacing outside `core/design-system`, no UI words in design-system
+  components except the Catalogue and tests, tests at 1× and at 2× (jest-expo runs at fontScale 2; the helper
+  `atFontScale` is in `redesignComponents.test.tsx`), a Catalogue sample for a new shared component, the log written.
+- `npm run verify` is the gate; run it as its own command (`rm -f /tmp/v.log; npm run verify > /tmp/v.log 2>&1`).
+  Prettier covers `docs/` and `.maestro`.
 
-## What Checkpoint 5 must contain
+## Working on the emulator (what the last sessions did)
 
-The design system, as a document plus the token plan (no code yet): colour (both themes), typography on the
-bundled fonts, spacing, radius, component library (buttons, icon buttons, inputs, tabs, chips, list rows,
-inset groups, sheets, dialogs, toast, empty / error / loading), interaction states, and the React Native
-specifics (tokens in `core/design-system`, the lint rules that ban raw colours and spacing, test impact).
-
-Requirements that came out of the work and must be in it:
-
-- **Roster row at 200 % font scale:** rank column sized in `em`; above a scale the row stacks — name, exact CP,
-  rounded value on its own line, points below. Exact **and** rounded values always visible and unclipped
-  (the Maestro `player-detail.yaml` gate asserts them).
-- **Fixed app bar on the roster** (supersedes the collapsing large title): 56 dp, Cinzel 20 title, season inline below 1.5× font scale
-  (in the list header above it), "+" add control at 48 dp. Sync shows as a thin strip only while syncing; the failed-sync
-  banner is fixed below 1.5× and scrolls with the list above it. Viewer, search and sort live in the list header.
-  Measured fixed chrome on a 728 dp screen: 150 dp at 1×, 163 dp at 2× (stage 1 of `CHECKPOINT_6.md`).
-- Check Cinzel's digits are tabular; otherwise right-align or fix the width of the rank cell.
-- **Known test impact:** moving the "exact value left · rounded value right" caption breaks
-  `player-detail.yaml`; `SectionTabs.test.tsx` and the section screens' tests pin the current control.
-- `userInterfaceStyle` in `app.config.ts` must change from `'dark'` for the light theme (documented build-config
-  change, MASTER_PROMPT §4 rule 11).
-- The text-token alpha clamp in `tokens.ts` (open decision 5) is replaced by per-theme solid values.
+- Emulator `Galaxy_S22_Ultra` (1440×3088, density 560): `emulator -avd Galaxy_S22_Ultra`. Metro: `CI=1 npx expo start
+--port 8081` and `adb -s emulator-5554 reverse tcp:8081 tcp:8081`. **`CI=1` turns off file watching: restart Metro
+  after code edits**, and stop it by PID (stopping the background task leaves its child holding the port).
+- Launch the dev client: `am start -W -a android.intent.action.VIEW -d
+"arenascout://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"`, then wait about a minute. Deep links
+  (with `MSYS_NO_PATHCONV=1` in Git Bash): `arenascout:////me`, `/you`, `/player/new`, `/catalogue`, …
+- `wm density 640` is about 360 dp (the tight case); `settings put system font_scale 1.0|1.3|1.45|2.0`. Reset both
+  afterwards (`wm density reset`) and stop the app.
+- Drive it with `uiautomator dump` and taps by `resource-id` (the testIDs). The scripts used were in the session's
+  scratchpad and are not kept: write a small one. **Keep a list of testID prefixes it must refuse to tap** (buy, save,
+  remove, confirm, record, scan, picker rows, keystore, avatar save, backup, unsettled-clear, account); raw coordinate
+  taps bypass it, so look before tapping near them.
+- **The emulator's app is paired to the live backend with real data: do not create accounts, save, buy, remove,
+  record a match or use "Fill from screenshot"** (it deletes a photo). Look, scroll, open, go back.
+- Hooks in this environment (GateGuard) ask for a short "facts" statement before the first command of a session and
+  the first edit or creation of each file; state the importers, the affected API, the data touched and the user's
+  words in your text, then retry. A denied call in a batch is skipped while the rest apply: check each one. A large
+  heredoc in the shell can fail on quoting: write a small Python script to a file and run that.
+- `NC-Market` (the owner's C# bot) and the Nine Chronicles client folder are read-only (`CLAUDE.md`).
 
 ## Facts worth knowing
 
-- **The roster-list bug is fixed.** `@shopify/flash-list` is pinned at 2.3.2 (`cdebe44`) and
-  `expo.install.exclude` stops `expo install --fix` and `expo-doctor` from putting 2.0.2 back; DECISIONS.md has
-  the note. With 2.0.2 on RN 0.86 the top rows are never drawn. Verified on the emulator and, by the owner on
-  2026-11-20, on the physical device. PR [#7](https://github.com/Xyrerris/NC-Arena/pull/7) puts it on `main`.
-- **Dev setup used today:** emulator `Galaxy_S22_Ultra` (1440x3088, density 560), `npx expo start --dev-client`
-  on port 8081 plus `adb reverse tcp:8081 tcp:8081`. A Metro process may still be running on this machine.
-  Deep links work: `arenascout://me`, `/upgrade`, `/collection`, `/player/new`, `/account`, `/catalogue`.
-  The emulator's app is paired to the live backend with real data; do not create accounts or save anything.
-- **Not seen yet:** `ViewerChoiceScreen`, the four sheets (Market, Offer, Planner, Batch), the open filter panel,
-  Vs You, the recovery-code state of the account gate, anything at 200 % font or in a light theme on the device.
-- `npm run verify` was green on the fix (tests 1462 + 1089, coverage 96.85 %, backend 46). `prettier --check`
-  covers `docs/`, so every new markdown / HTML here must be run through `prettier --write` (done for all).
-- Mockups are plain HTML opened in a browser; they are design references, not React Native.
-
-## Open items
-
-- List fix confirmed on the physical device (2026-11-20); the 200 % bar is still to check.
-- PR #7 (`fix/roster-flashlist-2.3.2` → `main`) is **merged** (`06b52aa`, 2026-11-20, checked with `gh`).
-- Checkpoint 6 is fully drawn. The decisions still to answer, those already taken and the follow-through are in
-  [CHECKPOINT_6_DECISIONS.md](CHECKPOINT_6_DECISIONS.md); Checkpoint 7 (advisor review, then approval) comes after.
-- Hooks in this environment ask for a short "facts" statement before creating or editing files; give it, retry.
+- `@shopify/flash-list` is pinned at 2.3.2 (`expo.install.exclude`): with 2.0.2 the top rows of the lists are never
+  drawn. Do not let `expo install --fix` change it.
+- Coolify deploys the backend from `claude/backend-data-management-w98hph`; this branch never touches `backend/`.
+- The mockups are plain HTML opened over HTTP (`?theme=light&fs=2&w=412` switches the view); they are references, not
+  React Native.
+- `HANDOFF_checkpoint7.md` is obsolete (Checkpoint 7 was approved on 2026-11-22).

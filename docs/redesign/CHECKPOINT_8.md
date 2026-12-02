@@ -1,7 +1,7 @@
 # Checkpoint 8 — Implementation log
 
 Started 2026-11-22, after the mockups were approved (`CHECKPOINT_7.md` §9). Branch `feature/application-design-restyle`.
-Steps 1 and 2 are committed (`1382ae4`, `37242ad`). Each step ends green on `typecheck`, `lint`, `check:rules`, `format` and both Jest projects.
+Steps 1 to 12 are committed and pushed (hashes in the headings below); where it stands and what comes next is in [HANDOFF.md](HANDOFF.md). Each step ends green on `npm run verify`.
 
 ## Step 1 — Colour schemes (done, `1382ae4`)
 
