@@ -950,5 +950,49 @@ showed the old bundle: the app has to be force-stopped after Metro starts.)
 
 - Before: check `ThemedField`'s capitalising and the `testID` on the input; no pinned action on the gate; the gate is
   outside the `Stack`; the boot failure must not depend on what failed; keep the testIDs and `selectable`; no new copy
-  ("Working…"); `Link asChild` for the route; leave the old components for the last group. Done.
+  ("Working…"); `Link asChild` for the route (not done: the quiet button calls `router.navigate('/')`, which worked on
+  the emulator); leave the old components for the last group. Done.
+- Closing: committed as `0362dfe` after the owner's "effettua il commit".
+
+## Step 16, the last group, part 1: the sections leave the old scaffold (commit `473cc1c`)
+
+Built. Picked from "What comes next" item 5 under "procedi con il prossimo passo"; the last group is split
+(advisor): this part changes no colour and no behaviour, the rest follow.
+
+**What changed**
+
+- Roster, Collection and Upgrade (and the Catalogue) stand on `PushedScreen` instead of `ScreenScaffold`: the same top
+  and side insets, no bottom inset, and the scheme's `background` instead of the old `backdrop` alias. `ScreenScaffold`
+  and its `screenGutter` export are removed (nothing else used them; `layout.screenGutter` stays).
+- `_layout.tsx`: the stack's `contentStyle` reads the scheme's `background` through `useTheme`, so it follows the scheme
+  once light is on; the root layout no longer imports the static `color`.
+
+**Closed, not built**
+
+- The Upgrade alternate ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") has been in
+  since step 7 (seen on the emulator in step 14's pass): the HANDOFF item was stale.
+- The remaining notices of mockup section 9 (the duplicate-player note, the picker's reading and failure states) are in
+  the code from steps 10 and 11. The picker's missing "Try again" is still the owner's question from step 11.
+
+**What is left of the last group, in this order (each its own part):** (2) fold `ArenaText` into `ThemedText` and move
+`CompareBar`, `RecordBadge`, `SearchInput`, `SegmentedTabs`, `SortChip`, `StatLine`, `StatRow`, `ViewerCard` off it, then
+delete the old components and `FormField`; (3) the lint rule against the static `color`, **with its own probe in
+`check:rules`** (`CLAUDE.md`), and `tokens.test.ts` for both schemes; (4) light on: `userInterfaceStyle: 'automatic'`
+in `app.config.ts` (native config: a dev-client rebuild is needed before a device shows it), `LIGHT_SCHEME_ENABLED`
+true (`themes.test.ts:160` asserts false), `StatusBar style` and the remaining dark-only values in `_layout.tsx`.
+
+**Tests:** none added (the frames are the same in dark, and the screens' tests render through them). `npm run verify`
+green: 102 suites and 1661 tests in the app, 77 and 1164 under coverage; one run failed on a 5 s timeout of the scrypt
+keystore test (`keystore.test.ts`, "opens the scrypt keystore too"), which passes alone and on the rerun.
+
+**Seen on the emulator (dark, 1×, 2026-12-14):** the Arena roster, Collection and Upgrade look as before: the same
+background, bars and spacing, the bottom bar docked, nothing clipped at the bottom edge. (The owner's phone was also
+attached: every command named `-s emulator-5554`; the first batch, without it, was refused for the ambiguity and ran
+nothing.) **Not checked:** 360 dp / 200 %, the Catalogue's bottom edge, light.
+
+### Parere di Fable (advisor) — step 16
+
+- Before: start the last group as part 1 with no behaviour change; split light on into its own part (native config, the
+  hard-coded `StatusBar`, `contentStyle`, the test asserting false); the lint rule needs a `check:rules` probe; `ArenaText`
+  cannot be deleted while `ThemedText` wraps it. Done.
 - Closing: not asked for yet.

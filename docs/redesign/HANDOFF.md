@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 15. This
+**As of 2026-12-14.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 15. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -9,7 +9,7 @@ step, each with what changed, what differs from the mockup, what was seen on the
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
 `CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–13, step 14 (sheets, parts 1–4) and step 15 (account gate, boot failure, Not found) are built, committed and pushed.** `npm run verify` is green: 1651 tests
+implementation, is in progress: steps 1–13, step 14 (sheets, parts 1–4) and step 15 (account gate, boot failure, Not found) are built, committed and pushed.** `npm run verify` is green: 1661 tests
 in the app, 1163 under coverage, backend included.
 
 | Step | What                                                           | Commit (code)                   |
