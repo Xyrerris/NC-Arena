@@ -7,8 +7,8 @@
  * schemes, so an edit that breaks AA fails in the fast project.
  *
  * This file is pure data (no react-native import) so the fast Node test project can load it.
- * `useTheme.ts` picks a scheme from the OS. The static `color` in `tokens.ts` stays, as the
- * deprecated alias of the old dark palette, until the last screen has moved (CHECKPOINT_5 §6).
+ * `useTheme.ts` picks a scheme from the OS. The static `color` alias that used to live in
+ * `tokens.ts` is gone (CHECKPOINT_8, step 18), so this is the only palette.
  */
 
 /** Raw palette. Never referenced outside this file. */
@@ -146,9 +146,9 @@ export type SchemeName = keyof typeof colorSchemes;
 export const DEFAULT_SCHEME: SchemeName = 'dark';
 
 /**
- * The light scheme stays OFF until the last screen has left the static `color` alias
- * (CHECKPOINT_5 §6): otherwise a phone in light mode would show half-migrated screens. It is
- * flipped in the same commit as `userInterfaceStyle: 'automatic'` in `app.config.ts`.
+ * The light scheme is still OFF: the alias it waited for is gone (CHECKPOINT_8, step 18), and what
+ * is left is to look at every screen in it. It is flipped in the same commit as
+ * `userInterfaceStyle: 'automatic'` in `app.config.ts`.
  */
 export const LIGHT_SCHEME_ENABLED = false;
 

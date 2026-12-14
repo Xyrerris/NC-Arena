@@ -1038,3 +1038,47 @@ numeric text section, the scheme button and the samples) as before. **Not checke
   (none by path), the palette drift, `accentBright`, the exports; port `ArenaText`'s tests; write the owner's
   direction into the log. Done.
 - Closing: not asked for yet.
+
+## Step 18, the last group, part 3: the static `color` goes, and a lint rule keeps it out (built, not committed)
+
+Built. Picked under "Procedi con la parte 3".
+
+**What changed**
+
+- `color` is no longer exported from `tokens.ts` (nor from the `index.ts` barrel); `tokens.ts` holds `space`, `layout`
+  and `radius` only, and its header says where colour lives now. The palette and the alpha-contrast essay went with it
+  (the contrast table lives in `themes.ts` and `themes.test.ts`).
+- **Decision for the owner to veto: `ProgressBar` and `SearchField` are deleted** (and `components.test.tsx`, which held
+  only `SearchField`'s two tests). No screen used either: `Meter` and `SearchInput` replaced them (both comments said
+  so), and porting `ProgressBar` would have needed the `sheen` and `shade` colours that `ColorScheme` does not have.
+  `SearchInput`'s behaviour is covered in `redesignComponents.test.tsx`. Recoverable from `ca84326`.
+- `Catalogue.tsx`: its SearchField section is gone and the scroll content no longer paints `color.backdrop` itself
+  (`PushedScreen` already paints the scheme background, the same `#07100d` in dark).
+- **The rule:** `no-restricted-imports` in `eslint.config.js`, one block over all of `src/` (design system, tests and
+  routes included), rejecting an import named `color` from the design-system barrel or `tokens`. It is a rule apart from
+  `no-restricted-syntax`, so the "last block wins" trap of the other rules cannot replace it. The raw-colour message now
+  says `useTheme().color`. The type checker already rejects the import; the rule is the second wall, against the
+  export being re-added to make a file compile. A namespace import (`import * as ds`) is not matched.
+- **The probe** (`check:tokens`, now 23 checks, `no-restricted-imports` added to its rule ids): rejects `color` from the
+  barrel in a feature, from `./tokens` inside the design system, and from the barrel in a route test; allows
+  `useTheme().color` (so the rule is not over-broad). The "token values are legal" case no longer imports `color`.
+- `tokens.test.ts` is deleted rather than rewritten: it tested only the static palette, and `themes.test.ts` already
+  asserts every one of its cases for both schemes (text tiers, accent, negative, onAccent, the decorative tokens). Nothing
+  was left to port.
+- Comments: `themes.ts`, `useTheme.ts`, `Meter.tsx`, `SearchInput.tsx` no longer talk about the alias or the old components.
+  `LIGHT_SCHEME_ENABLED` is still `false`; its comment says the wait for the alias is over and what is left is looking at
+  the screens in light.
+
+**Tests:** 1613 in the app (it was 1634: the two deleted files), 1145 under coverage. `npm run verify` green;
+`check:rules` all probes ok (20, 23, 7).
+
+**Seen on the emulator:** not looked at (no screen changed; the Catalogue lost one section). **Not checked:** the Catalogue
+bottom edge.
+
+### Parere di Fable (advisor) — step 18
+
+- Before: migrate the three consumers then delete the export; delete the unused `ProgressBar` and `SearchField` and say
+  so; use `no-restricted-imports` in one block (not `no-restricted-syntax`, whose last block wins) and add it to the probe's
+  rule ids; probes for reject (barrel, `./tokens`) and allow (`useTheme().color`), and rewrite the allow case that
+  imported `color`; port nothing from `tokens.test.ts` that `themes.test.ts` lacks; fix the stale prose. Done.
+- Closing: not asked for yet.

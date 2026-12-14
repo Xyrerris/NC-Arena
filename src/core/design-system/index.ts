@@ -7,9 +7,6 @@
  * `no-restricted-syntax` in eslint.config.js.
  */
 
-export { ProgressBar, type ProgressBarProps } from './ProgressBar';
-export { SearchField, type SearchFieldProps } from './SearchField';
-
 export { AppBar, type AppBarAction, type AppBarProps } from './AppBar';
 export { BottomBar, type BottomBarItem, type BottomBarProps } from './BottomBar';
 export { Dialog, type DialogAction, type DialogProps } from './Dialog';
@@ -53,7 +50,7 @@ export { ThemedText, type ThemedTextProps } from './ThemedText';
 export { type ThemeTone } from './themeTone';
 export { Toast, type ToastProps } from './Toast';
 
-export { color, layout, radius, space, type Radius, type Space } from './tokens';
+export { layout, radius, space, type Radius, type Space } from './tokens';
 export {
   colorSchemes,
   darkScheme,

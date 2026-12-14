@@ -1,6 +1,6 @@
 /**
  * A flat bar of done against total. One accessible element: a screen reader gets the label and
- * the percentage. It takes over `ProgressBar`'s place as the screens move.
+ * the percentage. It replaced the old animated `ProgressBar`, which is gone.
  *
  * Two flexed segments rather than a width: the ratio is the layout, so there is no percentage to
  * format and nothing to round (ARCHITECTURE.md §2.2).

@@ -32,6 +32,7 @@ in the app, 1163 under coverage, backend included.
 | 15   | Account gate, boot failure, Not found                          | `0362dfe`                       |
 | 16   | Last group 1: sections leave the old scaffold                  | `473cc1c`                       |
 | 17   | Last group 2: old components go, ArenaText into ThemedText     | `ca84326`                       |
+| 18   | Last group 3: static `color` removed, lint rule against it     | not committed yet               |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
@@ -47,10 +48,11 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
    the boot failure. The remaining notices of mockup section 9 may already be done in steps 10 and 11: check the log.
 4. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
    is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1.
-5. **The last group:** light theme on (`userInterfaceStyle: 'automatic'` in `app.config.ts`, a documented build-config
-   change), the `color` alias switch to the themed colours, the lint rule against the old `color`, `tokens.test.ts`
-   rewritten for both schemes, the old `Arena*` components and `FormField` / `StatRow` / … removed once nothing uses
-   them, `LIGHT_SCHEME_ENABLED` turned on.
+5. **The last group:** parts 1 to 3 are built (screens off the old scaffold; old components gone; static `color`
+   removed with its lint rule). What is left is **part 4: the light theme on** (`userInterfaceStyle: 'automatic'` in
+   `app.config.ts`, a documented build-config change that needs a dev-client rebuild to be seen; `LIGHT_SCHEME_ENABLED`
+   to `true`, which `themes.test.ts` asserts is `false`; the hard-coded `<StatusBar style="light" />` in `_layout.tsx`;
+   any value still dark-only) and a look at every screen in light.
 
 ## Open items found on the way (none is decided; each is in the log of the step that found it)
 

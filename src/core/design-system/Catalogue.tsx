@@ -45,8 +45,7 @@ import { Toast } from './Toast';
 import { UnderlineTabs } from './UnderlineTabs';
 import { ThemeOverrideProvider, useTheme } from './useTheme';
 import { PushedScreen } from './PushedScreen';
-import { SearchField } from './SearchField';
-import { color, layout, space } from './tokens';
+import { layout, space } from './tokens';
 
 /**
  * The two players from the prototype spec. They are literals here rather than fixtures
@@ -66,15 +65,9 @@ const VIEWS = [
 const SLOT_CHIPS = ['All slots', 'Weapon', 'Armor', 'Belt', 'Necklace', 'Ring'];
 
 export function Catalogue() {
-  const [query, setQuery] = useState('');
-
   return (
     <PushedScreen>
       <ScrollView contentContainerStyle={styles.content}>
-        <Section title="SearchField">
-          <SearchField testID="catalogue-search" value={query} onChangeText={setQuery} />
-        </Section>
-
         <Section title="ThemedText — every variant that carries a number">
           <ThemedText variant="numericHero" tone="primary">
             {statFormatter.exact(VALKROS.atk)}
@@ -386,7 +379,6 @@ const styles = StyleSheet.create({
   content: {
     padding: layout.screenGutter,
     gap: space[28],
-    backgroundColor: color.backdrop,
   },
   section: { gap: space[10] },
   samples: { gap: space[10], paddingVertical: space[10] },

@@ -1,8 +1,9 @@
 /**
  * The redesigned search field: outlined, with the glyph beside the text.
  *
- * It carries no `accessibilityLabel` by default, for `SearchField`'s reason: it would become the
- * node's `contentDescription`, read instead of what has been typed.
+ * It carries no `accessibilityLabel` by default: it would become the node's
+ * `contentDescription`, which TalkBack reads instead of what has been typed. The placeholder is
+ * already the field's name while it is empty.
  */
 
 import { StyleSheet, TextInput, View } from 'react-native';

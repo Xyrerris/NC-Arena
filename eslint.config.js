@@ -31,7 +31,30 @@ const NO_RAW_COLOR = {
   message:
     'ARCHITECTURE.md §2.4: raw colours belong in core/design-system/tokens.ts. Text colours ' +
     'there clear WCAG AA; a hex written into a screen does not, and cannot be audited. ' +
-    'Use a `color.*` token, or `tone` on ThemedText.',
+    'Use `useTheme().color` (per scheme), or `tone` on ThemedText.',
+};
+
+// The static `color` export is gone (CHECKPOINT_8, step 18). The type checker already rejects an
+// import of it, so this rule is the second wall: it names the way back to a one-palette colour
+// before anyone re-adds the export to make a file compile. It is a separate rule from
+// `no-restricted-syntax`, so it sits in one block over all of src/ and cannot be replaced by the
+// blocks below.
+const NO_STATIC_COLOR = {
+  patterns: [
+    {
+      group: [
+        '**/design-system',
+        '**/design-system/index',
+        '**/tokens',
+        './tokens',
+        '@/core/design-system',
+      ],
+      importNames: ['color'],
+      message:
+        'CHECKPOINT_8 step 18: there is no static `color`. Read colours per scheme with ' +
+        '`useTheme().color`, so the light scheme reaches this file too.',
+    },
+  ],
 };
 
 const NO_RAW_SPACING = {
@@ -231,6 +254,14 @@ module.exports = defineConfig([
       ],
       'boundaries/no-unknown-files': 'off',
     },
+  },
+
+  // ---------------------------------------------------------------------------
+  // No static `color`, anywhere — the design system and the tests included
+  // ---------------------------------------------------------------------------
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', NO_STATIC_COLOR] },
   },
 
   // ---------------------------------------------------------------------------

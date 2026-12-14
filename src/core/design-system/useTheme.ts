@@ -23,9 +23,8 @@ export const ThemeOverrideProvider = ThemeOverride.Provider;
 
 /**
  * The scheme the OS asks for (CHECKPOINT_5 §1: no in-app switch in this pass), dark when it does
- * not say or while `LIGHT_SCHEME_ENABLED` is off. Components read colour from here, never from the
- * static `color` in `tokens.ts`, which is the deprecated alias of the old dark palette and goes
- * when the last screen has moved.
+ * not say or while `LIGHT_SCHEME_ENABLED` is off. Components read colour from here: there is no
+ * static `color` any more, and importing one is a lint error.
  */
 export function useTheme(): Theme {
   const forced = useContext(ThemeOverride);
