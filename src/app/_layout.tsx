@@ -26,7 +26,15 @@ import {
 import { scheduleBackgroundSync } from '@/core/data/backgroundSync';
 import { useExpoLiveData } from '@/core/data/expoLiveData';
 import { useArenaMigrations } from '@/core/db/client';
-import { ArenaText, color, layout, space, useArenaFonts } from '@/core/design-system';
+import {
+  StatusLine,
+  ThemedText,
+  color,
+  layout,
+  space,
+  useArenaFonts,
+  useTheme,
+} from '@/core/design-system';
 import { AccountSetupScreen } from '@/features/accountSetup';
 
 /**
@@ -186,14 +194,13 @@ const SECTION_OPTIONS = { animation: 'none' } as const;
 const BOOT_FAILURE_TITLE = 'Arena could not start';
 
 function BootFailure({ message }: { message: string }) {
+  const theme = useTheme();
   return (
-    <View style={styles.failure}>
-      <ArenaText variant="displaySmall" tone="primary">
+    <View style={[styles.failure, { backgroundColor: theme.color.background }]}>
+      <ThemedText variant="displaySmall" tone="primary">
         {BOOT_FAILURE_TITLE}
-      </ArenaText>
-      <ArenaText variant="bodySmall" tone="negative">
-        {message}
-      </ArenaText>
+      </ThemedText>
+      <StatusLine kind="negative">{message}</StatusLine>
     </View>
   );
 }
@@ -203,7 +210,6 @@ const styles = StyleSheet.create({
   failure: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: color.backdrop,
     paddingHorizontal: layout.screenGutter,
     gap: space[8],
   },

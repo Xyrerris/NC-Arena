@@ -905,3 +905,50 @@ pressed: "Yes, this is me" never, "Select these pieces" never.
 - **Not reached:** the "Turn on real purchases?" sheet (the build cannot send, so the button is not shown), the purchase
   card, the batch sheet, the Market and Offer sheets with a real card (need a piece with offers and real purchases on),
   light scheme, the keyboard over the avatar field, TalkBack.
+
+## Step 15, the account gate, the boot failure and "Not found"
+
+Built, not committed. Picked from "What comes next" item 3 under "procedi con il resto"; the owner can redirect.
+
+**What changed**
+
+- `AccountSetupScreen` stands on `PushedScreen` + `PushedScroll` (no bar, no pinned action: CHECKPOINT_7 §9 Q2), with
+  `ThemedText`, `ThemedField` (`numeric`; it already turns capitalising and correcting off, which a base64url code
+  needs, and a test now says so), `ThemedButton` (the action filled, "Continue offline" outlined, both full width) and
+  `StatusLine` (the failure and the warning, negative with an icon). The two secrets are bordered boxes in the mono face,
+  selectable and wrapping; their labels lost `toUpperCase()`. `BackHandler` is untouched.
+- Working: the action keeps its label with `ThemedButton`'s spinner over it and blocks the press, and the skip is
+  disabled. The separate `ActivityIndicator` is gone.
+- `+not-found.tsx`: `PushedScreen`, an `AppBar` titled "Not found" (no back), the message in the display role and a quiet
+  "Back to the roster" button that navigates to `/`.
+- `_layout.tsx` boot failure: `ThemedText` title and a negative `StatusLine`, on the scheme's `background` (it was the old
+  `backdrop` alias).
+
+**Differs from the figure**
+
+- The figure's "Working…" line is not in the approved copy: the busy button's spinner stands for it.
+- The wrong-code failure sits under the field as a `StatusLine`, not inside `ThemedField` (it also carries "offline" and
+  "failed", which are not about the code), so the field's own hint stays visible under it.
+- "Not found": `AppBar` without a back draws the Cinzel root title, the figure a Barlow sub-title.
+- The secrets' boxes and the mono face are drawn here, not by a shared component.
+
+**Tests:** the busy check reads `accessibilityState.busy` on the action; the label assertions lost `toUpperCase()`; new:
+the code field leaves capitals and corrections off; the ask face holds the action and the skip and not Continue. The
+not-found route and the boot failure have no test (a test file under `src/app` would become a route; the boot failure is
+inside `RootLayout`). `npm run verify` green.
+
+**Seen on the emulator (dark, 2026-12-14):** "Not found" (an unmatched deep link): the Cinzel bar title, the message and the
+quiet "Back to the roster", which led to the Arena roster. The account screen (`/account`, the ask face), at 1× and at 360 dp
+/ 200 % after an app restart: the title wraps, the hint stays visible under the field, the filled "Create an account" and
+the outlined "Continue offline" are full width and scroll with the page. Nothing was pressed or typed. (A first launch
+showed the old bundle: the app has to be force-stopped after Metro starts.)
+
+**Not checked:** the secrets face and the error and busy states (they need an account to be created), the boot failure
+(needs a failing database or font), light, TalkBack, the gate in front of the roster on a fresh install.
+
+### Parere di Fable (advisor) — step 15
+
+- Before: check `ThemedField`'s capitalising and the `testID` on the input; no pinned action on the gate; the gate is
+  outside the `Stack`; the boot failure must not depend on what failed; keep the testIDs and `selectable`; no new copy
+  ("Working…"); `Link asChild` for the route; leave the old components for the last group. Done.
+- Closing: not asked for yet.
