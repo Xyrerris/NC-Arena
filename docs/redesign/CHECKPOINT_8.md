@@ -843,3 +843,44 @@ a plan the offers cannot reach); TalkBack.
   `planner-target`); roles for the plan lines in `plannerUiState`, not string matching in the component; Close stays in the
   footer and is logged as a difference; look at the emulator before "commit?". All done except the emulator.
 - Closing for part 2 (not asked at the time): the committed `BatchSheet` was read after the commit and needs no change.
+
+## Step 14, part 4 — Sheets: the avatar lookup and "Turn on real purchases?" (built 2026-12-14, commit `befe347`)
+
+**What changed**
+
+- **Avatar (`ViewerAvatarSection`):** the lookup that used to open under "Save avatar" is one `Sheet` for as long as it
+  runs (checking, the question, the two failures), so it does not remount between the question and its answer.
+  - **The question:** title "Is this you?", the identity in the body, footer with the one filled action "Yes, this is me"
+    and "Change" as text.
+  - **Could not check:** title "Could not check the address", the message, and "Save without checking" as a secondary
+    choice with a new "Cancel" as text. No filled action: nothing there is the recommended path.
+  - **Checking, and no avatar at that address:** title "Checking the address", the live line or the negative message, and
+    a header Close.
+  - Every way out (scrim, back, Close, Change, Cancel) is `form.onCancel`, which drops the in-flight lookup and keeps the
+    field. What stays on the page: the format error, "Saved", and the store refusal (`failed`).
+- **Keystore (`KeystoreSection`):** "Turn on real purchases?" is a `Sheet`: the warning in negative text in the body, "Yes,
+  turn them on" as a `danger` button (red text, it arms paying and does not pay) and "Cancel" as text. `onMode('live')` is
+  reachable only from that button; the scrim and back leave the mode off.
+- `SheetActions` takes `stretch` (default true): the unchecked sheet's first action is a secondary choice and keeps its
+  width at 1.5× (the mockup stretches only `.btn-primary` and `.btn-danger`).
+- Planner (advisor's note on part 3): the target text no longer grows, so − and + stay beside it as in the figure.
+
+**Differs from the figure:** the figure draws one title for checking and for both failures; the code has three states
+(checking, not found, could not check) and "Could not check the address" is the unchecked one's, as the figure has it.
+New copy: "Checking the address" (title), "Cancel" (unchecked), "Close". **Wider scope than the title says:** the sheet takes
+all four lookup states, not only "Is this you?". **Mention at "commit?".**
+
+**Tests:** the confirm footer holds the one filled button (Yes, this is me) and Change as text, with no header Close; the
+scrim stores no avatar; a failed lookup has no footer, a header Close and Close drops it; the turn-on sheet's footer holds
+Yes and Cancel and the scrim leaves the mode off. The step 13 test "exactly one filled button while it asks" now looks at
+the sheet's footer. `npm run verify` green: 102 suites and 1659 tests in the app, 77 and 1164 under coverage.
+
+**Not checked:** both sheets on a device (the avatar one is reachable and only reads: Save avatar, then Change, never "Yes,
+this is me"); 1× / 360 dp / 2× / light; the keyboard over the avatar field when the sheet opens; TalkBack.
+
+### Parere di Fable (advisor) — step 14, part 4
+
+- Before: one sheet for the whole lookup, not one per state; map states from the hook (a failed lookup is `unchecked`,
+  `failed` is the store refusing); check the mockup before stretching a secondary in `SheetActions`; `onMode('live')` only
+  from the Yes button; look at the step 13 tests that counted filled buttons. Done.
+- Closing: not asked for yet.
