@@ -93,8 +93,8 @@ export function Catalogue() {
 }
 
 /**
- * The redesign's components, in either scheme. The only place the light one can be seen while it
- * is switched off for the app (docs/redesign/CHECKPOINT_8.md, step 3).
+ * The redesign's components, in either scheme, whatever the OS is set to (docs/redesign/CHECKPOINT_8.md,
+ * step 3): the one place both can be looked at side by side.
  */
 function Redesign() {
   const [scheme, setScheme] = useState<SchemeName>('dark');

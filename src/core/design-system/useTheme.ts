@@ -15,15 +15,15 @@ const THEMES: Record<SchemeName, Theme> = {
 };
 
 /**
- * Forces a scheme on a subtree. For the Catalogue and the tests only: it is how the light scheme
- * is looked at while `LIGHT_SCHEME_ENABLED` keeps it off everywhere else.
+ * Forces a scheme on a subtree. For the Catalogue and the tests only: it is how both schemes are
+ * looked at side by side, whatever the OS is set to.
  */
 const ThemeOverride = createContext<SchemeName | null>(null);
 export const ThemeOverrideProvider = ThemeOverride.Provider;
 
 /**
  * The scheme the OS asks for (CHECKPOINT_5 §1: no in-app switch in this pass), dark when it does
- * not say or while `LIGHT_SCHEME_ENABLED` is off. Components read colour from here: there is no
+ * not say or if `LIGHT_SCHEME_ENABLED` is turned off. Components read colour from here: there is no
  * static `color` any more, and importing one is a lint error.
  */
 export function useTheme(): Theme {

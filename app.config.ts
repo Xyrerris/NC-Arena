@@ -27,9 +27,10 @@ const config: ExpoConfig = {
   // localhost:8081 in a browser) and the bundle fails on `react-native-web`, which ADR-0004
   // excludes on purpose. Declaring the platforms makes the refusal explicit and readable.
   platforms: ['android'],
-  // The design is dark-only (Phase 6 either confirms that or adds a light theme).
-  // 'automatic' would hand the system a choice the design system cannot honour yet.
-  userInterfaceStyle: 'dark',
+  // Both schemes ship (CHECKPOINT_8, step 19): the OS picks, `useTheme` follows it. This is native
+  // configuration, so a change here needs a rebuilt dev client or build to take effect. The
+  // splash below stays dark in both: its image is not drawn for a light background.
+  userInterfaceStyle: 'automatic',
   icon: './assets/images/icon.png',
   android: {
     package: 'com.ncarena.arenascout',

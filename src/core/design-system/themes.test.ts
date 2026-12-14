@@ -156,9 +156,14 @@ describe('the tightest cells of the CHECKPOINT_5 table, pinned', () => {
 });
 
 describe('resolveScheme', () => {
-  it('ships with the light scheme OFF, so no half-migrated screen shows in light', () => {
-    expect(LIGHT_SCHEME_ENABLED).toBe(false);
-    expect(resolveScheme('light')).toBe('dark');
+  it('ships with the light scheme ON, so the OS decides', () => {
+    expect(LIGHT_SCHEME_ENABLED).toBe(true);
+    expect(resolveScheme('light')).toBe('light');
+    expect(resolveScheme('dark')).toBe('dark');
+  });
+
+  it('with the switch off, dark whatever the OS says', () => {
+    expect(resolveScheme('light', false)).toBe('dark');
   });
 
   it('once enabled, follows the OS for light and falls back to dark for anything else', () => {

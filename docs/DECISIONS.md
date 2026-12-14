@@ -3205,3 +3205,23 @@ saving say so. The default price order is unchanged, and the ranking and lot ass
 
 **Not priced.** As in ADR-0046, `standard` excludes the price of the +0 piece and the materials, so
 the saving is an absolute NCG figure against raising from +0, not a percentage.
+
+## ADR-0051 — The light scheme ships: `userInterfaceStyle` is `automatic`
+
+**Status.** Accepted (2026-12-14, the owner's go-ahead for CHECKPOINT_8, step 19). Supersedes the "dark-only"
+reading in ADR-0034's dependency audit and in ARCHITECTURE.md §2.
+
+**Decision.** `app.config.ts` sets `userInterfaceStyle: 'automatic'` and `LIGHT_SCHEME_ENABLED` is `true`, so
+`useTheme()` follows the OS between the two schemes of `themes.ts`; the status bar follows the scheme. The
+static `color` alias, which was the reason to wait, is gone (step 18) and a lint rule keeps it out.
+
+**What it needs.** `userInterfaceStyle` is native configuration, applied to `styles.xml` /`strings.xml` by
+`expo-system-ui` (a declared dependency, as the audit required): an installed dev client or build keeps its old
+value until it is rebuilt. `uiMode` is in the main activity's `configChanges`, so a theme change does not
+recreate the activity (the setup gate's recovery code stays on screen).
+
+**Left dark on purpose.** The splash screen and the adaptive-icon background stay `#07100d` in both modes: the
+splash image is not drawn for a light background. Revisit with a light variant of the image.
+
+**Tests.** jest-expo reports the OS as light, so the native project pins `Appearance.getColorScheme` to dark in
+`jest.setup.native.js`; a test that means light forces it (`ThemeOverrideProvider`, or a `useColorScheme` mock).

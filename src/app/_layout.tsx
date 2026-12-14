@@ -89,6 +89,7 @@ export default function RootLayout() {
   const { success, error } = useArenaMigrations();
   const fonts = useArenaFonts();
   const { fontScale } = useWindowDimensions();
+  const theme = useTheme();
 
   const failure = error ?? fonts.error;
   const ready = failure !== null || (success && fonts.loaded);
@@ -124,7 +125,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        {/* Light icons on the dark scheme, dark icons on the light one. */}
+        <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
         {failure ? (
           <BootFailure message={failure.message} />
         ) : (

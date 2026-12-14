@@ -1082,3 +1082,41 @@ bottom edge.
   rule ids; probes for reject (barrel, `./tokens`) and allow (`useTheme().color`), and rewrite the allow case that
   imported `color`; port nothing from `tokens.test.ts` that `themes.test.ts` lacks; fix the stale prose. Done.
 - Closing: not asked for yet.
+
+## Step 19, the last group, part 4: the light theme is on (built, not committed, not seen on a device)
+
+Built. Picked under "Procedi con la parte 4". ADR-0051 records the decision.
+
+**What changed**
+
+- `LIGHT_SCHEME_ENABLED = true` (`themes.ts`) and `userInterfaceStyle: 'automatic'` (`app.config.ts`): the OS picks the
+  scheme, `useTheme` follows it. The flag stays as the one switch back to dark-only. `android/` is generated and
+  git-ignored, `expo-system-ui` (which applies the style) is a declared dependency, and `uiMode` is in the main
+  activity's `configChanges`, so a theme change does not recreate the activity and cannot reset the setup gate's latch
+  (the recovery code stays on screen).
+- The status bar follows the scheme (`_layout.tsx`: light icons on dark, dark icons on light) instead of a fixed `light`.
+- **Splash and adaptive icon stay dark in both modes (`#07100d`)**: the splash image is not drawn for a light background.
+  A light variant of the image is a follow-up if the owner wants one (the plugin accepts a `dark` key, so the change is
+  the other way round: a light default and the dark one under `dark`).
+- No other dark-only value was found: no hex or `rgba` outside `themes.ts`, no `Appearance` use; platform defaults
+  (`ActivityIndicator`, cursor) are already given theme colours.
+- **Tests:** jest-expo reports the OS as `light`, so flipping the flag moved about fifteen native tests into light. The
+  native project now pins the OS scheme to dark (`jest.setup.native.js`, a mock of `useColorScheme`, wired in
+  `jest.config.js`); a test that means light changes the mock. `useTheme.test.tsx` was rewritten (light follows the OS;
+  dark, and "unspecified", give dark; dark by default under test); the old `spyOn(ReactNative, 'useColorScheme')` had
+  never taken effect, it only looked right because the default was light. `themes.test.ts` now asserts light ON and the
+  `false` branch of `resolveScheme`.
+- 1616 tests in the app, 1146 under coverage. `npm run verify` green; `check:rules` 20, 23, 7.
+
+**Seen in light:** **nothing.** The installed dev client has `userInterfaceStyle: 'dark'` baked in, so the emulator stays
+dark whatever the JS says; only the Catalogue's override shows light, and it is not logged as "seen". The change needs a
+rebuilt dev client (`expo run:android` on `emulator-5554` only, the owner's phone is attached) or an EAS build, then a
+look at every screen in light: roster, collection, upgrade, player detail and form, the picker, "You" and its pages,
+every sheet, the account gate, Not found, TalkBack contrast.
+
+### Parere di Fable (advisor) — step 19
+
+- Before: check that `android/` is generated and `uiMode` is in `configChanges` (the recovery code must survive a theme
+  change); flip the flag first and run both Jest projects to see what moves; pin dark in tests rather than rely on the
+  default; status bar from `useTheme().name`; decide the splash and say so; ADR line; stop before the rebuild. Done.
+- Closing: not asked for yet.

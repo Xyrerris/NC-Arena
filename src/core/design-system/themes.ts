@@ -146,11 +146,11 @@ export type SchemeName = keyof typeof colorSchemes;
 export const DEFAULT_SCHEME: SchemeName = 'dark';
 
 /**
- * The light scheme is still OFF: the alias it waited for is gone (CHECKPOINT_8, step 18), and what
- * is left is to look at every screen in it. It is flipped in the same commit as
- * `userInterfaceStyle: 'automatic'` in `app.config.ts`.
+ * The light scheme is ON (CHECKPOINT_8, step 19): the static alias it waited for is gone, and
+ * `userInterfaceStyle: 'automatic'` in `app.config.ts` lets the OS ask for it. The flag stays as the
+ * one switch back to dark-only should a screen turn out wrong in light.
  */
-export const LIGHT_SCHEME_ENABLED = false;
+export const LIGHT_SCHEME_ENABLED = true;
 
 /** Pure, so it is testable without react-native: the OS value in, a scheme name out. */
 export const resolveScheme = (
