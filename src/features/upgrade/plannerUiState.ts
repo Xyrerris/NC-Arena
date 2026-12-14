@@ -84,25 +84,49 @@ export const pieceLine = (candidate: PlannablePiece): string =>
 export const clampTarget = (level: number, from: number, max: number): number =>
   Math.min(max, Math.max(from + 1, level));
 
-/** The sentences of a plan, in the order they are read. */
-export const planLines = (plan: UpgradePlan): readonly string[] => {
-  const lines: string[] = [];
-  lines.push(
-    plan.neededExp === 0
-      ? words.planNothingToBuy
-      : words.planNeed(formatNcg(plan.neededExp / 1e9), plan.from, plan.to),
-  );
+/** How a sentence of the plan is set: what to buy, the total, a side note, or a problem. */
+export type PlanRole = 'body' | 'total' | 'caption' | 'negative';
+
+export interface PlanSentence {
+  readonly text: string;
+  readonly role: PlanRole;
+}
+
+/** The sentences of a plan, in the order they are read, each with its role. */
+export const planSentences = (plan: UpgradePlan): readonly PlanSentence[] => {
+  const lines: PlanSentence[] = [];
+  lines.push({
+    text:
+      plan.neededExp === 0
+        ? words.planNothingToBuy
+        : words.planNeed(formatNcg(plan.neededExp / 1e9), plan.from, plan.to),
+    role: 'caption',
+  });
   if (plan.picks.length > 0) {
-    lines.push(words.planBuy(plan.picks.length, formatNcg(plan.materialNcg)));
+    lines.push({
+      text: words.planBuy(plan.picks.length, formatNcg(plan.materialNcg)),
+      role: 'body',
+    });
   }
-  lines.push(
-    plan.upgradeNcg === null
-      ? words.planUpgradeUnknown
-      : words.planUpgradeCost(formatNcg(plan.upgradeNcg)),
-  );
-  if (plan.total !== null) lines.push(words.planTotal(formatNcg(plan.total)));
-  if (plan.picks.length > 0) lines.push(words.planActions(plan.actions));
-  if (plan.shortfall > 0) lines.push(words.planShortfall(formatNcg(plan.shortfall / 1e9)));
-  else if (plan.surplus > 0) lines.push(words.planSurplus(formatNcg(plan.surplus / 1e9)));
+  lines.push({
+    text:
+      plan.upgradeNcg === null
+        ? words.planUpgradeUnknown
+        : words.planUpgradeCost(formatNcg(plan.upgradeNcg)),
+    role: 'caption',
+  });
+  if (plan.total !== null) {
+    lines.push({ text: words.planTotal(formatNcg(plan.total)), role: 'total' });
+  }
+  if (plan.picks.length > 0) lines.push({ text: words.planActions(plan.actions), role: 'caption' });
+  if (plan.shortfall > 0) {
+    lines.push({ text: words.planShortfall(formatNcg(plan.shortfall / 1e9)), role: 'negative' });
+  } else if (plan.surplus > 0) {
+    lines.push({ text: words.planSurplus(formatNcg(plan.surplus / 1e9)), role: 'caption' });
+  }
   return lines;
 };
+
+/** The same sentences as plain text. */
+export const planLines = (plan: UpgradePlan): readonly string[] =>
+  planSentences(plan).map((sentence) => sentence.text);

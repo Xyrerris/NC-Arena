@@ -4,7 +4,7 @@
  * The sheets and the market are fakes the test controls.
  */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -405,7 +405,7 @@ describe('UpgradeScreen', () => {
       expect(text('upgrade-bar-title')).toBe('1 piece selected · 6 NCG');
     });
 
-    it('folds the list once a piece is chosen, and CHANGE opens it again', async () => {
+    it('folds the list once a piece is chosen, and Change opens it again', async () => {
       withAvatar();
       inventory = bag([SWORD, { ...SWORD, tradableId: 'other', hasSkill: true }]);
       await mount();
@@ -421,6 +421,38 @@ describe('UpgradeScreen', () => {
       await press('planner-change');
 
       expect(screen.getByTestId('planner-piece-other')).toBeTruthy();
+    });
+
+    it('pins the select action with Close beside it once there is a plan, and not before', async () => {
+      withAvatar();
+      inventory = bag([SWORD]);
+      await mount();
+      await press('upgrade-find');
+      await press('upgrade-plan');
+      await act(async () => {});
+
+      // Choosing a piece: no footer, the header carries Close.
+      expect(screen.queryByTestId('planner-sheet-footer')).toBeNull();
+      expect(screen.getAllByTestId('planner-close')).toHaveLength(1);
+
+      await press('planner-piece-my-sword');
+
+      const footer = within(screen.getByTestId('planner-sheet-footer'));
+      expect(footer.getByTestId('planner-select')).toBeTruthy();
+      expect(footer.getByTestId('planner-close')).toBeTruthy();
+      expect(screen.getAllByTestId('planner-close')).toHaveLength(1);
+      // The lowest target is the piece's level + 1: the minus is disabled there.
+      expect(screen.getByTestId('planner-lower').props.accessibilityState.disabled).toBe(true);
+    });
+
+    it('has no footer when the bag cannot be read', async () => {
+      await mount();
+      await press('upgrade-find');
+      await press('upgrade-plan');
+      await act(async () => {});
+
+      expect(screen.queryByTestId('planner-sheet-footer')).toBeNull();
+      expect(screen.getByTestId('planner-close')).toBeTruthy();
     });
 
     it('filters the pieces by slot', async () => {

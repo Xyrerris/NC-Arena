@@ -6,7 +6,14 @@ import {
 } from '@/core/collection';
 import type { HeldEquipment } from '@/core/common';
 
-import { clampTarget, pieceLine, piecesInSlot, planLines, plannablePieces } from './plannerUiState';
+import {
+  clampTarget,
+  pieceLine,
+  piecesInSlot,
+  planLines,
+  planSentences,
+  plannablePieces,
+} from './plannerUiState';
 
 const EQUIPMENT = [
   'id,_name,item_sub_type,grade,elemental_type,exp',
@@ -157,6 +164,21 @@ describe('planLines', () => {
       '1 upgrade action (50 pieces at most each).',
       '1,12 Gexp would be left over.',
     ]);
+  });
+
+  it('gives each sentence a role: the total strong, a shortfall a problem, the rest side notes', () => {
+    const picks = [{}] as unknown as UpgradePlan['picks'];
+    const roles = (plan: UpgradePlan): string[] => planSentences(plan).map((s) => s.role);
+
+    expect(roles({ ...base, picks, materialNcg: 5, actions: 1, surplus: 1_000_000_000 })).toEqual([
+      'caption',
+      'body',
+      'caption',
+      'total',
+      'caption',
+      'caption',
+    ]);
+    expect(roles({ ...base, shortfall: 1_000_000_000 }).at(-1)).toBe('negative');
   });
 
   it('says when the offers fall short, and when the upgrade cost is not known', () => {
