@@ -33,12 +33,12 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 
 ## What comes next (the owner has not chosen the order; ask)
 
-1. **Finish the sheets and the planner (step 14, part 4)**, each with its own "commit?" (the money path): **3**
-   the planner (`PlannerSheet`, three figures); **4** the two inline confirmations
-   (the avatar's "Is this you?", "Turn on real purchases?") into sheets. `Sheet`, `SheetFooter` and `SheetActions` are
-   built and used by Market, Offer and the purchase card; the log's step 14, part 1, has what is decided (no header
-   Close with a footer; the "not available yet" note is gone) and what is open: purchase-bar option B (a new balance
-   read in the batch sheet: ask) and what is pinned after an unknown outcome ("Buy for real" returns: ask).
+1. **Finish the sheets (step 14, part 4)**, with its own "commit?": the two inline confirmations (the avatar's "Is this
+   you?", "Turn on real purchases?") move into sheets; the step 13 tests on the inline versions change with them.
+   `Sheet`, `SheetFooter` and `SheetActions` are built and used by Market, Offer, the purchase card, the batch and the
+   planner; the log's step 14 has what is decided (no header Close with a footer, Close kept beside the pinned action;
+   the "not available yet" note is gone) and what is open: purchase-bar option B (a new balance read in the batch
+   sheet: ask) and what is pinned after an unknown outcome ("Buy for real" returns: ask).
 2. **Look at what part 1 and step 13 left unseen on a device:** the purchase card and listings (needs a piece with
    offers; read only, never press try, buy or confirm), the Catalogue's pinned-sheet sample, the keyboard over a
    sheet's passphrase field, the file picker after the backup dialog closes, TalkBack.
