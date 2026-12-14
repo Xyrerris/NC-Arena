@@ -8,7 +8,15 @@
  */
 
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 import { createCipheriv, pbkdf2Sync, randomBytes } from 'node:crypto';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -455,6 +463,25 @@ describe('KeystoreSection', () => {
         await press('purchase-mode-cancel');
         expect(mode).toBeNull();
         expect(screen.queryByTestId('purchase-mode-confirm')).toBeNull();
+      });
+
+      it('asks in a sheet, and leaves real purchases off when it is dismissed from the scrim', async () => {
+        await render(<KeystoreSection liveBuilt />, { wrapper: wrapper() });
+
+        await press('purchase-mode-on');
+
+        const footer = within(screen.getByTestId('purchase-mode-sheet-footer'));
+        expect(footer.getByTestId('purchase-mode-yes')).toBeTruthy();
+        expect(footer.getByTestId('purchase-mode-cancel')).toBeTruthy();
+
+        await act(async () => {
+          fireEvent.press(
+            screen.getByTestId('purchase-mode-sheet-scrim', { includeHiddenElements: true }),
+          );
+        });
+
+        expect(screen.queryByTestId('purchase-mode-sheet')).toBeNull();
+        expect(mode).toBeNull();
       });
 
       it('turns them on only after the confirmation, and off again at once', async () => {

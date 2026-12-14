@@ -56,11 +56,20 @@ export function SheetFooter({ children }: { children: ReactNode }) {
  * centred at 1×; from 1.5× the filled action takes the whole width and the way out goes under it
  * (CHECKPOINT_7, Q2).
  */
-export function SheetActions({ primary, way }: { primary: ReactNode; way: ReactNode }) {
+export function SheetActions({
+  primary,
+  way,
+  stretch = true,
+}: {
+  primary: ReactNode;
+  way: ReactNode;
+  /** False where the first action is not the filled one (a secondary choice): it keeps its width. */
+  stretch?: boolean;
+}) {
   const { fontScale } = useWindowDimensions();
   return (
     <View style={styles.actions} testID="sheet-actions">
-      {fontScale >= STACK_FONT_SCALE ? (
+      {stretch && fontScale >= STACK_FONT_SCALE ? (
         <View style={styles.fullWidth} testID="sheet-actions-primary">
           {primary}
         </View>

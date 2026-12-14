@@ -35,6 +35,8 @@ export const MODE_NOTE =
 export const MODE_ON_LINE = 'Real purchases: ON. A purchase spends NCG from your account.';
 export const MODE_OFF_LINE = 'Real purchases: OFF. A purchase is a dry run and nothing is sent.';
 export const MODE_TURN_ON = 'Turn on real purchases';
+/** The sheet that asks before arming real purchases. */
+export const MODE_SHEET_TITLE = 'Turn on real purchases?';
 export const MODE_TURN_OFF = 'Turn off real purchases';
 export const MODE_CONFIRM_ON = 'Yes, turn them on';
 export const MODE_CANCEL = 'Cancel';

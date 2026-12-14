@@ -10,6 +10,8 @@ import { StyleSheet, View } from 'react-native';
 import {
   FilterChip,
   PageSection,
+  Sheet,
+  SheetActions,
   StatusLine,
   ThemedButton,
   ThemedField,
@@ -23,6 +25,7 @@ import {
   ADDRESS_PLACEHOLDER,
   CANCEL_LABEL,
   CHECKING_NOTE,
+  CHECKING_TITLE,
   CHOOSE_VIEWER_LABEL,
   CONFIRM_LABEL,
   CONFIRM_QUESTION,
@@ -34,6 +37,9 @@ import {
   SAVE_LABEL,
   SAVE_UNCHECKED_LABEL,
   SECTION_HINT,
+  SHEET_CLOSE_LABEL,
+  UNCHECKED_CANCEL_LABEL,
+  UNCHECKED_TITLE,
   describeAvatar,
   describeIdentity,
 } from './viewerAvatarUiState';
@@ -95,8 +101,8 @@ export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps
         testID="viewer-avatar-address"
       />
 
-      {/* The page's one filled action. The confirmation below stays inline and secondary until
-          the sheets step moves it, so there is never a second filled button. */}
+      {/* The page's one filled action. The lookup's question and answers open in a sheet, whose
+          own pinned action is the one filled button while it is up. */}
       <View style={styles.action}>
         <ThemedButton
           label={SAVE_LABEL}
@@ -106,56 +112,96 @@ export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps
         />
       </View>
 
-      {state.kind === 'checking' ? (
-        <StatusLine live testID="viewer-avatar-checking">
-          {CHECKING_NOTE}
-        </StatusLine>
-      ) : null}
-
-      {state.kind === 'confirm' ? (
-        <View style={styles.confirm} testID="viewer-avatar-confirm">
-          <ThemedText variant="bodySmall" tone="muted">
-            {CONFIRM_QUESTION}
-          </ThemedText>
-          <ThemedText variant="bodyMedium" tone="strong" testID="viewer-avatar-identity">
-            {describeIdentity(state.identity)}
-          </ThemedText>
-          <View style={styles.row}>
-            <ThemedButton
-              label={CONFIRM_LABEL}
-              variant="secondary"
-              onPress={form.onConfirm}
-              testID="viewer-avatar-confirm-yes"
-            />
-            <ThemedButton
-              label={CANCEL_LABEL}
-              variant="quiet"
-              onPress={form.onCancel}
-              testID="viewer-avatar-confirm-no"
-            />
-          </View>
-        </View>
-      ) : null}
-
-      {state.kind === 'unchecked' ? (
-        <View style={styles.confirm}>
-          <StatusLine testID="viewer-avatar-unchecked">{state.message}</StatusLine>
-          <View style={styles.row}>
-            <ThemedButton
-              label={SAVE_UNCHECKED_LABEL}
-              variant="secondary"
-              onPress={form.onSaveUnchecked}
-              testID="viewer-avatar-save-unchecked"
-            />
-          </View>
-        </View>
+      {state.kind === 'checking' ||
+      state.kind === 'confirm' ||
+      state.kind === 'unchecked' ||
+      state.kind === 'notFound' ? (
+        // One sheet for the whole lookup, so it does not remount between the question and its answer.
+        // Every way out (scrim, back, Close, Change, Cancel) drops the lookup and keeps the field.
+        <Sheet
+          title={
+            state.kind === 'confirm'
+              ? CONFIRM_QUESTION
+              : state.kind === 'unchecked'
+                ? UNCHECKED_TITLE
+                : CHECKING_TITLE
+          }
+          onClose={form.onCancel}
+          testID={state.kind === 'confirm' ? 'viewer-avatar-confirm' : 'viewer-avatar-sheet'}
+          {...(state.kind === 'confirm'
+            ? {
+                footer: (
+                  <SheetActions
+                    primary={
+                      <ThemedButton
+                        label={CONFIRM_LABEL}
+                        onPress={form.onConfirm}
+                        testID="viewer-avatar-confirm-yes"
+                      />
+                    }
+                    way={
+                      <ThemedButton
+                        label={CANCEL_LABEL}
+                        variant="quiet"
+                        onPress={form.onCancel}
+                        testID="viewer-avatar-confirm-no"
+                      />
+                    }
+                  />
+                ),
+              }
+            : state.kind === 'unchecked'
+              ? {
+                  // No filled action: nothing here is the recommended path.
+                  footer: (
+                    <SheetActions
+                      stretch={false}
+                      primary={
+                        <ThemedButton
+                          label={SAVE_UNCHECKED_LABEL}
+                          variant="secondary"
+                          onPress={form.onSaveUnchecked}
+                          testID="viewer-avatar-save-unchecked"
+                        />
+                      }
+                      way={
+                        <ThemedButton
+                          label={UNCHECKED_CANCEL_LABEL}
+                          variant="quiet"
+                          onPress={form.onCancel}
+                          testID="viewer-avatar-unchecked-cancel"
+                        />
+                      }
+                    />
+                  ),
+                }
+              : {
+                  close: { label: SHEET_CLOSE_LABEL, testID: 'viewer-avatar-sheet-close' },
+                })}
+        >
+          {state.kind === 'checking' ? (
+            <StatusLine live testID="viewer-avatar-checking">
+              {CHECKING_NOTE}
+            </StatusLine>
+          ) : state.kind === 'confirm' ? (
+            <ThemedText variant="bodyMedium" tone="strong" testID="viewer-avatar-identity">
+              {describeIdentity(state.identity)}
+            </ThemedText>
+          ) : state.kind === 'unchecked' ? (
+            <StatusLine testID="viewer-avatar-unchecked">{state.message}</StatusLine>
+          ) : (
+            <StatusLine kind="negative" live testID="viewer-avatar-error">
+              {state.message}
+            </StatusLine>
+          )}
+        </Sheet>
       ) : null}
 
       {state.kind === 'saved' ? (
         <StatusLine kind="accent" live testID="viewer-avatar-note">
           {SAVED_NOTE}
         </StatusLine>
-      ) : state.kind === 'failed' || state.kind === 'notFound' ? (
+      ) : state.kind === 'failed' ? (
         <StatusLine kind="negative" live testID="viewer-avatar-error">
           {state.message}
         </StatusLine>

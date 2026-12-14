@@ -13,6 +13,8 @@ import { StyleSheet, View } from 'react-native';
 
 import {
   PageSection,
+  Sheet,
+  SheetActions,
   StatusLine,
   ThemedButton,
   ThemedField,
@@ -36,6 +38,7 @@ import {
   MODE_NOTE,
   MODE_OFF_LINE,
   MODE_ON_LINE,
+  MODE_SHEET_TITLE,
   MODE_TURN_OFF,
   MODE_TURN_ON,
   MODE_WARNING,
@@ -157,28 +160,6 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
                     testID="purchase-mode-off"
                   />
                 </View>
-              ) : confirmingMode ? (
-                <View style={styles.group} testID="purchase-mode-confirm">
-                  <StatusLine kind="negative">{MODE_WARNING}</StatusLine>
-                  <View style={styles.row}>
-                    {/* Inline and secondary until the sheets step: this page has no filled action. */}
-                    <ThemedButton
-                      label={MODE_CONFIRM_ON}
-                      variant="secondary"
-                      onPress={() => {
-                        setConfirmingMode(false);
-                        purchase.onMode('live');
-                      }}
-                      testID="purchase-mode-yes"
-                    />
-                    <ThemedButton
-                      label={MODE_CANCEL}
-                      variant="quiet"
-                      onPress={() => setConfirmingMode(false)}
-                      testID="purchase-mode-cancel"
-                    />
-                  </View>
-                </View>
               ) : (
                 <View style={styles.row}>
                   <ThemedButton
@@ -189,6 +170,42 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
                   />
                 </View>
               )}
+              {confirmingMode && purchase.mode !== 'live' ? (
+                // It arms paying, it does not pay: "Yes" is red text, not the filled action. The only
+                // way to `onMode('live')` is that button.
+                <Sheet
+                  title={MODE_SHEET_TITLE}
+                  onClose={() => setConfirmingMode(false)}
+                  testID="purchase-mode-sheet"
+                  footer={
+                    <SheetActions
+                      primary={
+                        <ThemedButton
+                          label={MODE_CONFIRM_ON}
+                          variant="danger"
+                          onPress={() => {
+                            setConfirmingMode(false);
+                            purchase.onMode('live');
+                          }}
+                          testID="purchase-mode-yes"
+                        />
+                      }
+                      way={
+                        <ThemedButton
+                          label={MODE_CANCEL}
+                          variant="quiet"
+                          onPress={() => setConfirmingMode(false)}
+                          testID="purchase-mode-cancel"
+                        />
+                      }
+                    />
+                  }
+                >
+                  <View testID="purchase-mode-confirm">
+                    <StatusLine kind="negative">{MODE_WARNING}</StatusLine>
+                  </View>
+                </Sheet>
+              ) : null}
             </View>
           )}
 

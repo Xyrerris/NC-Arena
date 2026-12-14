@@ -35,6 +35,11 @@ export const CONFIRM_QUESTION = 'Is this you?';
 export const CONFIRM_LABEL = 'Yes, this is me';
 export const CANCEL_LABEL = 'Change';
 export const SAVE_UNCHECKED_LABEL = 'Save without checking';
+/** The sheet while the address is looked up, and after a lookup that found nobody. */
+export const CHECKING_TITLE = 'Checking the address';
+export const UNCHECKED_TITLE = 'Could not check the address';
+export const UNCHECKED_CANCEL_LABEL = 'Cancel';
+export const SHEET_CLOSE_LABEL = 'Close';
 
 /** `Xyrerris · level 494` — what the user recognises their own avatar by. */
 export const describeIdentity = (identity: AvatarIdentity): string =>

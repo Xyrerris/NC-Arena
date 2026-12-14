@@ -311,7 +311,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   chosen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space[12] },
-  grow: { flexShrink: 1, flexGrow: 1 },
+  // The chosen piece's line wraps; the target text only shrinks, so − and + stay beside it.
+  grow: { flexShrink: 1 },
   piece: {
     minHeight: layout.minTouchTarget,
     justifyContent: 'center',

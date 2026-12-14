@@ -6,7 +6,7 @@
  * fontScale 2, so every render here is also a 200 % font-scale render.
  */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -201,7 +201,7 @@ describe('ViewerAvatarSection', () => {
       expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_NOTE);
     });
 
-    it('has exactly one filled button while it asks, and it is Save avatar', async () => {
+    it('asks in a sheet whose one filled button is Yes, this is me, with Change as text', async () => {
       makeViewer();
       const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
       await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
@@ -210,14 +210,53 @@ describe('ViewerAvatarSection', () => {
       await enter(ADDRESS);
       await save();
 
-      const filled = ['Save avatar', 'Yes, this is me', 'Change'].filter((label) => {
+      const footer = within(screen.getByTestId('viewer-avatar-confirm-footer'));
+      const filled = ['Yes, this is me', 'Change'].filter((label) => {
         const style = Object.assign(
           {},
-          ...[screen.getByText(label).props.style].flat(Infinity).filter(Boolean),
+          ...[footer.getByText(label).props.style].flat(Infinity).filter(Boolean),
         );
         return style.color === colorSchemes.dark.onAccent;
       });
-      expect(filled).toEqual(['Save avatar']);
+      expect(filled).toEqual(['Yes, this is me']);
+      // With a footer pinned the sheet has no header Close.
+      expect(screen.queryByTestId('viewer-avatar-sheet-close')).toBeNull();
+    });
+
+    it('stores nothing when the sheet is dismissed from its scrim', async () => {
+      makeViewer();
+      const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
+      await enter(ADDRESS);
+      await save();
+
+      await act(async () => {
+        fireEvent.press(
+          screen.getByTestId('viewer-avatar-confirm-scrim', { includeHiddenElements: true }),
+        );
+      });
+
+      expect(screen.queryByTestId('viewer-avatar-confirm')).toBeNull();
+      expect(repository.getViewerAvatar()).toBeNull();
+    });
+
+    it('shows no footer for a failed check, only Close, which drops it', async () => {
+      makeViewer();
+      const source = sourceAnswering(Promise.resolve(ok(null)));
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
+      await enter(ADDRESS);
+      await save();
+
+      expect(screen.queryByTestId('viewer-avatar-sheet-footer')).toBeNull();
+
+      await press('viewer-avatar-sheet-close');
+
+      expect(screen.queryByTestId('viewer-avatar-sheet')).toBeNull();
+      expect(repository.getViewerAvatar()).toBeNull();
     });
 
     it('stores nothing when the user says it is not them', async () => {
