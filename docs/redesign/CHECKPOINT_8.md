@@ -1083,7 +1083,7 @@ bottom edge.
   imported `color`; port nothing from `tokens.test.ts` that `themes.test.ts` lacks; fix the stale prose. Done.
 - Closing: not asked for yet.
 
-## Step 19, the last group, part 4: the light theme is on (built, not committed, not seen on a device)
+## Step 19, the last group, part 4: the light theme is on (commit `0092447`, not seen on a device)
 
 Built. Picked under "Procedi con la parte 4". ADR-0051 records the decision.
 

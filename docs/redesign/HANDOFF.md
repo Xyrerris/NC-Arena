@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-14.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 18. This
+**As of 2026-12-14.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 19. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -33,7 +33,7 @@ in the app, 1163 under coverage, backend included.
 | 16   | Last group 1: sections leave the old scaffold                  | `473cc1c`                       |
 | 17   | Last group 2: old components go, ArenaText into ThemedText     | `ca84326`                       |
 | 18   | Last group 3: static `color` removed, lint rule against it     | `12165b1`                       |
-| 19   | Last group 4: light theme on (not seen on a device)            | not committed yet               |
+| 19   | Last group 4: light theme on (not seen on a device)            | `0092447`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
