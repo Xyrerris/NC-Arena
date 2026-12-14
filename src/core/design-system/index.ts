@@ -13,7 +13,6 @@ export { CompareBar, type CompareBarProps } from './CompareBar';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { FormField, type FormFieldProps } from './FormField';
 export { RecordBadge, type RecordBadgeProps } from './RecordBadge';
-export { ScreenScaffold, screenGutter, type ScreenScaffoldProps } from './ScreenScaffold';
 export { SearchField, type SearchFieldProps } from './SearchField';
 export { SegmentedTabs, type SegmentedTab, type SegmentedTabsProps } from './SegmentedTabs';
 export { SortChip, type SortChipProps } from './SortChip';

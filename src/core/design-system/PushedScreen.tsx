@@ -1,7 +1,7 @@
 /**
  * The frame of a screen pushed over the sections, which has no bottom bar: the scheme's
  * background, the top and side insets, and a scroll whose end clears the navigation bar.
- * It takes over `ScreenScaffold`'s place as those screens move.
+ * It took over the old scaffold's place (removed) as the screens moved.
  */
 
 import type { ReactNode } from 'react';

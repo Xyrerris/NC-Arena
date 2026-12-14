@@ -204,7 +204,7 @@ src/
                             No React, no SQLite, no fetch — testable in plain Node.
   core/common/              statFormatter, half-up rounding, Result type.
   core/design-system/       tokens (colour/type/spacing/radii), ArenaText, StatRow,
-                            CompareBar, SortChip, RecordBadge, ScreenScaffold.
+                            CompareBar, SortChip, RecordBadge.
   core/db/                  Drizzle schema, migrations, queries, the single writer.
   core/data/                Repositories, sync orchestration. The only place that knows
                             both the database and the network exist. Also the backup

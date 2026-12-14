@@ -34,7 +34,7 @@ import {
   Icon,
   Meter,
   Notice,
-  ScreenScaffold,
+  PushedScreen,
   SelectableRow,
   SelectionBar,
   ThemedButton,
@@ -83,7 +83,7 @@ export function UpgradeScreen() {
   }
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
+    <PushedScreen>
       <AppBar title={words.title} actions={[you]} />
       <View style={styles.centred} testID="upgrade-sheets-state">
         {loaded.status === 'loading' ? (
@@ -110,7 +110,7 @@ export function UpgradeScreen() {
           </>
         )}
       </View>
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 
@@ -468,7 +468,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
   );
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
+    <PushedScreen>
       <AppBar title={words.title} actions={[you]} />
       <View style={styles.fill}>
         <View style={styles.fill}>
@@ -583,7 +583,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
           />
         )}
       </View>
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 

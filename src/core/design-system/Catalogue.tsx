@@ -49,7 +49,7 @@ import { ArenaText } from './ArenaText';
 import { CompareBar } from './CompareBar';
 import { FormField } from './FormField';
 import { RecordBadge } from './RecordBadge';
-import { ScreenScaffold } from './ScreenScaffold';
+import { PushedScreen } from './PushedScreen';
 import { SearchField } from './SearchField';
 import { SegmentedTabs } from './SegmentedTabs';
 import { SortChip } from './SortChip';
@@ -83,7 +83,7 @@ export function Catalogue() {
   const [tab, setTab] = useState<Tab>('stats');
 
   return (
-    <ScreenScaffold>
+    <PushedScreen>
       <ScrollView contentContainerStyle={styles.content}>
         <Section title="ViewerCard">
           <ViewerCard
@@ -228,7 +228,7 @@ export function Catalogue() {
 
         <Redesign />
       </ScrollView>
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 

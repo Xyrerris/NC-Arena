@@ -29,7 +29,6 @@ import { useArenaMigrations } from '@/core/db/client';
 import {
   StatusLine,
   ThemedText,
-  color,
   layout,
   space,
   useArenaFonts,
@@ -173,11 +172,12 @@ function ArenaGate({ fontScale }: { fontScale: number }) {
 }
 
 function ArenaStack() {
+  const { color: scheme } = useTheme();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: color.backdrop },
+        contentStyle: { backgroundColor: scheme.background },
       }}
     >
       {/* The sections swap with no transition, so the bar under them stays still. */}

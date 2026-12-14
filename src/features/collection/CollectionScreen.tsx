@@ -22,7 +22,7 @@ import {
   Icon,
   Meter,
   Notice,
-  ScreenScaffold,
+  PushedScreen,
   ThemedButton,
   ThemedText,
   UnderlineTabs,
@@ -100,7 +100,7 @@ function SheetGate() {
   }
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
+    <PushedScreen>
       <AppBar title={words.title} actions={[you]} />
       <View style={styles.centred} testID="collection-sheets-state">
         {loaded.status === 'loading' ? (
@@ -125,7 +125,7 @@ function SheetGate() {
           </>
         )}
       </View>
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 
@@ -158,7 +158,7 @@ function CollectionBody({
   const header = <CollectionHeader controller={controller} fold={fold} sampleData={sampleData} />;
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
+    <PushedScreen>
       <AppBar title={words.title} actions={[you]} />
 
       {controller.avatar === null ? (
@@ -210,7 +210,7 @@ function CollectionBody({
           )}
         </>
       )}
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 

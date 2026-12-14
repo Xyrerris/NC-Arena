@@ -29,7 +29,7 @@ import {
   Icon,
   LoadingState,
   STACK_FONT_SCALE,
-  ScreenScaffold,
+  PushedScreen,
   SearchInput,
   SelectedBlock,
   ThemedButton,
@@ -91,7 +91,7 @@ export function RosterScreen() {
   const failure = syncError === null ? null : <SyncFailure message={syncError} onRetry={retry} />;
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
+    <PushedScreen>
       <AppBar
         title={rosterStrings.title}
         season={header?.seasonLabel ?? undefined}
@@ -139,7 +139,7 @@ export function RosterScreen() {
         onRetry={retry}
         onAddPlayer={addPlayer}
       />
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 
