@@ -806,3 +806,40 @@ keyboard covering the pinned Confirm while the passphrase is typed; 2×, 360 dp,
   `close` or `footer` from the state; keep the confirmation's warning and field in the body; map the batch tones in the
   sheet and leave `batchState.ts` alone; check that `StatusLine` keeps the testID on the text; no import of a feature's
   row. Done.
+
+## Step 14, part 3 — Sheets: the planner (built 2026-12-03, commit `812802b`)
+
+**What changed**
+
+- `PlannerSheet` is a `Sheet` now (scrim, fade, Barlow title, scrolling body). Slot chips are `FilterChip`s (the last
+  screen using `SortChip` here), pieces are hairline rows with the accent wash for the chosen one, results are
+  `StatusLine`s: reading in accent, no avatar and "could not be read" negative, "nothing can be raised" and "nothing in
+  this slot" neutral, "Read again" secondary.
+- The target level is two `IconButton`s (48 dp, tonal, minus and plus, disabled at the limits) around "Target level: +N",
+  which wraps instead of clipping. `CountStepper` was not used: it carries its own page gutter and prints a bare number.
+- The plan reads in roles (`planSentences`, new in `plannerUiState.ts`; `planLines` is the same text): the total strong,
+  what to buy in body size, side notes muted, and "the offers fall … short" negative with its icon.
+- **Pinned footer:** from the moment there is a plan, "Select these pieces" is pinned (disabled when the plan has no pieces
+  to select, as before) with Close beside it as text. Before a plan, and in the reading, no-avatar, failed and none states,
+  nothing is pinned and the header carries Close.
+- Labels in sentence case: Close, Read again, Change, Select these pieces. `plannerLower` / `plannerHigher` (the
+  "−" and "+" labels) were dead after the icons and are removed.
+
+**Differs from the figure:** the figure draws "Select these pieces" alone in the footer. With the sheet's rule (no header
+Close while a footer is pinned) that would leave no Close control at all, and the scrim is hidden from a screen reader,
+so Close stays beside it as text, as in the batch and the purchase card. **Mention at "commit?".**
+
+**Tests:** `planSentences` roles; no footer and a header Close before a piece is chosen; after it, `planner-sheet-footer`
+holds select and Close with exactly one `planner-close`, and the minus is disabled at level + 1; no footer when the bag
+cannot be read. `npm run verify` green: 102 suites and 1656 tests in the app, 77 and 1164 under coverage.
+
+**Not checked:** the planner on a device (the emulator was off; unlike the purchase sheets it buys nothing and can be looked
+at: Upgrade, Find, Plan) at 1×, at 360 dp / 200 %, in light; the select action disabled with a shortfall (no test arranges
+a plan the offers cannot reach); TalkBack.
+
+### Parere di Fable (advisor) — step 14, part 3
+
+- Before: choose `close` or `footer` from the state, as in the batch; no `CountStepper` (gutter, bare number, breaks
+  `planner-target`); roles for the plan lines in `plannerUiState`, not string matching in the component; Close stays in the
+  footer and is logged as a difference; look at the emulator before "commit?". All done except the emulator.
+- Closing for part 2 (not asked at the time): the committed `BatchSheet` was read after the commit and needs no change.
