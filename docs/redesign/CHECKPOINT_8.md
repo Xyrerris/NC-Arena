@@ -884,3 +884,24 @@ this is me"); 1× / 360 dp / 2× / light; the keyboard over the avatar field whe
   `failed` is the store refusing); check the mockup before stretching a secondary in `SheetActions`; `onMode('live')` only
   from the Yes button; look at the step 13 tests that counted filled buttons. Done.
 - Closing: not asked for yet.
+
+### Seen on the emulator after step 14 (2026-12-14, dark, `LIVE_SENDING_BUILT` false)
+
+Galaxy S22 Ultra; Metro and the emulator started for the look, Metro stopped after. Nothing that spends or stores was
+pressed: "Yes, this is me" never, "Select these pieces" never.
+
+- **Avatar sheet, 1×:** "Save avatar" opens "Is this you?" over a scrim, the identity in the body ("Xyrerris · level
+  509"), "Yes, this is me" as the one filled action and "Change" as text beside it, no header Close. "Change" closes the
+  sheet and the field keeps its address.
+- **Avatar sheet, 360 dp / 200 % (app restarted after the font change):** hairline over the footer, "Yes, this is me" the
+  full width, "Change" under it, nothing clipped.
+- **Planner, 360 dp / 200 %, read of 78 items:** choosing a piece has Close in the header, no footer, wrapped slot chips
+  and hairline rows. With "Ultimate Ring +2" chosen: "Change" under the piece line, − and + beside "Target level: +3",
+  the plan's lines (muted notes, the total in body size, the shortfall in red with its icon), and the pinned footer with
+  "Select these pieces" disabled across the width and Close as text under it. This is the shortfall case.
+- **Found while looking:** a font scale changed while the app is running is not picked up by `useWindowDimensions` (the
+  footer pair stayed unstacked until the app was restarted). Not a defect of the sheet: restart the app after changing it.
+  Also, at 360 dp the last planner row sits under the home indicator until it is scrolled.
+- **Not reached:** the "Turn on real purchases?" sheet (the build cannot send, so the button is not shown), the purchase
+  card, the batch sheet, the Market and Offer sheets with a real card (need a piece with offers and real purchases on),
+  light scheme, the keyboard over the avatar field, TalkBack.
