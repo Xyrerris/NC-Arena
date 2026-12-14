@@ -1039,7 +1039,7 @@ numeric text section, the scheme button and the samples) as before. **Not checke
   direction into the log. Done.
 - Closing: not asked for yet.
 
-## Step 18, the last group, part 3: the static `color` goes, and a lint rule keeps it out (built, not committed)
+## Step 18, the last group, part 3: the static `color` goes, and a lint rule keeps it out (commit `12165b1`)
 
 Built. Picked under "Procedi con la parte 3".
 
