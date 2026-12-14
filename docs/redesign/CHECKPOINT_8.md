@@ -906,9 +906,9 @@ pressed: "Yes, this is me" never, "Select these pieces" never.
   card, the batch sheet, the Market and Offer sheets with a real card (need a piece with offers and real purchases on),
   light scheme, the keyboard over the avatar field, TalkBack.
 
-## Step 15, the account gate, the boot failure and "Not found"
+## Step 15, the account gate, the boot failure and "Not found" (commit `0362dfe`)
 
-Built, not committed. Picked from "What comes next" item 3 under "procedi con il resto"; the owner can redirect.
+Built. Picked from "What comes next" item 3 under "procedi con il resto"; the owner can redirect.
 
 **What changed**
 

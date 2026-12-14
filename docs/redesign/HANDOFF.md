@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 14, part 4. This
+**As of 2026-12-02.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 15. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -9,7 +9,7 @@ step, each with what changed, what differs from the mockup, what was seen on the
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
 `CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–13 and step 14 (sheets, parts 1–4) (sheets) are built, committed and pushed.** `npm run verify` is green: 1651 tests
+implementation, is in progress: steps 1–13, step 14 (sheets, parts 1–4) and step 15 (account gate, boot failure, Not found) are built, committed and pushed.** `npm run verify` is green: 1651 tests
 in the app, 1163 under coverage, backend included.
 
 | Step | What                                                           | Commit (code)                   |
@@ -29,19 +29,20 @@ in the app, 1163 under coverage, backend included.
 | 14.2 | Sheets: the batch sheet                                        | `ecd2f07`                       |
 | 14.3 | Sheets: the planner                                            | `812802b`                       |
 | 14.4 | Sheets: avatar lookup, "Turn on real purchases?"               | `befe347`                       |
+| 15   | Account gate, boot failure, Not found                          | `0362dfe`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
 ## What comes next (the owner has not chosen the order; ask)
 
 1. **Step 14 is built.** What is open from it: purchase-bar option B (a new balance read in the batch sheet: ask) and
-   what is pinned after an unknown outcome ("Buy for real" returns: ask). Then the account gate, the Upgrade alternate and
+   what is pinned after an unknown outcome ("Buy for real" returns: ask). Then the Upgrade alternate and
    the last group (light theme, colour alias switch, removal of the old `Arena*` components and `FormField`).
 2. **Look at what part 1 and step 13 left unseen on a device:** the purchase card and listings (needs a piece with
    offers; read only, never press try, buy or confirm), the Catalogue's pinned-sheet sample, the keyboard over a
    sheet's passphrase field, the file picker after the backup dialog closes, TalkBack.
-3. **The account gate** (`AccountSetupScreen`: ask, error, secrets), the boot failure, not found, the remaining
-   notices (mockup section 9).
+3. **Step 15 is built** (gate, boot failure, Not found). Unseen on a device: the secrets face, the error and busy states,
+   the boot failure. The remaining notices of mockup section 9 may already be done in steps 10 and 11: check the log.
 4. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
    is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1.
 5. **The last group:** light theme on (`userInterfaceStyle: 'automatic'` in `app.config.ts`, a documented build-config
