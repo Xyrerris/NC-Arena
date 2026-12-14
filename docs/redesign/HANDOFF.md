@@ -33,7 +33,7 @@ in the app, 1163 under coverage, backend included.
 | 16   | Last group 1: sections leave the old scaffold                  | `473cc1c`                       |
 | 17   | Last group 2: old components go, ArenaText into ThemedText     | `ca84326`                       |
 | 18   | Last group 3: static `color` removed, lint rule against it     | `12165b1`                       |
-| 19   | Last group 4: light theme on (not seen on a device)            | `0092447`                       |
+| 19   | Last group 4: light theme on (seen on the emulator, see log)   | `0092447`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 

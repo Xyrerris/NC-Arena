@@ -1114,6 +1114,35 @@ rebuilt dev client (`expo run:android` on `emulator-5554` only, the owner's phon
 look at every screen in light: roster, collection, upgrade, player detail and form, the picker, "You" and its pages,
 every sheet, the account gate, Not found, TalkBack contrast.
 
+### Seen in light on the emulator (2026-12-14, `emulator-5554`, `cmd uimode night no`, 1×)
+
+Rebuilt locally (`expo prebuild` then Gradle `assembleDebug`, x86_64) and installed on the emulator only. Seen, light:
+the account gate's ask face (Cinzel title, outlined field, filled green "Create an account", outlined "Continue offline",
+dark status-bar icons), the empty roster (bar, "Who are you?", outlined search, selected "Rank" chip, empty state, the
+section bar with its selected pill), Collection (empty state and "Open You"), Upgrade (text, filled "Find material",
+selected "Grade 7 on" chip, the "Ceilings and bargains · default" row with "Edit"), "You" (four nav rows), Not found, and
+the Catalogue (its numeric text in light; its Redesign sample stays dark on purpose, it is forced by its own button).
+Nothing looked wrong: no dark island, no unreadable text, status-bar icons follow the scheme.
+
+**Not seen in light:** the secrets face and error/busy states of the gate, the boot failure, player detail and the form
+(the roster is empty after the reinstall), the picker, the three "You" pages, every sheet and dialog (the Catalogue's
+samples only in dark), TalkBack, the keyboard. The splash is dark by choice.
+
+**What it took, so the next build is quicker**
+
+- `expo prebuild` clears and recreates `android/` (git-ignored): it loses `android/local.properties`, so write
+  `sdk.dir=C:/Users/<user>/AppData/Local/Android/Sdk` again before Gradle.
+- Build only `x86_64` for the emulator (`-PreactNativeArchitectures=x86_64`); the emulator's primary ABI is x86_64 and an
+  arm64-only APK crashes in SoLoader (`libreactnative.so` not found).
+- **`expo-sqlite` had no `x86_64` library in the app** (the app crashed with `libexpo-sqlite.so not found`; only an
+  `arm64-v8a` copy came from a prebuilt artifact). Adding it to `expo.autolinking.android.buildFromSource` in
+  `package.json` fixed it. **That edit is uncommitted: keep it only if the owner wants x86_64 builds from source** (it is
+  also what an x86_64 build needs; EAS arm64 builds do not care).
+- `adb install -r` over an install of another ABI keeps the old ABI and crashes; the app had to be **uninstalled** (the
+  owner agreed; its local data on the emulator went with it, and the owner re-entered their recovery code).
+- Metro must be up before the first launch, or the app reports "Unable to load script".
+- Emulator theme set back to `auto`; Metro and the app stopped by PID.
+
 ### Parere di Fable (advisor) — step 19
 
 - Before: check that `android/` is generated and `uiMode` is in `configChanges` (the recovery code must survive a theme
