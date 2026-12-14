@@ -1,6 +1,6 @@
 # Handoff — UI/UX redesign, implementation (Checkpoint 8)
 
-**As of 2026-12-14.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 15. This
+**As of 2026-12-14.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 17. This
 file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
 process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
 step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
@@ -9,7 +9,7 @@ step, each with what changed, what differs from the mockup, what was seen on the
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
 `CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–13, step 14 (sheets, parts 1–4) and step 15 (account gate, boot failure, Not found) are built, committed and pushed.** `npm run verify` is green: 1661 tests
+implementation, is in progress: steps 1–13, step 14 (sheets, parts 1–4) step 15 (account gate, boot failure, Not found) and steps 16 and 17 (the last group, parts 1 and 2) are built, committed and pushed.** `npm run verify` is green: 1634 tests
 in the app, 1163 under coverage, backend included.
 
 | Step | What                                                           | Commit (code)                   |
@@ -30,6 +30,8 @@ in the app, 1163 under coverage, backend included.
 | 14.3 | Sheets: the planner                                            | `812802b`                       |
 | 14.4 | Sheets: avatar lookup, "Turn on real purchases?"               | `befe347`                       |
 | 15   | Account gate, boot failure, Not found                          | `0362dfe`                       |
+| 16   | Last group 1: sections leave the old scaffold                  | `473cc1c`                       |
+| 17   | Last group 2: old components go, ArenaText into ThemedText     | `ca84326`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 

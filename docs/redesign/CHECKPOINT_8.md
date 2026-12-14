@@ -995,4 +995,46 @@ nothing.) **Not checked:** 360 dp / 200 %, the Catalogue's bottom edge, light.
 - Before: start the last group as part 1 with no behaviour change; split light on into its own part (native config, the
   hard-coded `StatusBar`, `contentStyle`, the test asserting false); the lint rule needs a `check:rules` probe; `ArenaText`
   cannot be deleted while `ThemedText` wraps it. Done.
+- Closing: not asked for; the step was committed as `473cc1c` after the owner's "Check emulator first" and its look.
+
+## Step 17, the last group, part 2: the old components go, `ArenaText` is folded into `ThemedText` (commit `ca84326`)
+
+Built. Picked under "Procedi con la parte 2".
+
+**The owner's direction, so the next session does not undo it:** `ThemedText` is the text primitive and `ArenaText` is
+gone; the `Themed*` names stay (they are not renamed to the plain ones). The comments that described the reverse plan
+(`ThemedText`, `ThemedButton`, `ThemedField`, and CHECKPOINT_8's "take the plain names") now say so.
+
+**What changed**
+
+- Deleted, with their tests, Catalogue sections and exports: `ArenaButton`, `FormField`, `StatRow`, `SegmentedTabs`,
+  `SortChip`, `ViewerCard`, `RecordBadge`, `CompareBar` (nothing but the Catalogue and tests used them; the redesigned
+  `ThemedButton`, `ThemedField`, `StatLine`, `UnderlineTabs`, `FilterChip`, `RecordText`, `CompareLine` took their
+  places in steps 5 to 13). `CompareLine` now owns its props type.
+- `ThemedText` is the whole primitive (its header carries the three decisions and why the prop is `variant`): the scheme's
+  colours through `useTheme`, `tabular-nums` on numerics, a family name and no `fontWeight` when the faces are bundled,
+  no font-scale cap by default. `ArenaText.test.tsx` was ported to `ThemedText.test.tsx` (all nine tests). `Tone` and
+  `ArenaTextProps` had no importer outside the deleted components; `accentBright` as a tone had no live caller.
+- Gate scripts: `scripts/check-boundaries.mjs`'s "may reach the design system" probe imports `ThemedText` now, and
+  `eslint.config.js`'s raw-colour message says `ThemedText`. No rule changed; `check:rules` still passes all of its
+  deliberate violations (20, 19 and 7 checks).
+- Docs and comments: `ARCHITECTURE.md`'s component list, `fontAssets.ts`, `typography.ts`, `SearchInput.tsx`,
+  `rosterUiState.ts`, and the "takes over X's place" notes of the components that did.
+- The Catalogue keeps its one `color.backdrop` (static) for part 3, which removes the static `color`.
+
+**Tests:** 1634 in the app (it was 1661: the deleted components' own tests are gone; nothing that tested a live
+component was dropped), 1164 under coverage. `npm run verify` green.
+
+**Colour drift:** the old static palette had a different ink (232, 239, 236) from the scheme's (236, 230, 216). Only text
+that still drew through the static `ArenaText` could move, and none of it is live on a screen; the roster's search field
+(`SearchInput`, `SearchField`) draws its own colours and looks as before.
+
+**Seen on the emulator (dark, 1×):** the Arena roster (search field, chips, rows) and the Catalogue (search field, the
+numeric text section, the scheme button and the samples) as before. **Not checked:** 360 dp / 200 %, light.
+
+### Parere di Fable (advisor) — step 17
+
+- Before: delete the dead components first, then fold `ArenaText`; move `CompareBarProps`; check the lint exemptions
+  (none by path), the palette drift, `accentBright`, the exports; port `ArenaText`'s tests; write the owner's
+  direction into the log. Done.
 - Closing: not asked for yet.
