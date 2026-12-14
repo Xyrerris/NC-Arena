@@ -1,19 +1,79 @@
 /**
- * `ArenaText` in the colours of the current scheme, for the redesigned components.
+ * The single text primitive, in the colours of the current scheme. Every other component in the
+ * app renders text through this one, which is the point: the decisions below are made once here
+ * instead of being renegotiated in each screen. (It was `ArenaText` plus a themed wrapper until
+ * step 16 of the redesign folded the two; the owner chose to keep the `Themed*` names.)
  *
- * Temporary and on purpose greppable: `ArenaText` still resolves its tones from the old static
- * `color`, and switching it would recolour every screen that has not been redrawn yet. When the
- * last screen has moved, `ArenaText` reads the scheme itself and this file is deleted
- * (docs/redesign/CHECKPOINT_8.md, step 3).
+ * 1. **Font scaling is not capped by default** (ARCHITECTURE.md §2.5). Capping it is an
+ *    accessibility regression, so `maxFontSizeMultiplier` is opt-in per call site and each
+ *    use is expected to carry a reason. The layout is what has to survive 200 %, not the
+ *    text.
+ * 2. **Numerics get `tabular-nums`.** The exact column is the product's core promise; a
+ *    fallback face with proportional digits makes it jitter mid-scroll. This holds whether
+ *    or not JetBrains Mono is bundled.
+ * 3. **Colour comes from a tone, not a string.** There is no way to pass a raw hex, so the
+ *    §2.4 contrast floor is not something anyone has to remember.
  */
 
-import { ArenaText, type ArenaTextProps } from './ArenaText';
+import type { ReactNode } from 'react';
+import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
+
+import { FONTS_BUNDLED } from './fontAssets';
 import { toneColor, type ThemeTone } from './themeTone';
+import { fontAssetName, lineHeightFor, typeScale, type TypeRole } from './typography';
 import { useTheme } from './useTheme';
 
-export type ThemedTextProps = Omit<ArenaTextProps, 'tone'> & { tone?: ThemeTone };
+export interface ThemedTextProps extends Omit<TextProps, 'style' | 'children'> {
+  /**
+   * Named `variant` rather than `role`, because React Native already has a `role` prop —
+   * the ARIA one — and shadowing it would take an accessibility affordance away from every
+   * piece of text in the app.
+   */
+  variant?: TypeRole;
+  tone?: ThemeTone;
+  align?: TextStyle['textAlign'];
+  /**
+   * Opt in only with a reason, and record it in the call site's comment — Phase 6 audits
+   * every one of these (ROADMAP.md Phase 6, "documented per component with a reason").
+   */
+  maxFontSizeMultiplier?: number;
+  style?: StyleProp<TextStyle>;
+  children?: ReactNode;
+}
 
-export function ThemedText({ tone = 'body', style, ...rest }: ThemedTextProps) {
+export function ThemedText({
+  variant = 'body',
+  tone = 'body',
+  align,
+  style,
+  children,
+  ...rest
+}: ThemedTextProps) {
   const { color } = useTheme();
-  return <ArenaText {...rest} style={[{ color: toneColor(color, tone) }, style]} />;
+  const spec = typeScale[variant];
+
+  const resolved: TextStyle = {
+    fontSize: spec.fontSize,
+    lineHeight: lineHeightFor(spec),
+    letterSpacing: spec.letterSpacing,
+    color: toneColor(color, tone),
+    textAlign: align,
+  };
+
+  if (spec.role === 'numeric') {
+    resolved.fontVariant = ['tabular-nums'];
+  }
+  if (FONTS_BUNDLED) {
+    // The weight is baked into the family name. Sending `fontWeight` as well is not harmless:
+    // on Android '700' beside a custom family draws the system font instead of the Bold face.
+    resolved.fontFamily = fontAssetName(spec);
+  } else {
+    resolved.fontWeight = spec.fontWeight;
+  }
+
+  return (
+    <Text {...rest} style={[resolved, style]}>
+      {children}
+    </Text>
+  );
 }

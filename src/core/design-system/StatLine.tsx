@@ -1,7 +1,7 @@
 /**
  * One stat as a hairline row: its name, the exact value and the rounded one. Both are required,
  * pre-formatted, and never ellipsised (ARCHITECTURE.md §2.5): from `STACK_FONT_SCALE` the name
- * takes its own line so the numbers get the width. It takes over `StatRow`'s place.
+ * takes its own line so the numbers get the width.
  */
 
 import { StyleSheet, useWindowDimensions, View } from 'react-native';

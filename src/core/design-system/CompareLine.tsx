@@ -1,13 +1,11 @@
 /**
  * One stat compared, as a hairline row: your value and theirs, each as numbers over a bar, and
- * the delta with the word for who leads, so nothing depends on hue. It takes over `CompareBar`'s
- * place as the screens move.
+ * the delta with the word for who leads, so nothing depends on hue.
  */
 
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
-import type { CompareBarProps } from './CompareBar';
 import { designStrings } from './strings';
 import { ThemedText } from './ThemedText';
 import { layout, radius, space } from './tokens';
@@ -16,7 +14,17 @@ import { useTheme } from './useTheme';
 /** The bars grow into place on the UI thread: six rows arrive at once. */
 const FILL_DURATION_MS = 420;
 
-export type CompareLineProps = CompareBarProps;
+export interface CompareLineProps {
+  label: string;
+  /** Pre-formatted, both representations, for each side. */
+  mine: { exact: string; short: string; fraction: number };
+  theirs: { exact: string; short: string; fraction: number };
+  /** `"+31,2%"`, or `"—"` where the baseline is zero. */
+  delta: string;
+  /** True when the opponent is stronger on this stat. */
+  opponentAhead: boolean;
+  testID?: string;
+}
 
 export function CompareLine({
   label,

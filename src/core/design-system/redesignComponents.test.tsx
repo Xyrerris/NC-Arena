@@ -8,7 +8,6 @@ import * as ReactNative from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { AppBar } from './AppBar';
-import { ArenaText } from './ArenaText';
 import { BottomBar } from './BottomBar';
 import { CompareLine } from './CompareLine';
 import { CountStepper } from './CountStepper';
@@ -149,8 +148,8 @@ describe('ListRow', () => {
       testID="row"
       title="Valkros"
       subtitle="Level 70"
-      leading={<ArenaText>1</ArenaText>}
-      trailing={<ArenaText>3,084,221</ArenaText>}
+      leading={<ThemedText>1</ThemedText>}
+      trailing={<ThemedText>3,084,221</ThemedText>}
     />
   );
 
@@ -355,7 +354,7 @@ describe('Sheet', () => {
     const onClose = jest.fn();
     await render(
       <Sheet testID="sheet" title="Offer" close={{ label: 'Close' }} onClose={onClose}>
-        <ArenaText>body</ArenaText>
+        <ThemedText>body</ThemedText>
       </Sheet>,
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
@@ -364,8 +363,8 @@ describe('Sheet', () => {
   });
 
   const pinned = (
-    <Sheet testID="sheet" title="Buy" footer={<ArenaText>pay</ArenaText>} onClose={jest.fn()}>
-      <ArenaText>body</ArenaText>
+    <Sheet testID="sheet" title="Buy" footer={<ThemedText>pay</ThemedText>} onClose={jest.fn()}>
+      <ThemedText>body</ThemedText>
     </Sheet>
   );
 
@@ -385,10 +384,10 @@ describe('Sheet', () => {
   describe('a footer pinned from inside the body (SheetFooter)', () => {
     const body = (withFooter: boolean) => (
       <Sheet testID="sheet" title="Before buying" close={{ label: 'Close' }} onClose={jest.fn()}>
-        <ArenaText>card</ArenaText>
+        <ThemedText>card</ThemedText>
         {withFooter ? (
           <SheetFooter>
-            <ArenaText testID="pinned-action">pay</ArenaText>
+            <ThemedText testID="pinned-action">pay</ThemedText>
           </SheetFooter>
         ) : null}
       </Sheet>
@@ -415,7 +414,7 @@ describe('Sheet', () => {
 
     const actions = (
       <Sheet testID="sheet" title="Before buying" close={{ label: 'Close' }} onClose={jest.fn()}>
-        <ArenaText>card</ArenaText>
+        <ThemedText>card</ThemedText>
         <SheetFooter>
           <SheetActions
             primary={<ThemedButton label="Buy for real (3 NCG)" onPress={jest.fn()} />}
@@ -448,7 +447,7 @@ describe('Sheet', () => {
       const withLabel = (label: string) => (
         <Sheet testID="sheet" title="Buy" close={{ label: 'Close' }} onClose={jest.fn()}>
           <SheetFooter>
-            <ArenaText testID="pinned-action">{label}</ArenaText>
+            <ThemedText testID="pinned-action">{label}</ThemedText>
           </SheetFooter>
         </Sheet>
       );

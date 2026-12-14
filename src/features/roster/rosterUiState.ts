@@ -17,7 +17,7 @@ import type { MatchOutcome, Player, PlayerId, RosterEntry, RosterSort } from '@/
 
 import { rosterStrings } from './strings';
 
-/** Wins and losses stay numeric: `RecordBadge` owns how a record reads and announces. */
+/** Wins and losses stay numeric: `RecordText` owns how a record reads and announces. */
 export interface RosterRecordUi {
   wins: number;
   losses: number;

@@ -1,7 +1,7 @@
 /**
  * Your record against a player, "8W · 2L", in the new scheme: wins in the accent, losses in the
  * negative colour only when they outnumber the wins. The label spells it out, so nothing depends
- * on hue. It takes over `RecordBadge`'s place as the screens move.
+ * on hue.
  */
 
 import { StyleSheet, View } from 'react-native';

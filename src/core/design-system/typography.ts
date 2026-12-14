@@ -37,7 +37,7 @@ export const fontFamily = {
   body: 'Barlow',
   /**
    * JetBrains Mono — every numeric column. Monospaced so a 13-character stat value does
-   * not jitter as it scrolls; `ArenaText` additionally sets `tabular-nums` so the fallback
+   * not jitter as it scrolls; `ThemedText` additionally sets `tabular-nums` so the fallback
    * font cannot reintroduce the jitter.
    */
   numeric: 'JetBrainsMono',

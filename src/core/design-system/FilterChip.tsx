@@ -1,8 +1,6 @@
 /**
  * A choice among a few: the pill is small, the pressable around it is 48 dp both ways. The chosen
  * one has a check as well as its wash, so colour is never the only signal.
- *
- * It takes over `SortChip`'s place as the screens move; until then both exist.
  */
 
 import { Pressable, StyleSheet, View } from 'react-native';

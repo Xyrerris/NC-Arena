@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: layout.minTouchTarget,
     fontSize: spec.fontSize,
-    // The weight is in the bundled family's name; sending both draws the system font (ArenaText).
+    // The weight is in the bundled family's name; sending both draws the system font (as `ThemedText` does).
     ...(FONTS_BUNDLED ? { fontFamily: fontAssetName(spec) } : { fontWeight: spec.fontWeight }),
   },
 });

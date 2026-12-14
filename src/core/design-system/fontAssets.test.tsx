@@ -21,7 +21,7 @@ describe('FONT_ASSETS', () => {
     }
   });
 
-  it('reports the faces as bundled, which is what makes ArenaText name a family', () => {
+  it('reports the faces as bundled, which is what makes ThemedText name a family', () => {
     expect(FONTS_BUNDLED).toBe(true);
   });
 });

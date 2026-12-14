@@ -16,7 +16,6 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { statFormatter } from '../common';
 import { AppBar } from './AppBar';
-import { ArenaButton } from './ArenaButton';
 import { BottomBar } from './BottomBar';
 import { CompareLine } from './CompareLine';
 import { CountStepper } from './CountStepper';
@@ -45,16 +44,8 @@ import type { SchemeName } from './themes';
 import { Toast } from './Toast';
 import { UnderlineTabs } from './UnderlineTabs';
 import { ThemeOverrideProvider, useTheme } from './useTheme';
-import { ArenaText } from './ArenaText';
-import { CompareBar } from './CompareBar';
-import { FormField } from './FormField';
-import { RecordBadge } from './RecordBadge';
 import { PushedScreen } from './PushedScreen';
 import { SearchField } from './SearchField';
-import { SegmentedTabs } from './SegmentedTabs';
-import { SortChip } from './SortChip';
-import { StatRow } from './StatRow';
-import { ViewerCard } from './ViewerCard';
 import { color, layout, space } from './tokens';
 
 /**
@@ -63,10 +54,7 @@ import { color, layout, space } from './tokens';
  * screen needs is not *data* but the widest numbers the formatter will ever be handed.
  */
 const VALKROS = { atk: 2_418_904_113, critBp: 712_043, cp: 3_084_221 };
-const KRIOS = { atk: 1_184_530_912, critBp: 584_127, cp: 2_145_880 };
 
-type Sort = 'RANK' | 'COMBAT_POWER' | 'MY_WINS';
-type Tab = 'stats' | 'vs';
 type SectionView = 'collections' | 'items' | 'offers';
 
 /** The widest sets the screens draw: three tab labels and six slot chips. */
@@ -79,151 +67,30 @@ const SLOT_CHIPS = ['All slots', 'Weapon', 'Armor', 'Belt', 'Necklace', 'Ring'];
 
 export function Catalogue() {
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<Sort>('RANK');
-  const [tab, setTab] = useState<Tab>('stats');
 
   return (
     <PushedScreen>
       <ScrollView contentContainerStyle={styles.content}>
-        <Section title="ViewerCard">
-          <ViewerCard
-            testID="catalogue-viewer-card"
-            name="Krios"
-            combatPowerExact={statFormatter.exact(KRIOS.cp)}
-            combatPowerShort={statFormatter.combatPowerShort(KRIOS.cp)}
-            rank={9}
-            score={1842}
-          />
-        </Section>
-
         <Section title="SearchField">
           <SearchField testID="catalogue-search" value={query} onChangeText={setQuery} />
         </Section>
 
-        <Section title="FormField">
-          <FormField
-            testID="catalogue-field"
-            label="Combat power"
-            value={statFormatter.exact(VALKROS.atk)}
-            onChangeText={() => undefined}
-            hint="Whole numbers only."
-            numeric
-          />
-          {/*
-            Photographed in its rejected state as well as its resting one. The error is the
-            half that only exists on this screen — no other surface renders it, and it is
-            the half that has to stay readable at 200 %.
-          */}
-          <FormField
-            testID="catalogue-field-error"
-            label="Name"
-            value=""
-            onChangeText={() => undefined}
-            error="A player needs a name."
-          />
-        </Section>
-
-        <Section title="ArenaButton">
-          <View style={styles.chips}>
-            <ArenaButton testID="catalogue-button" label="Add player" onPress={() => undefined} />
-            <ArenaButton label="Cancel" variant="secondary" onPress={() => undefined} />
-            <ArenaButton label="Remove player" variant="destructive" onPress={() => undefined} />
-            <ArenaButton label="Saving" onPress={() => undefined} busy />
-            <ArenaButton label="Disabled" variant="secondary" onPress={() => undefined} disabled />
-          </View>
-        </Section>
-
-        <Section title="SortChip">
-          <View style={styles.chips}>
-            <SortChip
-              testID="catalogue-chip-rank"
-              label="Rank"
-              selected={sort === 'RANK'}
-              onPress={() => setSort('RANK')}
-            />
-            <SortChip
-              label="CP"
-              selected={sort === 'COMBAT_POWER'}
-              onPress={() => setSort('COMBAT_POWER')}
-            />
-            <SortChip
-              label="My wins"
-              selected={sort === 'MY_WINS'}
-              onPress={() => setSort('MY_WINS')}
-            />
-          </View>
-        </Section>
-
-        <Section title="RecordBadge">
-          <View style={styles.chips}>
-            <RecordBadge wins={8} losses={2} />
-            <RecordBadge wins={2} losses={8} />
-            <RecordBadge wins={4} losses={4} />
-            <RecordBadge wins={0} losses={0} />
-          </View>
-        </Section>
-
-        <Section title="SegmentedTabs">
-          <SegmentedTabs
-            testID="catalogue-tabs"
-            tabs={[
-              { value: 'stats', label: 'Stats' },
-              { value: 'vs', label: 'Vs You' },
-            ]}
-            selected={tab}
-            onSelect={setTab}
-          />
-        </Section>
-
-        <Section title="StatRow — the widest value the formatter takes">
-          <StatRow
-            testID="catalogue-stat-row"
-            label="ATK"
-            exact={statFormatter.exact(VALKROS.atk)}
-            short={statFormatter.short(VALKROS.atk, 'BILLIONS')}
-          />
-          <StatRow
-            label="CRIT"
-            exact={statFormatter.critExact(VALKROS.critBp)}
-            short={statFormatter.critShort(VALKROS.critBp)}
-          />
-        </Section>
-
-        <Section title="CompareBar">
-          <CompareBar
-            testID="catalogue-compare-bar"
-            label="ATK"
-            mine={{
-              exact: statFormatter.exact(KRIOS.atk),
-              short: statFormatter.short(KRIOS.atk, 'BILLIONS'),
-              fraction: KRIOS.atk / VALKROS.atk,
-            }}
-            theirs={{
-              exact: statFormatter.exact(VALKROS.atk),
-              short: statFormatter.short(VALKROS.atk, 'BILLIONS'),
-              fraction: 1,
-            }}
-            delta={statFormatter.deltaPercent(KRIOS.atk, VALKROS.atk)}
-            opponentAhead
-          />
-        </Section>
-
-        <Section title="ArenaText — every variant that carries a number">
-          <ArenaText variant="numericHero" tone="primary">
+        <Section title="ThemedText — every variant that carries a number">
+          <ThemedText variant="numericHero" tone="primary">
             {statFormatter.exact(VALKROS.atk)}
-          </ArenaText>
-          <ArenaText variant="numericLarge" tone="strong">
+          </ThemedText>
+          <ThemedText variant="numericLarge" tone="strong">
             {statFormatter.exact(VALKROS.atk)}
-          </ArenaText>
-          <ArenaText variant="numericMedium" tone="body">
+          </ThemedText>
+          <ThemedText variant="numericMedium" tone="body">
             {statFormatter.exact(VALKROS.atk)}
-          </ArenaText>
-          <ArenaText variant="numericSmall" tone="muted">
+          </ThemedText>
+          <ThemedText variant="numericSmall" tone="muted">
             {statFormatter.exact(VALKROS.atk)}
-          </ArenaText>
-          <ArenaText variant="numericSmall" tone="subtle">
+          </ThemedText>
+          <ThemedText variant="numericSmall" tone="subtle">
             {statFormatter.exact(VALKROS.atk)}
-          </ArenaText>
+          </ThemedText>
         </Section>
 
         <Redesign />
@@ -241,7 +108,7 @@ function Redesign() {
 
   return (
     <Section title="Redesign">
-      <ArenaButton
+      <ThemedButton
         testID="catalogue-scheme"
         label={`Scheme: ${scheme}`}
         variant="secondary"
@@ -507,9 +374,9 @@ function ListSamples() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <ArenaText variant="labelSmall" tone="accent" style={styles.sectionTitle}>
+      <ThemedText variant="labelSmall" tone="accent" style={styles.sectionTitle}>
         {title.toUpperCase()}
-      </ArenaText>
+      </ThemedText>
       {children}
     </View>
   );

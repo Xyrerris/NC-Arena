@@ -25,5 +25,5 @@ export const FONT_ASSETS: Record<string, number> = {
   'JetBrainsMono-Medium': require('../../../assets/fonts/JetBrainsMono-Medium.ttf'),
 };
 
-/** Read by `ArenaText` to decide whether to name a family at all. */
+/** Read by `ThemedText` to decide whether to name a family at all. */
 export const FONTS_BUNDLED = Object.keys(FONT_ASSETS).length > 0;

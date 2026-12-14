@@ -1,6 +1,6 @@
 /**
  * A bar that fills as work advances. The fill grows into place on the UI thread (Reanimated, as
- * `CompareBar` does) so that it keeps moving while the JS thread is busy with the work it reports.
+ * `CompareLine` does) so that it keeps moving while the JS thread is busy with the work it reports.
  *
  * It is made to look alive and a little solid: the fill pulses softly, has a light upper half and a
  * darker lower edge, and a glint travels along the track. All of it runs on the UI thread and stops

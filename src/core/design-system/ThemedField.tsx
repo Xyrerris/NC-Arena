@@ -1,8 +1,7 @@
 /**
- * The redesigned labelled field: outlined, with an accent ring while focused. It takes over
- * `FormField`'s place as the screens move, and carries only what a moved screen needs.
+ * The labelled field: outlined, with an accent ring while focused. (The old `FormField` is gone.)
  *
- * As there, the visible label is the field's name (linked by id, not copied onto the input, which
+ * The visible label is the field's name (linked by id, not copied onto the input, which
  * TalkBack would read instead of what was typed), and an error replaces the hint.
  */
 

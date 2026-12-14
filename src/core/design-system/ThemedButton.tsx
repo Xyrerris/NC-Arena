@@ -1,6 +1,5 @@
 /**
- * The redesigned button, used by the new components. It takes over `ArenaButton`'s name when
- * the screens move to it; until then both exist so no old screen changes.
+ * The app's button. (The old `ArenaButton` is gone; the owner chose to keep the `Themed*` names.)
  *
  * `primary` is the one filled action of a screen; `secondary` is outlined; `quiet` and `danger`
  * are text (a destructive action is never a filled red button, CHECKPOINT_5 §4); `text` is the

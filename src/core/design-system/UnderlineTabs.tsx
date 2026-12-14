@@ -1,8 +1,6 @@
 /**
  * The views of one screen, as quiet tabs with a line under the chosen one. A `tablist` of `tab`s,
  * so a screen reader says that picking one deselects the others.
- *
- * It takes over `SegmentedTabs`'s place as the screens move; until then both exist.
  */
 
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';

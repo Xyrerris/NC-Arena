@@ -31,7 +31,7 @@ const NO_RAW_COLOR = {
   message:
     'ARCHITECTURE.md §2.4: raw colours belong in core/design-system/tokens.ts. Text colours ' +
     'there clear WCAG AA; a hex written into a screen does not, and cannot be audited. ' +
-    'Use a `color.*` token, or `tone` on ArenaText.',
+    'Use a `color.*` token, or `tone` on ThemedText.',
 };
 
 const NO_RAW_SPACING = {

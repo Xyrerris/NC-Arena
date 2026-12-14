@@ -1,5 +1,5 @@
 /**
- * The three decisions ArenaText centralises (ARCHITECTURE.md §2.5, §6). Each is asserted
+ * The three decisions ThemedText centralises (ARCHITECTURE.md §2.5, §6). Each is asserted
  * here rather than in each component, because that is the whole reason the primitive exists.
  *
  * `render` is **awaited**: React Native Testing Library 14 returns a promise, and without
@@ -11,8 +11,8 @@
 import { render, screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 
-import { ArenaText } from './ArenaText';
-import { color } from './tokens';
+import { ThemedText } from './ThemedText';
+import { colorSchemes } from './themes';
 
 const styleOf = (testID: string): Record<string, unknown> => {
   const style = screen.getByTestId(testID).props.style as unknown;
@@ -20,49 +20,49 @@ const styleOf = (testID: string): Record<string, unknown> => {
   return Object.assign({}, ...parts) as Record<string, unknown>;
 };
 
-describe('ArenaText', () => {
+describe('ThemedText', () => {
   it('renders its children', async () => {
-    await render(<ArenaText>2.418.904.113</ArenaText>);
+    await render(<ThemedText>2.418.904.113</ThemedText>);
     expect(screen.getByText('2.418.904.113')).toBeTruthy();
   });
 
   it('gives numeric variants tabular figures, so the column cannot jitter', async () => {
     await render(
-      <ArenaText testID="numeric" variant="numericSmall">
+      <ThemedText testID="numeric" variant="numericSmall">
         2.418.904.113
-      </ArenaText>,
+      </ThemedText>,
     );
     expect(styleOf('numeric').fontVariant).toEqual(['tabular-nums']);
   });
 
   it('leaves prose alone', async () => {
     await render(
-      <ArenaText testID="prose" variant="body">
+      <ThemedText testID="prose" variant="body">
         Arena
-      </ArenaText>,
+      </ThemedText>,
     );
     expect(styleOf('prose').fontVariant).toBeUndefined();
   });
 
-  it('resolves a tone to a token, never to a raw colour', async () => {
+  it('resolves a tone to a colour of the scheme, never to a raw one', async () => {
     await render(
-      <ArenaText testID="subtle" tone="subtle">
+      <ThemedText testID="subtle" tone="subtle">
         label
-      </ArenaText>,
+      </ThemedText>,
     );
-    expect(styleOf('subtle').color).toBe(color.text.subtle);
+    expect(styleOf('subtle').color).toBe(colorSchemes.dark.text.subtle);
   });
 
   it('does not cap font scaling by default (ARCHITECTURE.md §2.5)', async () => {
-    await render(<ArenaText testID="uncapped">Arena</ArenaText>);
+    await render(<ThemedText testID="uncapped">Arena</ThemedText>);
     expect(screen.getByTestId('uncapped').props.maxFontSizeMultiplier).toBeUndefined();
   });
 
   it('passes a cap through when a call site opts in', async () => {
     await render(
-      <ArenaText testID="capped" maxFontSizeMultiplier={1.4}>
+      <ThemedText testID="capped" maxFontSizeMultiplier={1.4}>
         Arena
-      </ArenaText>,
+      </ThemedText>,
     );
     expect(screen.getByTestId('capped').props.maxFontSizeMultiplier).toBe(1.4);
   });
@@ -70,12 +70,12 @@ describe('ArenaText', () => {
   it('sets a line height only where the scale asks for one', async () => {
     await render(
       <>
-        <ArenaText testID="leaded" variant="body">
+        <ThemedText testID="leaded" variant="body">
           copy
-        </ArenaText>
-        <ArenaText testID="unleaded" variant="titleSmall">
+        </ThemedText>
+        <ThemedText testID="unleaded" variant="titleSmall">
           title
-        </ArenaText>
+        </ThemedText>
       </>,
     );
     // `body` is 14 px at 1.65 leading. jest-expo runs at fontScale 2, so the unscaled value
@@ -86,19 +86,19 @@ describe('ArenaText', () => {
   });
 });
 
-describe('ArenaText, with the OFL faces bundled', () => {
+describe('ThemedText, with the OFL faces bundled', () => {
   it('names a per-weight family, because Android ignores fontWeight for custom faces', async () => {
     await render(
       <>
-        <ArenaText testID="display" variant="displayLarge">
+        <ThemedText testID="display" variant="displayLarge">
           Arena
-        </ArenaText>
-        <ArenaText testID="label" variant="labelSmall">
+        </ThemedText>
+        <ThemedText testID="label" variant="labelSmall">
           Rank
-        </ArenaText>
-        <ArenaText testID="number" variant="numericHero">
+        </ThemedText>
+        <ThemedText testID="number" variant="numericHero">
           2.418.904.113
-        </ArenaText>
+        </ThemedText>
       </>,
     );
     expect(styleOf('display').fontFamily).toBe('Cinzel-Bold');
@@ -110,12 +110,12 @@ describe('ArenaText, with the OFL faces bundled', () => {
   it('sends no fontWeight beside a bundled family, whose name already carries it', async () => {
     await render(
       <>
-        <ArenaText testID="bold" variant="displayLarge">
+        <ThemedText testID="bold" variant="displayLarge">
           Arena
-        </ArenaText>
-        <ArenaText testID="number" variant="numericHero">
+        </ThemedText>
+        <ThemedText testID="number" variant="numericHero">
           2.418.904.113
-        </ArenaText>
+        </ThemedText>
       </>,
     );
     expect(styleOf('bold').fontWeight).toBeUndefined();
