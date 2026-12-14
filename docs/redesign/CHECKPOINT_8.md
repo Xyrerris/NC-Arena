@@ -1124,9 +1124,18 @@ selected "Grade 7 on" chip, the "Ceilings and bargains · default" row with "Edi
 the Catalogue (its numeric text in light; its Redesign sample stays dark on purpose, it is forced by its own button).
 Nothing looked wrong: no dark island, no unreadable text, status-bar icons follow the scheme.
 
-**Not seen in light:** the secrets face and error/busy states of the gate, the boot failure, player detail and the form
-(the roster is empty after the reinstall), the picker, the three "You" pages, every sheet and dialog (the Catalogue's
-samples only in dark), TalkBack, the keyboard. The splash is dark by choice.
+**A second look, same day** (after the owner re-entered their recovery code, the roster synced: 41 players): the roster with
+data (the "Your avatar" hero with its large mono figure and "Update my stats", the search field, the chips, rows with a
+rank in Cinzel, `1W · 0L` records, the viewer's row washed), a player's detail (large Cinzel name, green CP figure, the
+Stats table, the "Vs you" tab with the head-to-head counters and the green and red comparison bars), the player form
+(opened with Edit, **left with Cancel, nothing saved**: outlined fields, "Fill from screenshot", pinned "Save changes"),
+and the three "You" pages: avatar (chips, address field, "Save avatar"), keystore and purchases (two limit fields, "Save
+limit", the keystore text field) and roster backup ("41 players and 26 records…", Export and Import). All readable, no
+dark island; the green and red bars and the `-92,3%` delta text keep their contrast on paper.
+
+**Not seen in light:** the secrets face and error/busy states of the gate, the boot failure, the picker, every sheet and
+dialog (the Catalogue's samples only in dark: reaching a real one means pressing something that acts), the Catalogue's
+own sheets with the light override, TalkBack, the keyboard, 360 dp / 200 %. The splash is dark by choice.
 
 **What it took, so the next build is quicker**
 
