@@ -1,16 +1,20 @@
-# Handoff — UI/UX redesign, implementation (Checkpoint 8)
+# Handoff — UI/UX redesign, tests and regressions (Checkpoint 9)
 
-**As of 2026-12-14.** Branch `feature/application-design-restyle`, pushed up to the log commit of step 19. This
-file is the map for a new session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the
-process and the rules), then this, then the last steps of `CHECKPOINT_8.md` (the implementation log, one section per
-step, each with what changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
+**As of 2026-12-15.** Branch `feature/application-design-restyle`, pushed. **Checkpoint 8, the implementation, is closed**
+(steps 1–19, with the gaps declared in the "Closing" section of `CHECKPOINT_8.md`). This file is the map for a new
+session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the process and the rules; §13 is
+the test phase and §15 the checkpoints), then this, then `CHECKPOINT_9.md` (the plan and the log of this checkpoint),
+then the closing and the last steps of `CHECKPOINT_8.md` (the implementation log, one section per step, each with what
+changed, what differs from the mockup, what was seen on the emulator and what was **not** checked).
 
 ## Where we are
 
 Checkpoints 1–7 are done and approved (the mockups: `mockups/screens.html`, ten sections; the decisions:
-`CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8, the
-implementation, is in progress: steps 1–13, step 14 (sheets, parts 1–4) step 15 (account gate, boot failure, Not found) and steps 16 and 17 (the last group, parts 1 and 2) are built, committed and pushed.** `npm run verify` is green: 1634 tests
-in the app, 1163 under coverage, backend included.
+`CHECKPOINT_6_DECISIONS.md`; the owner's answers to the review: `CHECKPOINT_7.md` §9). **Checkpoint 8 is closed on
+2026-12-15.** `npm run verify` is green: **1619 tests in the app, 1146 under coverage, 46 in the backend.** The light
+theme is on (`LIGHT_SCHEME_ENABLED = true`, `userInterfaceStyle: 'automatic'`, ADR-0051) and was seen on the emulator
+for most screens. **Next is Checkpoint 9: tests and the check for regressions** (master prompt §13), and then
+Checkpoint 10, the final review by Fable.
 
 | Step | What                                                           | Commit (code)                   |
 | ---- | -------------------------------------------------------------- | ------------------------------- |
@@ -34,33 +38,29 @@ in the app, 1163 under coverage, backend included.
 | 17   | Last group 2: old components go, ArenaText into ThemedText     | `ca84326`                       |
 | 18   | Last group 3: static `color` removed, lint rule against it     | `12165b1`                       |
 | 19   | Last group 4: light theme on (seen on the emulator, see log)   | `0092447`                       |
+| —    | Fix: the docked keyboard hid the pinned bar (`KeyboardInset`)  | `dc3ffbc`                       |
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
 ## What comes next (the owner has not chosen the order; ask)
 
-1. **Step 14 is built.** What is open from it: purchase-bar option B (a new balance read in the batch sheet: ask) and
-   what is pinned after an unknown outcome ("Buy for real" returns: ask). Then the Upgrade alternate and
-   the last group (light theme, colour alias switch, removal of the old `Arena*` components and `FormField`).
-2. **Look at what part 1 and step 13 left unseen on a device:** the purchase card and listings (needs a piece with
-   offers; read only, never press try, buy or confirm), the Catalogue's pinned-sheet sample, the keyboard over a
-   sheet's passphrase field, the file picker after the backup dialog closes, TalkBack.
-3. **Step 15 is built** (gate, boot failure, Not found). Unseen on a device: the secrets face, the error and busy states,
-   the boot failure. The remaining notices of mockup section 9 may already be done in steps 10 and 11: check the log.
-4. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
-   is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1.
-5. **The last group:** parts 1 to 3 are built (screens off the old scaffold; old components gone; static `color`
-   removed with its lint rule). What is left is **part 4: the light theme on** (`userInterfaceStyle: 'automatic'` in
-   `app.config.ts`, a documented build-config change that needs a dev-client rebuild to be seen; `LIGHT_SCHEME_ENABLED`
-   to `true`, which `themes.test.ts` asserts is `false`; the hard-coded `<StatusBar style="light" />` in `_layout.tsx`;
-   any value still dark-only) and a look at every screen in light.
+1. **Checkpoint 9, the test phase** — the checklist, what is already known and what cannot be run here are in
+   `CHECKPOINT_9.md`. Do not declare a check passed unless it was really run (master prompt §13).
+2. **The gaps Checkpoint 8 closed with** (they are Checkpoint 9's first candidates): a floating keyboard; the owner's
+   phone; a sheet's passphrase field (`Sheet.tsx`); the gate's secrets face, its error/busy states and the boot failure
+   (they need a state wipe, forbidden on the paired emulator); the real Market and planner sheets and the picker in
+   light; TalkBack; the Maestro flows.
+3. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
+   is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1. Purchase-bar option B (a new balance read in the batch
+   sheet) and what is pinned after an unknown outcome ("Buy for real" returns) are also still questions for the owner.
+4. **ADR notes the redesign owes** (see the open items below).
 
 ## Open items found on the way (none is decided; each is in the log of the step that found it)
 
 - **The docked keyboard** (steps 10 and 12): found hiding the pinned bar on 2026-12-15 (edge to edge, `adjustResize`
-  does nothing) and fixed with `KeyboardInset` (see the step 19 log). Still unchecked: a floating keyboard, a sheet's
-  passphrase field (`Sheet.tsx` has no keyboard handling) and the owner's phone (adb id `R3CTA0BZTJT`, usually
-  attached: **do not run anything on it unasked**).
+  does nothing) and fixed with `KeyboardInset` (`dc3ffbc`, see the step 19 log). Still unchecked: a floating keyboard,
+  a sheet's passphrase field (`Sheet.tsx` has no keyboard handling) and the owner's phone (adb id `R3CTA0BZTJT`,
+  usually attached: **do not run anything on it unasked**).
 - **Picker failure has no "Try again"** (step 11): the mockup draws it; the read has nothing to re-run, so it would be
   new behaviour and a string. Ask the owner.
 - **"Record vs you"** heading of the detail screen's record error (step 9): not in the approved copy. The owner kept the
@@ -75,7 +75,7 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
   emulator**). Nothing names the picker's or the hub's controls.
 - **ADR notes the redesign owes:** `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033 and ADR-0038 are amended; check
   the rest, including the ADR-0018 note mentioned in the log).
-- Not checked anywhere yet: TalkBack, a physical device, most light-theme screens on a device.
+- Not checked anywhere yet: TalkBack, a physical device. The light theme was seen on the emulator for most screens (see the step 19 log and the closing of `CHECKPOINT_8.md` for what was not).
 
 ## Decisions already made (do not reopen without the owner)
 
@@ -100,7 +100,7 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
   the log as "Parere di Fable (advisor) — step N", only if it really answered. It has asked for changes at every close.
 - **No commit and no push without the owner saying so.** In practice: build the step, verify, log it, close with the
   question "commit?"; on "Esegui il commit" do the code commit, then a second commit that puts the hash in the log
-  heading; push only on "Sì, push". (An older memory says "push after each step": the redesign rule wins.)
+  heading, then push (what has been done since step 18, and what the memory "push after each completed step" asks).
 - Do not touch backend, database, API contracts, logic or behaviour; new dependencies only with the owner's OK. A step
   that needs a behaviour (a "Try again", a new read) is a question, not a decision.
 - Every step: sentence case, no raw colour or spacing outside `core/design-system`, no UI words in design-system

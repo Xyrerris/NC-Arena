@@ -1,7 +1,9 @@
 # Checkpoint 8 — Implementation log
 
 Started 2026-11-22, after the mockups were approved (`CHECKPOINT_7.md` §9). Branch `feature/application-design-restyle`.
-Steps 1 to 12 are committed and pushed (hashes in the headings below); where it stands and what comes next is in [HANDOFF.md](HANDOFF.md). Each step ends green on `npm run verify`.
+**Closed 2026-12-15** (steps 1 to 19, see "Closing of Checkpoint 8" at the end). All steps are committed and pushed
+(hashes in the headings below); where it stands and what comes next is in [HANDOFF.md](HANDOFF.md) and
+[CHECKPOINT_9.md](CHECKPOINT_9.md). Each step ends green on `npm run verify`.
 
 ## Step 1 — Colour schemes (done, `1382ae4`)
 
@@ -1083,7 +1085,7 @@ bottom edge.
   imported `color`; port nothing from `tokens.test.ts` that `themes.test.ts` lacks; fix the stale prose. Done.
 - Closing: not asked for yet.
 
-## Step 19, the last group, part 4: the light theme is on (commit `0092447`, not seen on a device)
+## Step 19, the last group, part 4: the light theme is on (commit `0092447`, seen on the emulator)
 
 Built. Picked under "Procedi con la parte 4". ADR-0051 records the decision.
 
@@ -1186,3 +1188,25 @@ Market and the planner (they need an offer and a press that acts), TalkBack. The
   change); flip the flag first and run both Jest projects to see what moves; pin dark in tests rather than rely on the
   default; status bar from `useTheme().name`; decide the splash and say so; ADR line; stop before the rebuild. Done.
 - Closing: not asked for yet.
+
+## Closing of Checkpoint 8 (2026-12-15)
+
+The implementation is built end to end: steps 1 to 19, the static `color` gone and fenced off by a lint rule, the light
+theme on, the docked-keyboard defect found and fixed. `npm run verify` is green on the closing tree: **1619 tests in the
+app, 1146 under coverage, 46 in the backend**, typecheck, lint, the three `check:rules` gates and Prettier included.
+
+**Closed with these declared open (the owner agreed on 2026-12-15; none was checked, none is a known failure):**
+
+- A **floating keyboard** (the emulator's would not undock).
+- The **owner's phone** (adb id `R3CTA0BZTJT`): nothing in the redesign was run on it.
+- A sheet's **passphrase field**: `Sheet.tsx` has no keyboard handling of its own and sits in its own window, so it may
+  need what `KeyboardInset` gave the pages.
+- The **account gate's secrets face and error/busy states, and the boot failure**: reaching them means clearing the
+  app's state, which `CLAUDE.md` and the handoff forbid on the paired emulator.
+- The **real Market and planner sheets** (they need an offer and a press that acts) and the **picker** in light.
+- **TalkBack.**
+- Whether the **Maestro flows** still run (`player-detail.yaml`, `catalogue.yaml`): never run; `clearState`.
+
+These, the other open items of [HANDOFF.md](HANDOFF.md) and the regression sweep are carried into
+[CHECKPOINT_9.md](CHECKPOINT_9.md). The advisor was not asked to close the checkpoint as a whole (the master prompt
+requires it at Checkpoint 10, and before a group of screens is declared done, which it was for each step).

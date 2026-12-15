@@ -1,0 +1,113 @@
+# Checkpoint 9 — Tests and regression check
+
+Opened 2026-12-15, after Checkpoint 8 was closed (`CHECKPOINT_8.md`, "Closing of Checkpoint 8"). Branch
+`feature/application-design-restyle`. This is master prompt §13 ("Fase 8 — test e verifica finale"); Checkpoint 10 (the
+final review by Fable) follows. The map is [HANDOFF.md](HANDOFF.md).
+
+**The rule of this phase** (master prompt §13): run the checks the project has; if one cannot be run for lack of
+environment or access, say so; **never write "passed" for something that was not run**. The owner approves the report
+before Checkpoint 10.
+
+## Starting state
+
+- `npm run verify` green on the closing tree: **1619 tests in the app (101 suites), 1146 under coverage (76 suites),
+  46 in the backend**; typecheck, lint, `check:boundaries`, `check:tokens` (23 probes), `check:projects`, Prettier.
+- Light and dark both on. The OS decides the scheme; ADR-0051. Splash dark by choice.
+- The emulator (`Galaxy_S22_Ultra`, API 36) has the dev client built from source for `x86_64`, paired to the live backend
+  with the owner's real data. **The owner's phone (`R3CTA0BZTJT`) has never run the redesign.**
+- Last code commit: `dc3ffbc` (the keyboard fix). Last log commit: `79a4d8c`.
+
+## The checklist (master prompt §13), with what is known
+
+| Check                 | State at the start                                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| TypeScript            | Green in `verify`. Re-run at the end.                                                                                |
+| Lint                  | Green in `verify` (warnings count). Re-run.                                                                          |
+| Existing tests        | Green (counts above). Re-run, and read what the redesign changed in them (see "Tests the redesign touched").         |
+| Android compile       | A debug build was made locally for `x86_64` (step 19). **A release/EAS arm64 build was not made in this phase.**     |
+| iOS compile           | **Cannot be run here** (Windows, no Mac, no EAS iOS build requested). Declare it as not run.                         |
+| Navigation            | Every route opened by deep link on the emulator at some point; a full walk with the final tree is not done.          |
+| Forms, input, buttons | Player form and avatar page seen with the keyboard (1×, 360 dp / 200 %). Nothing saved on the paired emulator.       |
+| Modals / sheets       | Catalogue samples seen in light; **the real Market and planner sheets, and a sheet's passphrase field, were not.**   |
+| Scroll                | Seen screen by screen while looking; no systematic pass.                                                             |
+| Keyboard              | Docked: fixed and seen. **Floating: not checked.**                                                                   |
+| Safe area             | Pinned bar keeps the navigation inset (seen). Cutout / landscape: not checked.                                       |
+| Loading states        | Skeletons seen in the Catalogue (light and dark). Live loading on a slow network: not checked.                       |
+| Error handling        | Catalogue error states seen. **Gate error/busy states and the boot failure were not** (need a state wipe).           |
+| Accessibility         | AA contrast pinned by `themes.test.ts`. 2× font scale seen at 360 dp. **TalkBack: never run.**                       |
+| Before / after        | Not done: the old screens are only in the audit (`CHECKPOINT_2_AUDIT.md`) and the git history. See "Before / after". |
+| Regressions           | No known regression. The sweep below has not been run.                                                               |
+
+## What to do, in an order that wastes nothing (ask the owner to confirm the order)
+
+1. **Re-run the whole gate** on a clean tree and record the numbers here (`npm run verify`, as its own command).
+2. **The tests the redesign touched.** Step by step the old component tests (`ArenaButton`, `FormField`, `SearchField`,
+   `tokens.test.ts`, …) were deleted or folded into `redesignComponents.test.tsx`, `themes.test.ts` and the screen
+   tests. List what each removed test used to guard and say where that guard lives now, or that it is gone. A deleted
+   test with no successor is a regression risk even when everything is green.
+3. **Behaviour that must not have moved** (the redesign promised no logic change): diff the non-UI code against `main`
+   (`git diff main --stat -- src ':!src/core/design-system' ':!*.test.*'`), read what is not a screen, and confirm the
+   hooks, the data layer, the network and `purchasePolicy.ts` are untouched or touched on purpose. `LIVE_SENDING_BUILT`
+   stays as the owner left it.
+4. **A walk of every route on the emulator, in dark and in light, at 1× and at 360 dp / 200 %**, by deep link
+   (`arenascout:////me`, `/you`, `/you/avatar`, `/you/wallet`, `/you/backup`, `/player/new`, `/catalogue`, a player,
+   Market, Upgrade, Not found). Look, scroll, go back. **Never press buy, save, remove, confirm, record, scan; never
+   create an account, clear state or use "Fill from screenshot"** (HANDOFF, "Working on the emulator").
+5. **The declared gaps.** Each needs a decision from the owner on how to see it without breaking the rules:
+   - a floating keyboard (a second emulator image with a floating keyboard, or the owner's phone);
+   - the owner's phone: ask first, then read-only;
+   - the gate's secrets face, error/busy states and the boot failure (a **second, throwaway emulator image** or an
+     emulator the owner agrees to wipe is the only way; the paired one is off limits);
+   - a sheet's passphrase field (if it is hidden by the keyboard: a fix like `KeyboardInset`, a question first);
+   - TalkBack (the emulator has it; a pass over the hub, the roster, the detail, a sheet and the dialog);
+   - the real Market and planner sheets: only with a piece that has offers, read only.
+6. **Maestro.** `.maestro/player-detail.yaml` and `catalogue.yaml` never ran (`clearState`: not on the paired emulator).
+   Decide: run them on a throwaway emulator, fix their selectors for the new testIDs, or retire them.
+7. **Before / after.** Master prompt deliverable 10. The "before" is in git (`main`, or the commit before `1382ae4`); the
+   "after" is the emulator. Pick the screens (roster, detail, form, hub, a sheet, the gate), dark and light, and put the
+   pairs in a folder under `docs/redesign/` (not the user's photos; screenshots of the emulator only). Ask the owner
+   whether he wants images committed or a written table.
+8. **The regression report** (deliverable 15) and **the test report** (deliverable 14): one section each at the end of
+   this file, with only what was run.
+9. **The advisor** is asked before the checkpoint is closed (the master prompt asks for it at Checkpoint 10 and before
+   a group is declared done). Report it as "Parere di Fable (advisor) — Checkpoint 9", only if it really answered.
+
+## Known open items to carry (from the handoff; none is decided)
+
+- Picker failure has no "Try again" (mockup draws it; it would be new behaviour): ask.
+- "Record vs you" heading of the detail's record error: not in the approved copy.
+- Roster at about 360 dp and 1.45×: the viewer card breaks "Xyrer ris" inside the word; a change of text size while the
+  app is open left text clipped until the next launch (not investigated).
+- At 360 dp and 200 %: the rounded combat power breaks before its "M"; Cinzel's accented capitals clipped; light
+  skeletons faint.
+- `useUpgradeMarket.ts`: the same fresh fallback object that crashed Offers; no loop, but a read interrupted by toggling
+  Grade 7 and back may stay "running" until Stop. Not reproduced.
+- The ADR notes the redesign owes: `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033 and ADR-0038 amended; check the
+  rest, including the ADR-0018 note in the log).
+- `expo-sqlite` in `expo.autolinking.android.buildFromSource` (`package.json`, committed in `acd0668`): kept for
+  `x86_64` builds; EAS arm64 builds do not need it. Ask the owner whether it stays.
+
+## Rules of this phase
+
+- Same as the handoff: no behaviour change without the owner; a defect found is **logged first, then fixed only if the
+  owner says so**, with its own test and its own commit. A fix that changes a flow is a question.
+- Every defect or doubt goes in "Findings" below with where it was seen, how to reproduce it, and its state.
+- Do not touch the Nine Chronicles client folder; do not push to `claude/backend-data-management-w98hph`.
+- `npm run verify` before every push. Commit pattern: code commit, then a log commit with the hash in the heading,
+  then push, each only when the owner says to commit.
+
+## Findings
+
+_None yet._
+
+## Test report
+
+_Not written: nothing has been run in this checkpoint yet._
+
+## Regression report
+
+_Not written._
+
+## Parere di Fable (advisor) — Checkpoint 9
+
+_Not asked yet._
