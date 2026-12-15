@@ -5,10 +5,11 @@
  */
 
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppBar, type AppBarProps } from './AppBar';
+import { KeyboardInset } from './KeyboardInset';
 import { space } from './tokens';
 import { useTheme } from './useTheme';
 
@@ -74,13 +75,10 @@ export function PushedPage({
   return (
     <PushedScreen>
       <AppBar title={title} back={back} />
-      {/* Android resizes the window itself; iOS has to be asked, and these pages have fields. */}
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.root}
-      >
+      {/* These pages have fields; the app is edge to edge, so it makes room for the keyboard. */}
+      <KeyboardInset>
         <PushedScroll testID={testID}>{children}</PushedScroll>
-      </KeyboardAvoidingView>
+      </KeyboardInset>
     </PushedScreen>
   );
 }

@@ -5,17 +5,19 @@
  * is fixed, and a recycler that reuses a focused `TextInput` drops the keyboard mid-word — the same
  * reason `RosterScreen` keeps its search field out of the list header.
  *
- * Save is pinned above the keyboard and the bottom edge (CHECKPOINT_7, Q2).
+ * Save is pinned above the keyboard and the bottom edge (CHECKPOINT_7, Q2). The app is edge to
+ * edge, so the window does not shrink for the keyboard: `KeyboardInset` makes the room.
  */
 
 import { useRouter } from 'expo-router';
 import { Fragment, useCallback, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   AppBar,
   Dialog,
   EmptyState,
+  KeyboardInset,
   LoadingState,
   Notice,
   PinnedBar,
@@ -98,10 +100,7 @@ export function PlayerFormScreen({ mode, onChangeViewer, scanner }: PlayerFormSc
 
   return (
     <PushedScreen>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.flex}
-      >
+      <KeyboardInset>
         {/*
           "Not you?" is in the bar, so it is reachable from every state this screen has —
           including the one where the chosen player has been deleted and there is no form.
@@ -137,7 +136,7 @@ export function PlayerFormScreen({ mode, onChangeViewer, scanner }: PlayerFormSc
           onDelete={() => setConfirming(true)}
           onLeave={leave}
         />
-      </KeyboardAvoidingView>
+      </KeyboardInset>
 
       {confirming ? (
         <Dialog
@@ -334,7 +333,6 @@ function ScanBlock({ state, onScan }: { state: StatScanUiState; onScan: () => vo
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   content: { paddingHorizontal: layout.screenGutter, gap: space[14] },
   titleBlock: { gap: space[4], paddingTop: space[2] },
   scan: { gap: space[6] },

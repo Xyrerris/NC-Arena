@@ -24,6 +24,7 @@ export { StatusLine, type StatusLineProps } from './StatusLine';
 export { ThemedField, type ThemedFieldProps } from './ThemedField';
 export { UnderlineTabs, type UnderlineTab, type UnderlineTabsProps } from './UnderlineTabs';
 export { HERO_MAX_SCALE, STACK_FONT_SCALE } from './fontScaleRules';
+export { KeyboardInset } from './KeyboardInset';
 export { PushedPage, PushedScreen, PushedScroll } from './PushedScreen';
 export { PinnedBar } from './PinnedBar';
 export { NavRow, type NavRowProps } from './NavRow';
