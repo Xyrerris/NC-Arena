@@ -1133,9 +1133,37 @@ and the three "You" pages: avatar (chips, address field, "Save avatar"), keystor
 limit", the keystore text field) and roster backup ("41 players and 26 records…", Export and Import). All readable, no
 dark island; the green and red bars and the `-92,3%` delta text keep their contrast on paper.
 
-**Not seen in light:** the secrets face and error/busy states of the gate, the boot failure, the picker, every sheet and
-dialog (the Catalogue's samples only in dark: reaching a real one means pressing something that acts), the Catalogue's
-own sheets with the light override, TalkBack, the keyboard, 360 dp / 200 %. The splash is dark by choice.
+**A third look** (emulator back up after a restart, Metro again): the Catalogue with the scheme button set to light. Seen
+and readable: the sheet ("Buy this piece", pinned Buy), the sheet with its footer pair ("Before buying": "Buy for real
+(1,200 NCG)" and Back), the dialog ("Remove this player?": Keep pressed, **Remove not pressed**), the toast ("Saved"),
+the disabled and busy buttons, the empty state, the error state with "Try again" in red, the skeletons (faint but
+there), the tabs, the chips, a valid field and one with its error. Then 360 dp (`wm density 640`) with a 200 % font
+(`font_scale 2.0`): roster (the viewer card stacks into one column, "82.110,27" breaks before its "M", as already
+noted), the "You" hub (every row wraps, nothing clipped), the new-player form. Density and font scale were put back
+(560, 1.0), the theme to `auto`.
+
+**Found, not light-specific: the docked keyboard hides the pinned bar.** In the new-player form, with the keyboard up
+(the emulator's keyboard was docked this time), the "Add player" bar is **not** above it: at 1× the body ends at the
+keyboard and the bar is out of sight; at 360 dp / 200 % the focused Name field sits half under the keyboard as well.
+With the keyboard closed (Back) the bar is pinned at the bottom as drawn. `PushedScreen` leaves the resize to Android
+(`KeyboardAvoidingView` only on iOS) and `PinnedBar` reads `useKeyboardHeight`; that assumes the window shrinks, and
+here it does not. This answers the open question of steps 10 and 12 for this emulator.
+
+**Fixed, same day (commit `dc3ffbc`).** The emulator is API 36 and the app is edge to edge (SDK 57):
+`adjustResize` no longer shrinks the window, so the keyboard was drawn over it, and both `KeyboardAvoidingView`s
+(`PushedPage`, `PlayerFormScreen`) passed `behavior={undefined}` on Android, which does nothing. New
+`KeyboardInset` (design-system) wraps `KeyboardAvoidingView` with `padding` on both platforms; both places use it, and
+their comments now say why. JS only, no rebuild. Test: `KeyboardInset.test.tsx` pins `padding` on iOS and Android.
+Seen on the emulator (light, docked keyboard): new-player form at 1× (Name focused: "Add player" sits on the keyboard;
+after Back it returns to the bottom with the navigation inset); at 360 dp / 200 % (Name visible, the bar on the
+keyboard); `/you/avatar` (the address field and "Save avatar" both above the keyboard). Nothing was typed or saved.
+**Not checked:** a floating keyboard (the emulator's would not undock), the owner's phone, a sheet's passphrase field:
+`Sheet.tsx` has no keyboard handling of its own and sits in its own window, so it may need the same; not read further
+and left alone.
+
+**Not seen in light:** the secrets face and error/busy states of the gate and the boot failure (the owner is signed in;
+reaching them means clearing the app's state, which the rules forbid on this emulator), the picker, the real sheets of
+Market and the planner (they need an offer and a press that acts), TalkBack. The splash is dark by choice.
 
 **What it took, so the next build is quicker**
 

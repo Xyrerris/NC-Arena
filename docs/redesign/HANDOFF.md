@@ -57,8 +57,10 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 
 ## Open items found on the way (none is decided; each is in the log of the step that found it)
 
-- **The docked keyboard on a phone** (steps 10 and 12): does the pinned Save sit above it? The emulator's keyboard
-  stayed floating. The owner's phone (adb id `R3CTA0BZTJT`) is usually attached: **do not run anything on it unasked**.
+- **The docked keyboard** (steps 10 and 12): found hiding the pinned bar on 2026-12-15 (edge to edge, `adjustResize`
+  does nothing) and fixed with `KeyboardInset` (see the step 19 log). Still unchecked: a floating keyboard, a sheet's
+  passphrase field (`Sheet.tsx` has no keyboard handling) and the owner's phone (adb id `R3CTA0BZTJT`, usually
+  attached: **do not run anything on it unasked**).
 - **Picker failure has no "Try again"** (step 11): the mockup draws it; the read has nothing to re-run, so it would be
   new behaviour and a string. Ask the owner.
 - **"Record vs you"** heading of the detail screen's record error (step 9): not in the approved copy. The owner kept the
