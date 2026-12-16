@@ -221,6 +221,16 @@ describe('RosterScreen', () => {
       expect(renderedNames().filter((name) => name === 'Aurel')).toHaveLength(1);
     });
 
+    it('gives your row its padded rank and score, and says all of it in one label', async () => {
+      await renderRoster(repository);
+      const mine = within(screen.getByTestId('viewer-card'));
+      expect(mine.getByText('01')).toBeTruthy();
+      expect(mine.getByText('999 pts')).toBeTruthy();
+      expect(screen.getByTestId('viewer-card').props.accessibilityLabel).toBe(
+        'Your avatar, Aurel, rank 1, CP 1.000.000, 1,00 M, 999 pts',
+      );
+    });
+
     it('opens your own page from your row', async () => {
       await renderRoster(repository);
       fireEvent.press(screen.getByTestId('viewer-card'));

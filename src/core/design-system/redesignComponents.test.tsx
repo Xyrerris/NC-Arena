@@ -142,6 +142,46 @@ describe('ThemedButton while busy', () => {
   });
 });
 
+describe('the 48 dp touch minimum (defect 9)', () => {
+  const minimum = layout.minTouchTarget;
+
+  it.each(['primary', 'secondary', 'quiet', 'text', 'danger'] as const)(
+    'holds for a %s ThemedButton, both ways',
+    async (variant) => {
+      await render(<ThemedButton testID="btn" label="+" variant={variant} onPress={jest.fn()} />);
+      expect(styleOf('btn')).toMatchObject({ minHeight: minimum, minWidth: minimum });
+    },
+  );
+
+  it.each([
+    ['FilterChip', FilterChip],
+    ['SelectToggle', SelectToggle],
+  ])('holds for a %s, both ways', async (_name, Control) => {
+    await render(
+      <Control
+        testID="control"
+        label="+"
+        accessibilityLabel="Add"
+        selected={false}
+        onPress={jest.fn()}
+      />,
+    );
+    expect(styleOf('control')).toMatchObject({ minHeight: minimum, minWidth: minimum });
+  });
+
+  it('holds for the search input', async () => {
+    await render(<SearchInput testID="search" value="" onChangeText={jest.fn()} />);
+    expect(styleOf('search').minHeight).toBe(minimum);
+  });
+
+  it('keeps an explicit accessible name where the label is not a sentence', async () => {
+    await render(
+      <ThemedButton label="Edit" accessibilityLabel="Edit this player" onPress={jest.fn()} />,
+    );
+    expect(screen.getByRole('button', { name: 'Edit this player' })).toBeTruthy();
+  });
+});
+
 describe('ListRow', () => {
   const row = (
     <ListRow
@@ -658,6 +698,16 @@ describe('UnderlineTabs', () => {
     expect(onSelect).toHaveBeenCalledWith('items');
   });
 
+  it('is a tablist with its name, and says which tabs are not chosen', async () => {
+    await render(tabs(jest.fn()));
+    // Read off the prop: the container is not itself an accessibility element (that would merge
+    // the tabs into one stop), so a role query does not match it.
+    expect(screen.getByLabelText('Views').props.accessibilityRole).toBe('tablist');
+    expect(screen.getByRole('tab', { name: 'Items' }).props.accessibilityState).toMatchObject({
+      selected: false,
+    });
+  });
+
   it('gives each tab the width its label needs from 1.5x', async () => {
     atFontScale(1.5);
     await render(tabs(jest.fn()));
@@ -761,6 +811,16 @@ describe('RecordText', () => {
     expect(screen.getByLabelText('never fought')).toBeTruthy();
     expect(colorOf('3L')).toBe(colorSchemes.dark.negative);
     expect(colorOf('2L')).toBe(colorSchemes.dark.text.muted);
+  });
+
+  it('draws the wins in the accent', async () => {
+    await render(<RecordText wins={8} losses={2} />);
+    expect(colorOf('8W')).toBe(colorSchemes.dark.accent);
+  });
+
+  it('writes a zero record out on screen', async () => {
+    await render(<RecordText wins={0} losses={0} />);
+    expect(screen.getByText('0W · 0L')).toBeTruthy();
   });
 });
 
