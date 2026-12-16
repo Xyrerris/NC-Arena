@@ -99,7 +99,9 @@ before Checkpoint 10.
 ## Findings
 
 Gaps in the tests, not defects in the app (the sources still set `minHeight`, colours and roles). Found in step 2.
-**Open: adding the tests waits for the owner.**
+**Closed (2026-12-16, asked by the owner, `dc72d3b`):** tests added in `redesignComponents.test.tsx` (F1, F2, F3, and
+`ThemedButton`'s explicit name) and `RosterScreen.test.tsx` (F4). With the guarded line removed from each source, the 13
+new tests failed; the sources were then restored. The step 2 table below is as found, before these tests.
 
 - **F1** — no test pins the 48 dp minimum of `ThemedButton`, `FilterChip`, `SelectToggle`, `SearchInput` (only
   `IconButton` does).
@@ -141,6 +143,10 @@ the dialog (confirm and keep both tested), the footer slot and the "not availabl
 - "Back to the roster" at 48 dp: still tested (`PlayerDetailScreen.test.tsx`).
 
 The screen tests run with the OS scheme pinned to dark (`jest.setup.native.js`, new).
+
+**The gate after the F1–F4 tests (2026-12-16).** `npm run verify` exited 0: app tests **1632 (101 suites)**; under
+coverage **1146 (76 suites)**, unchanged because `test:coverage` runs only the `node` project and the new tests are
+`.test.tsx`; backend **46**.
 
 **Step 3 — behaviour that must not have moved (2026-12-16, read, not run).**
 
