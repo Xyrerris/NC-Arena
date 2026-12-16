@@ -109,6 +109,16 @@ new tests failed; the sources were then restored. The step 2 table below is as f
 - **F3** — `UnderlineTabs`: the `tablist` role is not asserted.
 - **F4** — `ViewerRow`: the padded rank, the score and the spoken label were not found in the roster tests.
 
+From the walk (step 4), seen on the emulator. **Logged, none fixed.**
+
+- **W1** (open, known since step 5): 360 dp / 200 %, both schemes, roster: your row breaks the rounded combat power
+  before its "M". Reproduce: open the roster.
+- **W2** (open, Catalogue only): 360 dp / 200 %, both schemes, `/catalogue`: the `ListRow` sample breaks a long number
+  inside its digits ("2.418.904.11 / 3"). Probably the same mechanism as W1 (`ListRow` at 2×), not verified.
+- **W3** (observation, not judged a defect): 360 dp / 200 %, a player's Stats scrolled to the end: the tabs scroll
+  away with the header and only their underline shows at the app bar's edge; "Vs you" needs a scroll back. No decision
+  read asks for fixed tabs on this screen.
+
 ## Test report
 
 _Not written yet. Run so far:_
@@ -168,10 +178,22 @@ coverage **1146 (76 suites)**, unchanged because `test:coverage` runs only the `
 - **Not covered:** the features' `.tsx` files were not read line by line, except the purchase ones; only their hook and
   handler lines were skimmed.
 
+**Step 4 — the walk on the emulator (2026-12-16, run; app at `9d17e22`).** `Galaxy_S22_Ultra`, dev client, Metro.
+Dark and light, each at 1× (density 560) and at 360 dp / 200 % (density 640). Opened by deep link: roster, Collection,
+Upgrade, `/you` and its avatar, wallet and backup pages, `/me`, `/player/new`, `/catalogue`, Not found; a player's Stats
+by tapping a row. One vertical scroll on each. No crash; the pinned bar stayed above the docked keyboard in all four. What was noted is
+W1 to W3 in Findings.
+
+- **An accident of the walk:** in the first dark pass a scroll over the keyboard was read as glide typing and put "Ty"
+  in the Name field of "New player". Nothing was saved (the Name field was empty in every later pass); the app was closed. Later scrolls stayed above the keyboard.
+- **Not seen:** Collection with an avatar, and so its Market sheets (no avatar is saved on this device, and saving one
+  is off limits); Upgrade results ("Find material" not pressed); "Vs you"; the picker ("Not you?" not pressed);
+  `/account` and the gate. Going back from each screen was not checked one by one.
+
 ## Regression report
 
 _Not written._
 
 ## Parere di Fable (advisor) — Checkpoint 9
 
-_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 3, it had step 2 and 3 corrected._
+_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 4 and on the F1–F4 tests; it had the log of steps 2, 3 and 4 corrected._
