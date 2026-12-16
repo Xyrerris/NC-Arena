@@ -98,11 +98,69 @@ before Checkpoint 10.
 
 ## Findings
 
-_None yet._
+Gaps in the tests, not defects in the app (the sources still set `minHeight`, colours and roles). Found in step 2.
+**Open: adding the tests waits for the owner.**
+
+- **F1** — no test pins the 48 dp minimum of `ThemedButton`, `FilterChip`, `SelectToggle`, `SearchInput` (only
+  `IconButton` does).
+- **F2** — `RecordText`: the accent of the wins and the visible "0W · 0L" are not asserted.
+- **F3** — `UnderlineTabs`: the `tablist` role is not asserted.
+- **F4** — `ViewerRow`: the padded rank, the score and the spoken label were not found in the roster tests.
 
 ## Test report
 
-_Not written: nothing has been run in this checkpoint yet._
+_Not written yet. Run so far:_
+
+**Step 1 — the whole gate (2026-12-16, tree `a72dce9`, clean).** `npm run verify` exited 0: typecheck; lint with no
+warning printed; `check:boundaries` 20 probes ok; `check:tokens` 23 probes ok; `check:projects` 5 probes ok; Prettier;
+app tests **1619 (101 suites)**; under coverage **1146 (76 suites)**; backend **46 (3 files)**, with its typecheck and
+build. The counts match the starting state.
+
+**Step 2 — the tests the redesign touched (2026-12-16, read, not run).** `git diff origin/main...HEAD`. Two files were
+deleted (base: merge-base `cdebe44` with `origin/main`; local `main` is stale). Where their guards live now:
+
+| Removed guard                                        | Successor                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `tokens.test.ts`: AA on every surface, decorative    | `themes.test.ts`, both schemes (decorative now means `divider` and `fill`)                       |
+| SortChip: selected state, press                      | `FilterChip` in `redesignComponents.test.tsx`. **48 dp: none (F1)**                              |
+| StatRow: both values, one accessibility stop         | `StatLine` (values, label)                                                                       |
+| RecordBadge: record in words, "never fought", colour | `RecordText` (words, losing, not winning). **Winning accent and "0W · 0L": none (F2)**           |
+| SegmentedTabs: tablist, states, value                | `UnderlineTabs` (selected, value). **`tablist` role: none (F3)**; unselected in the detail tests |
+| SearchField: placeholder, typing                     | `SearchInput`; typing through `RosterScreen.test.tsx`                                            |
+| CompareBar: both sides, who leads in words           | `CompareLine`                                                                                    |
+| ViewerCard: CP twice, padded rank, score             | `RosterScreen.test.tsx` (CP twice). **Padded rank, score, spoken label: not found (F4)**         |
+| ArenaButton: disabled, busy, explicit name, 48 dp    | `ThemedButton` (disabled, busy). **48 dp: none (F1)**; explicit name has no direct test          |
+| FormField: label, error in words, hint, validity     | `ThemedField`                                                                                    |
+
+In the screen tests, the removed assertions were read as a list. Besides copy in the new casing, the `Alert` replaced by
+the dialog (confirm and keep both tested), the footer slot and the "not available yet" note (Checkpoint 8 log):
+
+- Account row hidden once paired: still tested (`YouAccountRow.test.tsx`).
+- "Plan an upgrade" disabled, now absent before a read: approved (`CHECKPOINT_6.md`, decision 1), tested.
+- Avatar section empty with nobody chosen, now says why and offers the choice: approved (decision 9), tested.
+- "Back to the roster" at 48 dp: still tested (`PlayerDetailScreen.test.tsx`).
+
+The screen tests run with the OS scheme pinned to dark (`jest.setup.native.js`, new).
+
+**Step 3 — behaviour that must not have moved (2026-12-16, read, not run).**
+
+- **No change** in `core/common` (so `purchasePolicy.ts`, `LIVE_SENDING_BUILT = false`), `core/data`, `core/db`,
+  `core/network`, `core/collection`, `core/model`, `core/ocr`, `backend/`.
+- Purchase flow (`PurchaseTry`, `PurchaseCard`, `BatchSheet`): the conditions for dry run, buy, confirm and cancel
+  are equivalent to the old ones. Layout and copy changed, and so did the ways out (Checkpoint 8, step 14): in live mode
+  the action is pinned with Back, Close or Cancel beside it; the scrim and the system back still close the sheet.
+- Other logic files: casing and "You tab" to "You screen" copy, `ThemeTone` types, `planSentences` (same order as the
+  old lines), new summary strings for the hub.
+- **Changed on purpose:** `useBestOffers.ts` (`48df1b9`: the crash fix; a read interrupted by leaving or by a change
+  of pieces now ends as STOP does); the collection's "no avatar" action goes to `/you/avatar`, not `/me`; the OS
+  picks the scheme (`app.config.ts`).
+- **Dependencies:** `react-native-svg`; `expo-sqlite` built from source (already an open item).
+- **Routes (`src/app`):** composition only. `_layout.tsx` keeps the same gate and boot logic; it follows the scheme and
+  turns the transition off between the three sections. Not found goes to `/` with a button instead of a link.
+- **Lint gates:** `eslint.config.js` adds the ban on the static `color` export (`no-restricted-imports`), with four new
+  probes in `check-design-tokens.mjs`; `check-boundaries.mjs` only renames `ArenaText` to `ThemedText`.
+- **Not covered:** the features' `.tsx` files were not read line by line, except the purchase ones; only their hook and
+  handler lines were skimmed.
 
 ## Regression report
 
@@ -110,4 +168,4 @@ _Not written._
 
 ## Parere di Fable (advisor) — Checkpoint 9
 
-_Not asked yet._
+_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 3, it had step 2 and 3 corrected._
