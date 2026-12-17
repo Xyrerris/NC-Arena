@@ -9,6 +9,18 @@
 appId: com.ncarena.arenascout
 ---
 - launchApp
+# A fresh install opens on the setup gate (ADR-0038). "Continue offline" keeps everything on the
+# device; this flow must never press "Create an account", which mints a real one.
+- runFlow:
+    when:
+      visible: 'This ladder needs an account'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: 'account-setup-skip'
+          direction: DOWN
+      - tapOn:
+          id: 'account-setup-skip'
 # Wait for the roster to paint before deep-linking. A VIEW intent that arrives while the
 # bundle is still loading finds no router listening and is dropped — there is no retry, so
 # the app simply stays on "/" and the flow spends its whole timeout photographing the roster.
@@ -17,34 +29,15 @@ appId: com.ncarena.arenascout
 - openLink: arenascout://catalogue
 # The deep link returns as soon as the intent is delivered, and this screen is the whole
 # design system mounted at once — the default assertion timeout expires while the roster is
-# still on screen, which is how this read as "VIEWERCARD is not visible" on the first run
-# against a device. The wait is on the assertion rather than a blind pause so the flow still
+# still on screen. The wait is on the assertion rather than a blind pause so the flow still
 # fails fast if the catalogue never arrives.
 - extendedWaitUntil:
-    visible: 'VIEWERCARD'
+    visible: 'THEMEDTEXT.*'
     timeout: 20000
-- takeScreenshot: catalogue-01-viewer
-
 # The widest value the formatter takes. If this assertion passes but the screenshot shows an ellipsis,
 # the promise the product is built on is broken and only the image says so.
-- scrollUntilVisible:
-    element:
-      text: 'STATROW.*'
-    direction: DOWN
 - assertVisible: '2\.418\.904\.113'
-- takeScreenshot: catalogue-02-stat-row
-
-- scrollUntilVisible:
-    element:
-      text: 'COMPAREBAR'
-    direction: DOWN
-- takeScreenshot: catalogue-03-compare-bar
-
-- scrollUntilVisible:
-    element:
-      text: 'ARENATEXT.*'
-    direction: DOWN
-- takeScreenshot: catalogue-04-numerics
+- takeScreenshot: catalogue-01-numerics
 
 # The redesign's components, which close the screen: first in the dark scheme, then in the light
 # one, which can be seen nowhere else while it is switched off. The block is longer than a screen,

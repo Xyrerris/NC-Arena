@@ -119,6 +119,34 @@ From the walk (step 4), seen on the emulator. **Logged, none fixed.**
   away with the header and only their underline shows at the app bar's edge; "Vs you" needs a scroll back. No decision
   read asks for fixed tabs on this screen.
 
+- **W4** (observation): boot failure prints the raw error, here the SQL of the migration table, to the user. Seen with
+  the database file of the throwaway emulator overwritten on purpose.
+
+- **W5** (closed, not a defect): in the 2× detail shots the caption under the stats is cut at the screen edge. It is
+  below the fold: `scrollUntilVisible` stops at its first line. Scrolled to the end by hand, it shows in full
+  (2026-12-17). The flow's three detail shots are therefore identical at 2×; left as it is.
+
+## Before and after
+
+A table, no images (owner, 2026-12-16). "Before" is `CHECKPOINT_2_AUDIT.md` (2026-11-19; "seen" there from the
+emulator, the 2026-10-01 device screenshots, or the code); it was not re-run today. "After" is the walk and the passes
+above (app code unchanged since `dc72d3b`).
+
+| Screen           | Before (audit)                                                             | After                                                                                      |
+| ---------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Sections         | Three outlined pills above every section                                   | Bottom bar: Arena, Collection, Upgrade; hidden on pushed screens                           |
+| Roster           | Fixed header about 65 % of the screen, five control groups                 | App bar with person and add; count, search and sort chips scroll with a much shorter head  |
+| Roster row       | Rank, name, CP, points and record as text in one row                       | Rank numeral, name over CP, points trailing                                                |
+| Player detail    | Six bordered cards, text "back"                                            | Icon back and Edit, CP as hero, underlined tabs, hairline rows                             |
+| Player form      | 11 stacked fields, Cancel pill floating, save at the end of a long scroll  | Sections (Identity, Power, Stats), pinned Add / Save                                       |
+| `/me` and footer | Avatar, keystore, account and backup stacked under the form, several pills | A "You" hub of rows, one page each for avatar, wallet and backup                           |
+| Upgrade          | Paragraph, two buttons, three wrapping chip groups before the empty state  | Same controls, ceilings folded to one line; empty state still text under the chips (above) |
+| Collection       | Title, progress, status lines, tab pill, prose, chip rows                  | Seen today only empty (no avatar): empty state with "Open You"                             |
+| Sheets           | Four `Modal`s with no shared chrome (code only)                            | One `Sheet`: title, Close; seen today only for the planner with no avatar                  |
+| Gate             | Two full-width pills, prose                                                | One filled action, one outlined, error as an inline line                                   |
+| Boot failure     | Plain text                                                                 | Title and the error line (W4)                                                              |
+| Theme            | Dark only                                                                  | Dark and light, following the system                                                       |
+
 ## Test report
 
 _Not written yet. Run so far:_
@@ -186,9 +214,31 @@ W1 to W3 in Findings.
 
 - **An accident of the walk:** in the first dark pass a scroll over the keyboard was read as glide typing and put "Ty"
   in the Name field of "New player". Nothing was saved (the Name field was empty in every later pass); the app was closed. Later scrolls stayed above the keyboard.
-- **Not seen:** Collection with an avatar, and so its Market sheets (no avatar is saved on this device, and saving one
+- **Not seen** (in step 4; see step 5): Collection with an avatar, and so its Market sheets (no avatar is saved on this device, and saving one
   is off limits); Upgrade results ("Find material" not pressed); "Vs you"; the picker ("Not you?" not pressed);
   `/account` and the gate. Going back from each screen was not checked one by one.
+
+**Step 5 — what step 4 had not seen (2026-12-16, run; app at `5698a80`).** Owner's choices: a throwaway emulator for
+anything destructive, run and fix the Maestro flows, TalkBack, Upgrade results; the phone is postponed (owner away).
+
+- **Upgrade** (paired emulator, read only): "Find material" read 78 of 78 items and listed nothing ("over the ceiling"),
+  so no result rows were seen; the planner sheet with no avatar, light and dark.
+- **Throwaway emulator** (`nc_throwaway`, fresh AVD, never paired): the gate and its "could not reach the server" error
+  (light, dark, 200 %); boot failure (light, dark, 200 %); the unpaired and empty states of roster, Collection, `/you`
+  and its pages, `/me`, `/account`.
+- **TalkBack** (16.0, speech read from its on-screen output, one utterance per step): roster, `/you`, the new player
+  form, player detail, the delete dialog (focus stays inside), the planner sheet. Order and names were sensible on
+  what was read; only the last part of each announcement is captured, so roles and states were not checked one by one.
+- **Maestro** (2.10.0): the three flows stopped at the setup gate, which they predate; each now takes "Continue offline".
+  `catalogue.yaml` also looked for sections removed in step 17 and was re-anchored. First run on 2026-12-16 on the dev
+  build with a temporary launch, because the release build ran out of space on `D:`. **2026-12-17, space freed:**
+  release build (`EXPO_PUBLIC_CATALOGUE=1`, x86_64) and `npm run e2e` with the committed flows, 6 of 6 passed (three
+  flows at 1× and 2×, 341.9 s); the screenshots were looked at, nothing new. On a fresh AVD, Gboard's stylus tutorial
+  covers the form: `adb shell settings put secure stylus_handwriting_enabled 0` first.
+
+**Still not seen:** Collection with an avatar and its Market sheets (needs the owner's avatar address, on the throwaway),
+Upgrade result rows, the sheet's passphrase field, "Vs you" with a viewer, the secrets screen (needs a real account),
+the floating keyboard, the physical phone.
 
 ## Regression report
 
@@ -196,4 +246,4 @@ _Not written._
 
 ## Parere di Fable (advisor) — Checkpoint 9
 
-_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 4 and on the F1–F4 tests; it had the log of steps 2, 3 and 4 corrected._
+_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 4, on the F1–F4 tests and on the plan and the log of step 5; it had the log of steps 2 to 5 corrected._

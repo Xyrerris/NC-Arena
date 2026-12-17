@@ -11,6 +11,18 @@ appId: com.ncarena.arenascout
 ---
 - clearState
 - launchApp
+# A fresh install opens on the setup gate (ADR-0038). "Continue offline" keeps everything on the
+# device; this flow must never press "Create an account", which mints a real one.
+- runFlow:
+    when:
+      visible: 'This ladder needs an account'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: 'account-setup-skip'
+          direction: DOWN
+      - tapOn:
+          id: 'account-setup-skip'
 - assertVisible: 'Arena'
 - assertVisible: '0 registered players'
 - assertVisible: 'No players yet'
