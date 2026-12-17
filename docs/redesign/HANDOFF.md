@@ -1,5 +1,9 @@
 # Handoff — UI/UX redesign, tests and regressions (Checkpoint 9)
 
+**As of 2026-12-17.** Checkpoint 9 is closed; the Checkpoint 10 report is written
+([CHECKPOINT_10.md](CHECKPOINT_10.md)) and **waits for the owner**. Its ledger of open items replaces the list further
+down where they differ. The paragraph below is the state at the close of Checkpoint 8.
+
 **As of 2026-12-15.** Branch `feature/application-design-restyle`, pushed. **Checkpoint 8, the implementation, is closed**
 (steps 1–19, with the gaps declared in the "Closing" section of `CHECKPOINT_8.md`). This file is the map for a new
 session; the reasoning is in the documents next to it. Read `MASTER_PROMPT.md` first (the process and the rules; §13 is
@@ -42,7 +46,12 @@ Checkpoint 10, the final review by Fable.
 
 Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.md`).
 
-## What comes next (the owner has not chosen the order; ask)
+## What comes next
+
+The owner's decisions listed in `CHECKPOINT_10.md` ("Needs the owner's decision"), first R1 (toasts) and R2
+("Costumes"), and whether to run the final evaluation again with Fable. The list below is as of 2026-12-15.
+
+### As of 2026-12-15
 
 1. **Checkpoint 9, the test phase** — the checklist, what is already known and what cannot be run here are in
    `CHECKPOINT_9.md`. Do not declare a check passed unless it was really run (master prompt §13).
