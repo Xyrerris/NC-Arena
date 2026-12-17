@@ -8,6 +8,7 @@
  */
 
 export { AppBar, type AppBarAction, type AppBarProps } from './AppBar';
+export { BootFailure, type BootFailureProps } from './BootFailure';
 export { BottomBar, type BottomBarItem, type BottomBarProps } from './BottomBar';
 export { Dialog, type DialogAction, type DialogProps } from './Dialog';
 export { FilterChip, type FilterChipProps } from './FilterChip';

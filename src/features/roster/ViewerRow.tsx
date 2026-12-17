@@ -38,10 +38,11 @@ export function ViewerRow({ viewer, onPress }: ViewerRowProps) {
       title={viewer.name}
       trailing={
         <>
-          <ThemedText variant="numericHero" tone="primary">
+          {/* One line each, shrunk if it must be: a figure broken in two reads as two. */}
+          <ThemedText variant="numericHero" tone="primary" numberOfLines={1} adjustsFontSizeToFit>
             {viewer.combatPowerShort}
           </ThemedText>
-          <ThemedText variant="numericSmall" tone="muted">
+          <ThemedText variant="numericSmall" tone="muted" numberOfLines={1} adjustsFontSizeToFit>
             {rosterStrings.combatPower(viewer.combatPowerExact)}
           </ThemedText>
         </>

@@ -16,6 +16,8 @@ export const ADDRESS_HINT = '0x followed by 40 characters, as shown by the game 
 export const ADDRESS_ERROR = 'That is not an avatar address: it is 0x followed by 40 hex digits.';
 export const SAVE_LABEL = 'Save avatar';
 export const SAVED_NOTE = 'Saved. It reaches your account on the next refresh.';
+/** Without a paired account there is nothing for it to reach. */
+export const SAVED_LOCAL_NOTE = 'Saved on this device.';
 export const NO_VIEWER_ERROR = 'Choose who you are first.';
 
 export const PLANET_LABEL: Record<Planet, string> = {

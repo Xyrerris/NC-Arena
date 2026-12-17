@@ -137,7 +137,9 @@ function RedesignSamples() {
         subtitle={statFormatter.exact(VALKROS.cp)}
         leading={<ThemedText variant="displayRank">128</ThemedText>}
         trailing={
-          <ThemedText variant="numericSmall">{statFormatter.exact(VALKROS.atk)}</ThemedText>
+          <ThemedText variant="numericSmall" numberOfLines={1} adjustsFontSizeToFit>
+            {statFormatter.exact(VALKROS.atk)}
+          </ThemedText>
         }
         selected
         onPress={noop}

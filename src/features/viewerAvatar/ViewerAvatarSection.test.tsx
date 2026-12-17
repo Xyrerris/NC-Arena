@@ -8,6 +8,8 @@
 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+
+import type { AccountGateway } from '@/core/common';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colorSchemes } from '@/core/design-system';
@@ -25,6 +27,7 @@ import { ViewerAvatarSection } from './ViewerAvatarSection';
 import { YouAvatarRow } from './YouAvatarRow';
 import {
   ADDRESS_ERROR,
+  SAVED_LOCAL_NOTE,
   SAVED_NOTE,
   notFoundMessage,
   uncheckedMessage,
@@ -64,6 +67,12 @@ const wrapWith = (repository: RosterRepository, avatarSource?: AvatarSource) =>
       </SafeAreaProvider>
     );
   };
+
+// Never called: its presence is what says this build has a backend.
+const GATEWAY = {
+  createAccount: jest.fn(),
+  linkDevice: jest.fn(),
+} as unknown as AccountGateway;
 
 describe('ViewerAvatarSection', () => {
   let handle: TestDatabase;
@@ -123,6 +132,9 @@ describe('ViewerAvatarSection', () => {
   });
 
   it('stores the planet and a lower-cased address, and says it will sync later', async () => {
+    const paired = createTestRepository(handle.db, undefined, GATEWAY);
+    paired.preferences.setApiKey('test-key');
+    repository = paired.repository;
     makeViewer();
     await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
       wrapper: wrapWith(repository),
@@ -139,6 +151,22 @@ describe('ViewerAvatarSection', () => {
     // The stored value is what the field now shows, and the current avatar is summarised.
     expect(screen.getByTestId('viewer-avatar-address').props.value).toBe(ADDRESS);
     expect(screen.getByTestId('viewer-avatar-current').props.children).toContain('Odin');
+  });
+
+  it.each([
+    ['a device that never paired', GATEWAY],
+    ['a build with no backend', undefined],
+  ])('promises no account on %s', async (_, gateway) => {
+    repository = createTestRepository(handle.db, undefined, gateway).repository;
+    makeViewer();
+    await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+      wrapper: wrapWith(repository),
+    });
+
+    await enter(ADDRESS);
+    await save();
+
+    expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_LOCAL_NOTE);
   });
 
   it('refuses an address that cannot be one, and stores nothing', async () => {
@@ -198,7 +226,7 @@ describe('ViewerAvatarSection', () => {
       await press('viewer-avatar-confirm-yes');
 
       expect(repository.getViewerAvatar()).toEqual({ planet: 'heimdall', address: ADDRESS });
-      expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_NOTE);
+      expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_LOCAL_NOTE);
     });
 
     it('asks in a sheet whose one filled button is Yes, this is me, with Change as text', async () => {

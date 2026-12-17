@@ -26,14 +26,7 @@ import {
 import { scheduleBackgroundSync } from '@/core/data/backgroundSync';
 import { useExpoLiveData } from '@/core/data/expoLiveData';
 import { useArenaMigrations } from '@/core/db/client';
-import {
-  StatusLine,
-  ThemedText,
-  layout,
-  space,
-  useArenaFonts,
-  useTheme,
-} from '@/core/design-system';
+import { BootFailure, layout, space, useArenaFonts, useTheme } from '@/core/design-system';
 import { AccountSetupScreen } from '@/features/accountSetup';
 
 /**
@@ -128,7 +121,11 @@ export default function RootLayout() {
         {/* Light icons on the dark scheme, dark icons on the light one. */}
         <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
         {failure ? (
-          <BootFailure message={failure.message} />
+          <BootFailure
+            title={BOOT_FAILURE_TITLE}
+            message={BOOT_FAILURE_MESSAGE}
+            error={failure.message}
+          />
         ) : (
           <QueryClientProvider client={arenaQueryClient}>
             <ArenaDataProvider value={ARENA_DATA}>
@@ -194,25 +191,9 @@ const SECTION_OPTIONS = { animation: 'none' } as const;
 
 // A constant here rather than in a `strings.ts`: every file under `src/app` is a route.
 const BOOT_FAILURE_TITLE = 'Arena could not start';
-
-function BootFailure({ message }: { message: string }) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.failure, { backgroundColor: theme.color.background }]}>
-      <ThemedText variant="displaySmall" tone="primary">
-        {BOOT_FAILURE_TITLE}
-      </ThemedText>
-      <StatusLine kind="negative">{message}</StatusLine>
-    </View>
-  );
-}
+const BOOT_FAILURE_MESSAGE =
+  'Close the app and open it again. If it keeps happening, restoring from a backup may be needed.';
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  failure: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: layout.screenGutter,
-    gap: space[8],
-  },
 });

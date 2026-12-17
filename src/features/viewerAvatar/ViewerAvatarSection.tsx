@@ -7,6 +7,7 @@
 
 import { StyleSheet, View } from 'react-native';
 
+import { useIsPaired } from '@/core/data';
 import {
   FilterChip,
   PageSection,
@@ -33,6 +34,7 @@ import {
   NO_VIEWER_HINT,
   PLANET_CHOICES,
   PLANET_LABEL,
+  SAVED_LOCAL_NOTE,
   SAVED_NOTE,
   SAVE_LABEL,
   SAVE_UNCHECKED_LABEL,
@@ -52,6 +54,7 @@ export interface ViewerAvatarSectionProps {
 
 export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps) {
   const form = useViewerAvatarForm();
+  const paired = useIsPaired();
   if (!form.hasViewer) {
     return (
       <PageSection first caption={NO_VIEWER_HINT} testID="viewer-avatar-nobody">
@@ -199,7 +202,7 @@ export function ViewerAvatarSection({ onChooseViewer }: ViewerAvatarSectionProps
 
       {state.kind === 'saved' ? (
         <StatusLine kind="accent" live testID="viewer-avatar-note">
-          {SAVED_NOTE}
+          {paired ? SAVED_NOTE : SAVED_LOCAL_NOTE}
         </StatusLine>
       ) : state.kind === 'failed' ? (
         <StatusLine kind="negative" live testID="viewer-avatar-error">

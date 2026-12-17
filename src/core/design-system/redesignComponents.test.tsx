@@ -3,7 +3,7 @@
  * the 1x branches are reached by mocking `useWindowDimensions`.
  */
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
@@ -29,6 +29,7 @@ import { RecordText } from './RecordText';
 import { SearchInput } from './SearchInput';
 import { SelectableRow } from './SelectableRow';
 import { SelectedBlock } from './SelectedBlock';
+import { BootFailure } from './BootFailure';
 import { SelectionBar } from './SelectionBar';
 import { SelectToggle } from './SelectToggle';
 import { PageSection } from './PageSection';
@@ -821,6 +822,30 @@ describe('RecordText', () => {
   it('writes a zero record out on screen', async () => {
     await render(<RecordText wins={0} losses={0} />);
     expect(screen.getByText('0W · 0L')).toBeTruthy();
+  });
+});
+
+describe('BootFailure', () => {
+  const show = (error: string) =>
+    render(<BootFailure title="Could not start" message="Open it again." error={error} />);
+
+  it('draws the first line of the error only', async () => {
+    await show('Failed to run the query\nCREATE TABLE secrets (id)');
+
+    expect(screen.getByText('Open it again.')).toBeTruthy();
+    expect(screen.getByTestId('boot-failure-detail').props.children).toBe(
+      'Failed to run the query',
+    );
+    expect(screen.queryByText(/CREATE TABLE/)).toBeNull();
+  });
+
+  it('cuts a long line at 120 characters, and draws nothing for an empty one', async () => {
+    await show('x'.repeat(400));
+    expect(screen.getByTestId('boot-failure-detail').props.children).toBe(`${'x'.repeat(119)}…`);
+
+    await cleanup();
+    await show('');
+    expect(screen.queryByTestId('boot-failure-detail')).toBeNull();
   });
 });
 

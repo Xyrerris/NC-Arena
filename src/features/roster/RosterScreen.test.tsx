@@ -226,6 +226,13 @@ describe('RosterScreen', () => {
       const mine = within(screen.getByTestId('viewer-card'));
       expect(mine.getByText('01')).toBeTruthy();
       expect(mine.getByText('999 pts')).toBeTruthy();
+      // Both figures shrink rather than break in two at large text.
+      for (const figure of ['1,00 M', 'CP 1.000.000']) {
+        expect(mine.getByText(figure).props).toMatchObject({
+          numberOfLines: 1,
+          adjustsFontSizeToFit: true,
+        });
+      }
       expect(screen.getByTestId('viewer-card').props.accessibilityLabel).toBe(
         'Your avatar, Aurel, rank 1, CP 1.000.000, 1,00 M, 999 pts',
       );
