@@ -68,7 +68,7 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
   form's new strings (step 10), which could settle this one too.
 - **Roster, at about 360 dp and 1.45×:** the viewer card breaks the name inside the word ("Xyrer ris"). **A change of
   text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch. Not investigated.
-- **At 360 dp and 200 %:** the rounded combat power breaks before its "M" (step 5). Cinzel's accented capitals are
+- **At 360 dp and 200 %:** the rounded combat power breaks before its "M" (step 5; fixed, `CHECKPOINT_9.md` W1). Cinzel's accented capitals are
   clipped (earlier step). Light skeletons are faint (step 8).
 - **`useUpgradeMarket.ts`** has the same fresh fallback object that crashed Offers; no state is set during render, so
   no loop, but a read interrupted by toggling Grade 7 and back may stay "running" until Stop. Not reproduced.

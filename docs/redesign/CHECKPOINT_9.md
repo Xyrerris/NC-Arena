@@ -78,7 +78,7 @@ before Checkpoint 10.
 - "Record vs you" heading of the detail's record error: not in the approved copy.
 - Roster at about 360 dp and 1.45×: the viewer card breaks "Xyrer ris" inside the word; a change of text size while the
   app is open left text clipped until the next launch (not investigated).
-- At 360 dp and 200 %: the rounded combat power breaks before its "M"; Cinzel's accented capitals clipped; light
+- At 360 dp and 200 %: the rounded combat power breaks before its "M" (fixed, W1); Cinzel's accented capitals clipped; light
   skeletons faint.
 - `useUpgradeMarket.ts`: the same fresh fallback object that crashed Offers; no loop, but a read interrupted by toggling
   Grade 7 and back may stay "running" until Stop. Not reproduced.
@@ -111,15 +111,15 @@ new tests failed; the sources were then restored. The step 2 table below is as f
 
 From the walk (step 4), seen on the emulator. **Logged, none fixed.**
 
-- **W1** (open, known since step 5): 360 dp / 200 %, both schemes, roster: your row breaks the rounded combat power
+- **W1** (closed 2026-12-17, see "W1, W2, W4 and W10" below): 360 dp / 200 %, both schemes, roster: your row breaks the rounded combat power
   before its "M". Reproduce: open the roster.
-- **W2** (open, Catalogue only): 360 dp / 200 %, both schemes, `/catalogue`: the `ListRow` sample breaks a long number
+- **W2** (closed 2026-12-17, Catalogue only): 360 dp / 200 %, both schemes, `/catalogue`: the `ListRow` sample breaks a long number
   inside its digits ("2.418.904.11 / 3"). Probably the same mechanism as W1 (`ListRow` at 2×), not verified.
 - **W3** (observation, not judged a defect): 360 dp / 200 %, a player's Stats scrolled to the end: the tabs scroll
   away with the header and only their underline shows at the app bar's edge; "Vs you" needs a scroll back. No decision
   read asks for fixed tabs on this screen.
 
-- **W4** (observation): boot failure prints the raw error, here the SQL of the migration table, to the user. Seen with
+- **W4** (closed 2026-12-17): boot failure prints the raw error, here the SQL of the migration table, to the user. Seen with
   the database file of the throwaway emulator overwritten on purpose.
 
 - **W5** (closed, not a defect): in the 2× detail shots the caption under the stats is cut at the screen edge. It is
@@ -136,7 +136,7 @@ From the pass with an avatar (step 6).
   and row text in Offers.
 - **W9** (closed 2026-12-17): the Offers bar said "Nothing is bought from here: each offer is bought on its own card"
   above a "Buy the selection" button. The sentence dated from `5e57898`, before the redesign.
-- **W10** (observation): on a device never paired, saving the avatar says "It reaches your account on the next
+- **W10** (closed 2026-12-17): on a device never paired, saving the avatar says "It reaches your account on the next
   refresh".
 - **W11** (observation): one offer is listed under a Korean name ("얼음 잎사귀 샐러드").
 
@@ -157,6 +157,22 @@ From the pass with an avatar (step 6).
   screen; the decision measured about 28 %) and both sheets carry the lines; at 1× in light both bars keep every line
   and the Upgrade sheet repeats nothing. The Offers sheet at 1× was opened on an offer the batch cannot take, so only
   its "nothing can be bought" face was seen. Nothing was bought. `npm run e2e` was not run again; the only changed Catalogue text a flow reads is the bar title, unchanged.
+
+### W1, W2, W4 and W10 (owner, 2026-12-17), closed in 326853d
+
+- **W1, W2:** the two figures of your row, and the Catalogue's long number, stay on one line and shrink if they must
+  (`numberOfLines={1}`, `adjustsFontSizeToFit`). W1 was reproduced only with an 11-digit combat power typed by hand
+  ("12.345,68 / M"); up to 10 digits fit on the throwaway.
+- **W4:** `BootFailure` moved to the design system. It says what to do and draws only the first line of the error, cut at
+  120 characters (the owner's text and choice). Seen: for a broken database that line is "Failed to run the query '",
+  which hides the SQL and also says little about the cause.
+- **W10:** only a paired device keeps the old sentence; unpaired, or with no backend, the note is "Saved on this device."
+  `core/data` gained a read-only selector, `useIsPaired`.
+- **New component:** `BootFailure` (design system).
+- **Tests:** new ones for the boot failure's line and for the note without an account and the roster row's assertions.
+  `npm run verify` exit 0: 1640 app tests (101 suites), 1146 under coverage, backend 46.
+- **Seen** (throwaway, debug build on Metro, 360 dp / 200 %, dark): all four. The boot failure was forced by overwriting
+  the database, restored afterwards. Not seen in light; `npm run e2e` not run again.
 
 ## Before and after
 
@@ -340,8 +356,8 @@ covers what was run; the old screens were not run again, so "origin" below is fr
   scheme. Not regressions.
 - **Test guards** lost with the old components (F1–F4) are restored (`dc72d3b`).
 
-**Open for the owner before Checkpoint 10:** whether W1, W2, W4 and W10 are fixed; the "Known open items" above (W7
-and W9 were done after this report).
+**Open for the owner before Checkpoint 10:** the "Known open items" above (W1, W2, W4, W7, W9 and W10 were done after
+this report).
 
 ## Parere di Fable (advisor) — Checkpoint 9
 
