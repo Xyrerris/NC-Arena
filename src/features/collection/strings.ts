@@ -222,8 +222,7 @@ export const collectionStrings = {
   offersBarUnits: (units: string) => `${units} units in all`,
   offersBarReading: 'Reading your balance…',
   offersBarNote:
-    'Asking prices, read a little while ago. Nothing is bought from here: ' +
-    'each offer is bought on its own card, which checks the price again.',
+    'Asking prices, read a little while ago. Each offer is checked again before it is bought.',
   offersBuySelection: 'Buy the selection',
   offersBuySelectionA11y: 'Review and buy the selected offers',
   offersClear: 'Clear',

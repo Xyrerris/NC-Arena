@@ -534,9 +534,9 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
           ) : null}
         </View>
         {chosen.length === 0 ? null : (
-          // The note at every font scale: the sheet that follows does not show it yet.
           <SelectionBar
             testID="upgrade-bar"
+            title={selectionTitle(chosen)}
             confirm={{
               label: words.buy,
               accessibilityLabel: words.buyA11y,
@@ -550,15 +550,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
               testID: 'upgrade-clear',
             }}
           >
-            <ThemedText
-              variant="titleMedium"
-              tone="primary"
-              accessibilityLiveRegion="polite"
-              testID="upgrade-bar-title"
-            >
-              {selectionTitle(chosen)}
-            </ThemedText>
-            <ThemedText variant="bodySmall" tone="muted">
+            <ThemedText variant="bodySmall" tone="muted" testID="upgrade-bar-note">
               {words.barNote}
             </ThemedText>
           </SelectionBar>
@@ -578,6 +570,11 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
           <BatchSheet
             planet={planet}
             plan={buying}
+            barLines={
+              <ThemedText variant="bodySmall" tone="muted" testID="upgrade-bar-note">
+                {words.barNote}
+              </ThemedText>
+            }
             onClose={() => setBuying(null)}
             onBought={bought}
           />

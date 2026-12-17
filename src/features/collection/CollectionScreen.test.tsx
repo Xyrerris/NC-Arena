@@ -18,6 +18,7 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import type * as ReactNative from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SAMPLE_SHEET_CSV, parseCollectionSheet } from '@/core/collection';
@@ -105,6 +106,17 @@ const unlocked = (ids: number[]): UnlockedCollections => ({
   source: 'mimir',
   blockIndex: 100,
 });
+
+// The module react-native's getter reads: spying on the index export does not reach components.
+const atOneX = () =>
+  jest
+    .spyOn(
+      jest.requireActual<{ default: typeof ReactNative.useWindowDimensions }>(
+        'react-native/Libraries/Utilities/useWindowDimensions',
+      ),
+      'default',
+    )
+    .mockReturnValue({ width: 360, height: 740, scale: 3, fontScale: 1 });
 
 describe('CollectionScreen', () => {
   let handle: TestDatabase;
@@ -825,12 +837,37 @@ describe('CollectionScreen', () => {
           await act(async () => {});
 
           expect(text('offers-bar-title')).toBe(words.offersBarTitle(1, '8'));
-          expect(text('offers-bar-units')).toBe(words.offersBarUnits('2'));
-          expect(text('offers-bar-balance')).toBe('You hold 10 NCG');
-          expect(text('offers-bar-after')).toBe('Would leave 2 NCG');
+          // At 2x the bar is the title and its two actions; the rest is in the batch sheet.
+          expect(screen.queryByTestId('offers-bar-balance')).toBeNull();
+          expect(screen.queryByTestId('offers-bar-note')).toBeNull();
           expect(screen.getByTestId(SELECT).props.accessibilityState).toMatchObject({
             selected: true,
           });
+
+          await press('offers-buy');
+
+          expect(text('offers-bar-units')).toBe(words.offersBarUnits('2'));
+          expect(text('offers-bar-note')).toBe(words.offersBarNote);
+          expect(text('offers-bar-balance')).toBe('You hold 10 NCG');
+          expect(text('offers-bar-after')).toBe('Would leave 2 NCG');
+        });
+
+        it('keeps every line in the bar at 1x, and does not repeat them in the sheet', async () => {
+          const window = atOneX();
+          withAccount(10);
+          await found();
+          await press(SELECT);
+          await act(async () => {});
+
+          expect(text('offers-bar-balance')).toBe('You hold 10 NCG');
+          expect(text('offers-bar-note')).toBe(words.offersBarNote);
+
+          await press('offers-buy');
+
+          // One of each: the bar's, and none from the sheet over it.
+          expect(screen.getAllByTestId('offers-bar-balance')).toHaveLength(1);
+          expect(screen.getAllByTestId('offers-bar-note')).toHaveLength(1);
+          window.mockRestore();
         });
 
         it('says how much is short when the account cannot pay it, and clears on request', async () => {
@@ -839,7 +876,9 @@ describe('CollectionScreen', () => {
           await press(SELECT);
           await act(async () => {});
 
+          await press('offers-buy');
           expect(text('offers-bar-after')).toBe('3 NCG short of the price');
+          await press('batch-close');
 
           await press('offers-clear');
           expect(screen.queryByTestId('offers-bar')).toBeNull();
@@ -877,6 +916,7 @@ describe('CollectionScreen', () => {
           await found();
           await press(SELECT);
           await act(async () => {});
+          await press('offers-buy');
 
           expect(text('offers-bar-balance')).toBe(words.purchaseBalanceNoAvatar);
           expect(screen.queryByTestId('offers-bar-after')).toBeNull();

@@ -12,6 +12,7 @@ import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type {
+  Offer,
   Collection,
   EnhancementCosts,
   EquipmentCatalog,
@@ -35,7 +36,7 @@ import { BatchSheet } from '@/core/purchase/BatchSheet';
 import { useNcgBalance } from '@/core/purchase/useNcgBalance';
 import type { BatchPlan } from '@/core/purchase';
 
-import { batchPlan } from './batchUiState';
+import { batchPlan, canBatch } from './batchUiState';
 import type { CollectionController } from './useCollection';
 import { OfferSheet } from './OfferSheet';
 import {
@@ -65,6 +66,39 @@ export interface OffersViewProps {
 
 /** How far down the list is scrolled before the way back to the top is offered. */
 const SHOW_TOP_BUTTON_AFTER = 600;
+
+/** What the selection needs and leaves: in the bar below 1.5×, in the batch sheet from there. */
+function SelectionLines({ summary }: { summary: ReturnType<typeof selectionSummary> }) {
+  return (
+    <>
+      {summary.units === null ? null : (
+        <ThemedText variant="bodySmall" tone="muted" testID="offers-bar-units">
+          {summary.units}
+        </ThemedText>
+      )}
+      <ThemedText variant="bodySmall" tone="body" testID="offers-bar-balance">
+        {summary.balanceLine}
+      </ThemedText>
+      {summary.afterLine === null ? null : (
+        <ThemedText
+          variant="bodySmall"
+          tone={summary.enough === 'short' ? 'negative' : 'muted'}
+          testID="offers-bar-after"
+        >
+          {summary.afterLine}
+        </ThemedText>
+      )}
+      {summary.raiseLine === null ? null : (
+        <ThemedText variant="bodySmall" tone="body" testID="offers-bar-raise">
+          {summary.raiseLine}
+        </ThemedText>
+      )}
+      <ThemedText variant="bodySmall" tone="muted" testID="offers-bar-note">
+        {words.offersBarNote}
+      </ThemedText>
+    </>
+  );
+}
 
 export function OffersView({
   controller,
@@ -127,7 +161,11 @@ export function OffersView({
   const chosen = rows.filter((row) => selected.has(row.offer.key));
   // The batch as it was when BUY was pressed: as its pieces are bought they leave `chosen`, and the
   // sheet that is showing each piece's fate must not lose its lines under it.
-  const [buying, setBuying] = useState<BatchPlan | null>(null);
+  // The offers in it are kept too, so the sheet's account lines stay about the total it shows.
+  const [buying, setBuying] = useState<{
+    readonly plan: BatchPlan;
+    readonly offers: readonly Offer[];
+  } | null>(null);
 
   // A listing the chain confirmed is gone: out of the offers, and out of the selection, so the
   // next-best offer that takes its place is not bought by a tick that was meant for the one before.
@@ -369,13 +407,17 @@ export function OffersView({
         ) : null}
       </View>
       {summary === null ? null : (
-        // Every line at every font scale: the sheets that follow do not show them yet.
         <SelectionBar
           testID="offers-bar"
+          title={summary.title}
           confirm={{
             label: words.offersBuySelection,
             accessibilityLabel: words.offersBuySelectionA11y,
-            onPress: () => setBuying(batchPlan(chosen)),
+            onPress: () =>
+              setBuying({
+                plan: batchPlan(chosen),
+                offers: chosen.map((row) => row.offer).filter(canBatch),
+              }),
             testID: 'offers-buy',
           }}
           clear={{
@@ -385,45 +427,14 @@ export function OffersView({
             testID: 'offers-clear',
           }}
         >
-          <ThemedText
-            variant="titleMedium"
-            tone="primary"
-            accessibilityLiveRegion="polite"
-            testID="offers-bar-title"
-          >
-            {summary.title}
-          </ThemedText>
-          {summary.units === null ? null : (
-            <ThemedText variant="bodySmall" tone="muted" testID="offers-bar-units">
-              {summary.units}
-            </ThemedText>
-          )}
-          <ThemedText variant="bodySmall" tone="body" testID="offers-bar-balance">
-            {summary.balanceLine}
-          </ThemedText>
-          {summary.afterLine === null ? null : (
-            <ThemedText
-              variant="bodySmall"
-              tone={summary.enough === 'short' ? 'negative' : 'muted'}
-              testID="offers-bar-after"
-            >
-              {summary.afterLine}
-            </ThemedText>
-          )}
-          {summary.raiseLine === null ? null : (
-            <ThemedText variant="bodySmall" tone="body" testID="offers-bar-raise">
-              {summary.raiseLine}
-            </ThemedText>
-          )}
-          <ThemedText variant="bodySmall" tone="muted">
-            {words.offersBarNote}
-          </ThemedText>
+          <SelectionLines summary={summary} />
         </SelectionBar>
       )}
       {buying === null ? null : (
         <BatchSheet
           planet={planet}
-          plan={buying}
+          plan={buying.plan}
+          barLines={<SelectionLines summary={selectionSummary(buying.offers, balance)} />}
           onClose={() => setBuying(null)}
           onBought={bought}
         />

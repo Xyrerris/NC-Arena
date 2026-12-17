@@ -6,6 +6,7 @@
 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import type * as ReactNative from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
@@ -91,6 +92,17 @@ const SWORD: HeldEquipment = {
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
+// The module react-native's getter reads: spying on the index export does not reach components.
+const atOneX = () =>
+  jest
+    .spyOn(
+      jest.requireActual<{ default: typeof ReactNative.useWindowDimensions }>(
+        'react-native/Libraries/Utilities/useWindowDimensions',
+      ),
+      'default',
+    )
+    .mockReturnValue({ width: 360, height: 740, scale: 3, fontScale: 1 });
 
 describe('UpgradeScreen', () => {
   let handle: TestDatabase;
@@ -319,10 +331,28 @@ describe('UpgradeScreen', () => {
 
     expect(text('upgrade-bar-title')).toBe('1 piece selected · 6 NCG');
     expect(screen.getByTestId('upgrade-buy')).toBeTruthy();
+    // At 2x the note waits for the batch sheet.
+    expect(screen.queryByTestId('upgrade-bar-note')).toBeNull();
+    await press('upgrade-buy');
+    expect(text('upgrade-bar-note')).toBe(words.barNote);
+    await press('batch-close');
 
     await press('upgrade-clear');
 
     expect(screen.queryByTestId('upgrade-bar')).toBeNull();
+  });
+
+  it('keeps the note in the bar at 1x, and does not repeat it in the sheet', async () => {
+    const window = atOneX();
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-select-raised');
+
+    expect(text('upgrade-bar-note')).toBe(words.barNote);
+    await press('upgrade-buy');
+
+    expect(screen.getAllByTestId('upgrade-bar-note')).toHaveLength(1);
+    window.mockRestore();
   });
 
   it('says why the sheets failed and tries again', async () => {

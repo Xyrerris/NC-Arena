@@ -340,12 +340,10 @@ function ListSamples() {
         }}
       />
       <SelectionBar
+        title="12 offers selected · 14.200 NCG"
         confirm={{ label: 'Buy the selection', accessibilityLabel: 'Buy', onPress: noop }}
         clear={{ label: 'Clear', accessibilityLabel: 'Clear', onPress: noop }}
       >
-        <ThemedText variant="titleMedium" tone="primary">
-          12 offers selected · 14.200 NCG
-        </ThemedText>
         <ThemedText variant="bodySmall" tone="muted">
           39 units in all
         </ThemedText>
@@ -357,7 +355,7 @@ function ListSamples() {
           Plus 320 NCG still to spend raising the pieces after buying them.
         </ThemedText>
         <ThemedText variant="bodySmall" tone="muted">
-          Asking prices, read a little while ago. Nothing is bought from here.
+          Asking prices, read a little while ago. Each offer is checked again before it is bought.
         </ThemedText>
       </SelectionBar>
     </View>

@@ -830,17 +830,35 @@ describe('SelectionBar and SelectedBlock', () => {
     const clear = jest.fn();
     await render(
       <SelectionBar
+        title="1 piece"
         confirm={{ label: 'Buy', accessibilityLabel: 'Buy them', onPress: buy }}
         clear={{ label: 'Clear', accessibilityLabel: 'Clear them', onPress: clear }}
-      >
-        <ThemedText>1 piece</ThemedText>
-      </SelectionBar>,
+      />,
     );
     expect(screen.getByText('1 piece')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Buy them' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Clear them' }));
     expect(buy).toHaveBeenCalledTimes(1);
     expect(clear).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [1, true],
+    [2, false],
+  ])('keeps its other lines below 1.5x only (at %sx)', async (fontScale, shown) => {
+    atFontScale(fontScale);
+    await render(
+      <SelectionBar
+        testID="bar"
+        title="1 piece"
+        confirm={{ label: 'Buy', accessibilityLabel: 'Buy them', onPress: jest.fn() }}
+        clear={{ label: 'Clear', accessibilityLabel: 'Clear them', onPress: jest.fn() }}
+      >
+        <ThemedText>You hold 10 NCG</ThemedText>
+      </SelectionBar>,
+    );
+    expect(screen.getByTestId('bar-title').props.children).toBe('1 piece');
+    expect(screen.queryByText('You hold 10 NCG') !== null).toBe(shown);
   });
 
   it('wraps what it marks', async () => {

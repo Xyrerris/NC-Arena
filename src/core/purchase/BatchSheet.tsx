@@ -17,13 +17,14 @@
  * moment it is used. While the batch runs, and after it has run, no button offers to run it again.
  */
 
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Planet } from '@/core/model';
 import {
   Sheet,
   SheetActions,
+  STACK_FONT_SCALE,
   StatusLine,
   ThemedButton,
   ThemedField,
@@ -60,6 +61,8 @@ export interface BatchSheetProps {
   onClose: () => void;
   /** A piece was confirmed by the chain: its listing is gone from the market. */
   onBought?: (productId: string) => void;
+  /** The selection bar's lines: the bar drops them from 1.5×, and they are said here instead. */
+  barLines?: ReactNode;
 }
 
 type Tone = 'subtle' | 'accent' | 'negative';
@@ -79,8 +82,9 @@ const rowText = (row: BatchRowState | undefined): { text: string; tone: Tone } =
   }
 };
 
-export function BatchSheet({ planet, plan, onClose, onBought }: BatchSheetProps) {
+export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchSheetProps) {
   const { color } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const batch = useBatchPurchase(planet, plan.items, onBought);
   const [passphrase, setPassphrase] = useState('');
   const [confirming, setConfirming] = useState(false);
@@ -178,6 +182,7 @@ export function BatchSheet({ planet, plan, onClose, onBought }: BatchSheetProps)
           <ThemedText variant="titleMedium" tone="primary" testID="batch-total">
             {totalLine(plan)}
           </ThemedText>
+          {fontScale >= STACK_FONT_SCALE ? barLines : null}
           <StatusLine
             kind={batch.batchLimit === null ? 'negative' : 'neutral'}
             testID="batch-limit"
