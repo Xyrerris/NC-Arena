@@ -17,12 +17,12 @@ checkpoint reviews and reports; it changes no code. The map is [HANDOFF.md](HAND
 | 8   | Component library           | `src/core/design-system`, shown in the Catalogue                                               |
 | 9   | Mockups                     | `mockups/screens.html`, [CHECKPOINT_6.md](CHECKPOINT_6.md), [CHECKPOINT_7.md](CHECKPOINT_7.md) |
 | 10  | Before / after              | [CHECKPOINT_9.md](CHECKPOINT_9.md), a table (owner: no images)                                 |
-| 11  | Implementation              | CHECKPOINT_8.md. **Two approved items are not in the app: R1 and R2 below**                    |
+| 11  | Implementation              | CHECKPOINT_8.md. **One approved item is not in the app (R1)**; R2 is a fallback-only gap       |
 | 12  | Files modified              | [CHECKPOINT_10_FILES.md](CHECKPOINT_10_FILES.md)                                               |
 | 13  | Components created          | Below                                                                                          |
 | 14  | Test report                 | CHECKPOINT_9.md, "Test report"                                                                 |
 | 15  | Regression report           | CHECKPOINT_9.md, "Regression report"                                                           |
-| 16  | Fable's final evaluation    | Below, "Parere di Fable (advisor)": **the model that answered is not Fable**                   |
+| 16  | Fable's final evaluation    | Below, "Parere di Fable 5.2": on partial evidence, the money flow was not scored               |
 
 ### Components created (deliverable 13)
 
@@ -62,9 +62,12 @@ principle of §16 is met there.
   status text after an action"). `Toast` exists and only the Catalogue draws it. `CHECKPOINT_8.md` (step 3) left
   "placing the `Toast`" for the screens that use it; none did. `mockups/screens.html` never mentions a toast, so the
   approved mockups do not say where one goes.
-- **R2 — The "Costumes" heading was decided and is not in the code.** `CHECKPOINT_6_DECISIONS.md` decision 8. The
-  family heading is `Items ${first three digits of the item id}…` and no "Costumes" string exists in `src`. Read from
-  the code; the costume group was not seen on screen. A heading made of an id prefix is weak for every family.
+- **R2 — The "Costumes" heading was decided and has almost nowhere to appear.** `CHECKPOINT_6_DECISIONS.md` decision 8.
+  With the game data read, the Items view groups equipment by kind ("Grimoire", seen on screen) and counts costume and
+  material slots in a note, "not in this list yet". The `Items 1xx…` heading (`toItemLines`) is the fallback for an
+  empty equipment catalog, not reproduced. The mockup drew a "Costumes" group of bare ids under the equipment; listing
+  costumes there would be new behaviour. An earlier version of this review said every family heading was an id prefix:
+  that was wrong.
 - **R3 — A caveat is drawn as an error.** "The chain lists 18 unlocked collections that this list does not include" is
   red with the alert icon, on all three Collection tabs, and is the loudest thing on the screen. Checkpoint 5 gives
   `warning` to "stale data, soft failures"; no screen uses that tone. The red dates from before the redesign.
@@ -82,8 +85,9 @@ principle of §16 is met there.
   be told apart. Read from `KeystoreSection.tsx` (same on `origin/main`, so it predates the redesign); not tried with TalkBack.
 
 **Verdict.** The redesign meets its aim on the shell, the roster, the detail, the form and the hub; Collection is the
-weakest screen (R3–R5). It should not be called complete while R1 and R2 are open: each needs either the work or the
-owner's decision to drop it. It has not run on a physical phone.
+weakest screen (R3–R5). R3 and R4 are drawn that way in the approved mockups (`screens.html`, the header notices and
+the Offers figure), so they are choices to reopen, not build errors. It should not be called complete while R1 is open:
+it needs either the work or the owner's decision to drop it. It has not run on a physical phone.
 
 ## Open items, all of them
 
@@ -94,8 +98,9 @@ Nothing here is fixed by this checkpoint.
 | Item                                                                      | From        |
 | ------------------------------------------------------------------------- | ----------- |
 | R1 toasts: place them, or drop decision 10                                | This review |
-| R2 "Costumes" heading: add it, or drop decision 8                         | This review |
-| R3, R4 tones: `warning` for the caveat, neutral for the Offers line       | This review |
+| R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
+| R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
+| N1–N9 below                                                               | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -123,7 +128,7 @@ CP9 step 5.
 On the Upgrade alternate: the captured screen has "Ceilings and bargains · default" and "Changing grade 7 clears what
 has been read". The parts that show only after a read were not seen today.
 
-## Parere di Fable (advisor) — Checkpoint 10
+## Parere dell'advisor, primo giro (Opus 5.5)
 
 **The model that answered is Opus 5.5, not `claude-fable-5-2`**: it is the advisor the owner set for this session. It
 was consulted before the review and on the draft.
@@ -142,3 +147,48 @@ was consulted before the review and on the draft.
 | Ask the owner whether to run the final evaluation again with Fable              | Left to the owner                         |
 
 It did not give a judgement of its own on the design beyond these points; the review and verdict above are Sonnet's.
+
+## Parere di Fable 5.2 (advisor) — Checkpoint 10
+
+Run again on 2026-12-17 at the owner's request. The model is `claude-fable-5-2` **according to the owner's `/advisor`
+setting**; the advisor said it cannot verify this itself.
+
+**Evidence it had:** this report, `CHECKPOINT_5.md` §4–§7, the decisions of checkpoints 5–6, master prompt §11 and §16,
+and 14 of the 37 captures. It saw no filled Upgrade or Offers result, no planner, no purchase card or bar. **The scores
+leave out the money flow, so deliverable 16 is not complete.**
+
+| §11 score     | /10 | Why                                                                                  |
+| ------------- | --- | ------------------------------------------------------------------------------------ |
+| Visual design | 7   | Clear identity, both schemes equal; Collection and the colour meanings pull it down  |
+| UX            | 6   | Prose and status before the action, statements repeated, the approved toasts missing |
+| Coherence     | 6   | The shell is uniform; the content inside it is not                                   |
+| Usability     | 7   | Targets, contrast and 200 % hold; at 200 % Collection and Upgrade open on no content |
+| Overall       | 7   | Reads as designed from scratch on four screens, not on Collection                    |
+
+- **Pass:** roster, detail (Stats), You hub, new player form, Market sheet.
+- **Pass with notes:** "Vs you", Upgrade before a read, wallet page.
+- **Weak:** Collection, all three tabs. It first returned them to Sonnet (§11), then withdrew that: what is weak there is
+  as approved, so it is the owner's to reopen.
+
+It agreed with R1–R8 (R2 as corrected above) and added these. "Drawn" means the approved mockups show it the same way.
+
+| #   | Finding                                                                                          | Against the mockups                  |
+| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| N1  | Item names in three styles: mono in a collection row, regular in Items, bold in the Market sheet | Mono in the row is drawn             |
+| N2  | Caveats in three treatments (red, muted, green); status prose has no rule                        | Red and green are drawn              |
+| N3  | A collection row has five text styles and two buttons; "Missing" outweighs the stat              | Text styles drawn; second button not |
+| N4  | "Find material" against "Read the market"; "raise a ceiling" misleads before any read            | Both wordings drawn                  |
+| N5  | The wallet states each missing limit twice, the first larger than body text                      | The repeated sentence is drawn       |
+| N6  | Roster card: rounded figure large, exact small; detail: the reverse, with a legend to explain it | The detail legend is drawn           |
+| N7  | "Vs you": full red bars on every stat they lead read as errors; CP5 has a neutral record variant | Red bars drawn                       |
+| N8  | "mimir" and "node" are implementation words on a main screen                                     | Not checked                          |
+| N9  | The alert, diamond and person glyphs do not grow with the text at 200 %                          | Not drawn at this level              |
+
+N3's second button is a logged deviation (`CHECKPOINT_8.md`, "Every row keeps its action button").
+
+**It also noted:** "one app bar" above is overstated. Pushed screens have three header patterns: a bar title (You),
+"Cancel" over a large title (form), and no title (detail).
+
+**Withdrawn by the advisor after checks:** the sheet's missing drag handle (the mockup has none, `Sheet.tsx`); CP in "M"
+beside stats in "B" (`combatPowerShort` is millions by contract); the header repeating on Offers (the mockup shares it);
+accent on rank numerals and kind headings (drawn).
