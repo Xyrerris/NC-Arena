@@ -22,7 +22,7 @@ checkpoint reviews and reports; it changes no code. The map is [HANDOFF.md](HAND
 | 13  | Components created          | Below                                                                                          |
 | 14  | Test report                 | CHECKPOINT_9.md, "Test report"                                                                 |
 | 15  | Regression report           | CHECKPOINT_9.md, "Regression report"                                                           |
-| 16  | Fable's final evaluation    | Below, "Parere di Fable 5.2", two passes: nothing past the keystore gate was seen              |
+| 16  | Fable's final evaluation    | Below, "Parere di Fable 5.2", three passes, the last on the dry runs, single and batch         |
 
 ### Components created (deliverable 13)
 
@@ -100,8 +100,8 @@ Nothing here is fixed by this checkpoint.
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N18 below                                                              | Fable       |
-| N19, two identical rows in Upgrade                                        | This review |
+| N1–N18, N21–N24                                                           | Fable       |
+| N19, N20: identical rows, late limit warning                              | This review |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -122,7 +122,7 @@ ADR-0033 and ADR-0038 are amended and ADR-0051 is written: that part of the "ADR
 
 ### Never checked
 
-iOS (cannot be built here); an arm64 or EAS build; the owner's phone; a floating keyboard; a sheet's passphrase field;
+iOS (cannot be built here); an arm64 or EAS build; the owner's phone; a floating keyboard; a sheet's passphrase field under a soft keyboard;
 a cutout or landscape; live loading on a slow network; the gate's secrets screen; TalkBack beyond the six surfaces of
 CP9 step 5.
 
@@ -223,3 +223,27 @@ grouped ("8522 offers").
 
 **N19 (this review, not the advisor's):** two Upgrade rows read identically ("Valkyrie Armor +3 · Normal · 1 NCG", same
 figures, no seller), so nothing tells them apart before selecting one.
+
+### Third pass: past the keystore gate (dry runs)
+
+Same emulator, same code, afterwards. The owner pasted the keystore and typed the passphrase; per-purchase and batch
+limits were both 20 NCG. Real purchases are off in this build. **Seen: a single dry run and a batch dry run (4 pieces,
+6 NCG), end to end; the selection survives the batch.** Not seen on screen: the live path, a refusal (read in code
+only), a wrong passphrase, a sold piece and the group split.
+
+Fable: the flow past the gate is honest and legible; the weak spots are feedback and identity, not safety. Scores
+unchanged, overall 7 (UX 6).
+
+| #   | Finding                                                                                                      | By          |
+| --- | ------------------------------------------------------------------------------------------------------------ | ----------- |
+| N20 | Over a limit, nothing warns: a 55 NCG card and a 26 NCG batch still offer the button, the limit line is grey | This review |
+| N21 | While running, every row says "checking, signing, waiting for the chain…" at once, also in a dry run         | Fable       |
+| N22 | The same transaction id on every row (one group, one transaction) reads like a bug; "nothing sent" repeats   | Fable       |
+| N23 | After the run the card keeps field and button, the batch sheet drops them; neither title changes             | Fable       |
+| N24 | Near-twin offers reach the confirmation: the card shows no CP or free raise, batch rows show no seller       | Fable       |
+
+N20 is not a hole: both limits are enforced (`purchasePolicy.ts`, `checkBatch`). The batch refusal comes only after the
+passphrase has been typed and has opened the keystore (`useBatchPurchase.ts`).
+
+Also seen once, not investigated: the Offers results were gone after a visit to Upgrade, and the search had to be run
+again.
