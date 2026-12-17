@@ -51,8 +51,9 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
    (they need a state wipe, forbidden on the paired emulator); the real Market and planner sheets and the picker in
    light; TalkBack; the Maestro flows.
 3. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
-   is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1. Purchase-bar option B (a new balance read in the batch
-   sheet) and what is pinned after an unknown outcome ("Buy for real" returns) are also still questions for the owner.
+   is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1. Purchase-bar option B is done (2026-12-17,
+   `CHECKPOINT_9.md`); what is pinned after an unknown outcome ("Buy for real" returns) is still a question for the
+   owner.
 4. **ADR notes the redesign owes** (see the open items below).
 
 ## Open items found on the way (none is decided; each is in the log of the step that found it)

@@ -130,16 +130,33 @@ From the pass with an avatar (step 6).
 
 - **W6** (known carried item, seen again): text size changed while the app is open (density 640 and font scale 2.0 set
   together) leaves the Collection title, chips and selection bar cut in half; a relaunch clears it.
-- **W7** (open, approved and not implemented): purchase bar option B (from 1.5× only title, Buy and Clear,
-  `CHECKPOINT_6.md`) is not done (`CHECKPOINT_8.md`). Offers and Upgrade bars show every line at 2×; in Offers the bar
-  takes about half the screen (the decision measured 28 %).
+- **W7** (closed 2026-12-17, see "W7 and W9" below): purchase bar option B was approved and not implemented. Offers and
+  Upgrade bars showed every line at 2×; in Offers the bar took about half the screen.
 - **W8** (known, accepted as built in `CHECKPOINT_6.md`): at 2× the "↑ Top" pill covers "Add all bargains" in Upgrade
   and row text in Offers.
-- **W9** (observation, copy): the Offers bar says "Nothing is bought from here: each offer is bought on its own card"
-  above a "Buy the selection" button. The sentence dates from `5e57898`, before the redesign.
+- **W9** (closed 2026-12-17): the Offers bar said "Nothing is bought from here: each offer is bought on its own card"
+  above a "Buy the selection" button. The sentence dated from `5e57898`, before the redesign.
 - **W10** (observation): on a device never paired, saving the avatar says "It reaches your account on the next
   refresh".
 - **W11** (observation): one offer is listed under a Korean name ("얼음 잎사귀 샐러드").
+
+### W7 and W9 (owner, 2026-12-17, closed in db0d041)
+
+- **The bar:** `SelectionBar` takes the title as a prop and drops its other lines from 1.5× (`STACK_FONT_SCALE`), so
+  Offers, Upgrade and the Catalogue sample follow one rule.
+- **The sheet:** `BatchSheet` shows the lines the bar dropped, under the total, from 1.5× only. Below that nothing
+  moved, in the bar or in the sheet.
+- **No new read** (the reason `CHECKPOINT_8.md` gave for not doing it): Offers reuses the balance it already reads. The
+  offers in the batch are captured when "Buy the selection" is pressed, without those the batch leaves out, so the
+  account lines stay about the total on the sheet.
+- **W9, the owner's text:** "Asking prices, read a little while ago. Each offer is checked again before it is bought."
+- **Tests:** the bar at 1× and 2×, both screens at 1× and 2×. Turning the rule off in the bar, or the sheet's lines
+  always on or always off, fails 4 or 5 of them. `npm run verify` exit 0: 1636 app tests (101 suites), 1146 under
+  coverage, backend 46.
+- **Seen** (throwaway, debug build on Metro, avatar of step 6): at 360 dp / 200 % both bars are 169 dp (22 % of the
+  screen; the decision measured about 28 %) and both sheets carry the lines; at 1× in light both bars keep every line
+  and the Upgrade sheet repeats nothing. The Offers sheet at 1× was opened on an offer the batch cannot take, so only
+  its "nothing can be bought" face was seen. Nothing was bought. `npm run e2e` was not run again; the only changed Catalogue text a flow reads is the bar title, unchanged.
 
 ## Before and after
 
@@ -311,7 +328,7 @@ covers what was run; the old screens were not run again, so "origin" below is fr
 | W4     | Before the redesign             | `cdebe44` printed the same `message` under the same title |
 | W5     | Not a defect                    | Below the fold                                            |
 | W6     | Unknown                         | Carried from the handoff; not tried on the old app        |
-| W7     | Redesign, approved part missing | `CHECKPOINT_8.md`                                         |
+| W7     | Redesign, approved part missing | Closed after the report                                   |
 | W8     | Accepted as built               | `CHECKPOINT_6.md`                                         |
 | W9     | Before the redesign             | String from `5e57898`                                     |
 | W10    | Unknown                         |                                                           |
@@ -323,8 +340,8 @@ covers what was run; the old screens were not run again, so "origin" below is fr
   scheme. Not regressions.
 - **Test guards** lost with the old components (F1–F4) are restored (`dc72d3b`).
 
-**Open for the owner before Checkpoint 10:** W7 (do option B, or drop it); whether W1, W2, W4, W9 and W10 are fixed;
-the "Known open items" above.
+**Open for the owner before Checkpoint 10:** whether W1, W2, W4 and W10 are fixed; the "Known open items" above (W7
+and W9 were done after this report).
 
 ## Parere di Fable (advisor) — Checkpoint 9
 
