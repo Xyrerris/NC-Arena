@@ -126,30 +126,73 @@ From the walk (step 4), seen on the emulator. **Logged, none fixed.**
   below the fold: `scrollUntilVisible` stops at its first line. Scrolled to the end by hand, it shows in full
   (2026-12-17). The flow's three detail shots are therefore identical at 2×; left as it is.
 
+From the pass with an avatar (step 6).
+
+- **W6** (known carried item, seen again): text size changed while the app is open (density 640 and font scale 2.0 set
+  together) leaves the Collection title, chips and selection bar cut in half; a relaunch clears it.
+- **W7** (open, approved and not implemented): purchase bar option B (from 1.5× only title, Buy and Clear,
+  `CHECKPOINT_6.md`) is not done (`CHECKPOINT_8.md`). Offers and Upgrade bars show every line at 2×; in Offers the bar
+  takes about half the screen (the decision measured 28 %).
+- **W8** (known, accepted as built in `CHECKPOINT_6.md`): at 2× the "↑ Top" pill covers "Add all bargains" in Upgrade
+  and row text in Offers.
+- **W9** (observation, copy): the Offers bar says "Nothing is bought from here: each offer is bought on its own card"
+  above a "Buy the selection" button. The sentence dates from `5e57898`, before the redesign.
+- **W10** (observation): on a device never paired, saving the avatar says "It reaches your account on the next
+  refresh".
+- **W11** (observation): one offer is listed under a Korean name ("얼음 잎사귀 샐러드").
+
 ## Before and after
 
 A table, no images (owner, 2026-12-16). "Before" is `CHECKPOINT_2_AUDIT.md` (2026-11-19; "seen" there from the
 emulator, the 2026-10-01 device screenshots, or the code); it was not re-run today. "After" is the walk and the passes
 above (app code unchanged since `dc72d3b`).
 
-| Screen           | Before (audit)                                                             | After                                                                                      |
-| ---------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Sections         | Three outlined pills above every section                                   | Bottom bar: Arena, Collection, Upgrade; hidden on pushed screens                           |
-| Roster           | Fixed header about 65 % of the screen, five control groups                 | App bar with person and add; count, search and sort chips scroll with a much shorter head  |
-| Roster row       | Rank, name, CP, points and record as text in one row                       | Rank numeral, name over CP, points trailing                                                |
-| Player detail    | Six bordered cards, text "back"                                            | Icon back and Edit, CP as hero, underlined tabs, hairline rows                             |
-| Player form      | 11 stacked fields, Cancel pill floating, save at the end of a long scroll  | Sections (Identity, Power, Stats), pinned Add / Save                                       |
-| `/me` and footer | Avatar, keystore, account and backup stacked under the form, several pills | A "You" hub of rows, one page each for avatar, wallet and backup                           |
-| Upgrade          | Paragraph, two buttons, three wrapping chip groups before the empty state  | Same controls, ceilings folded to one line; empty state still text under the chips (above) |
-| Collection       | Title, progress, status lines, tab pill, prose, chip rows                  | Seen today only empty (no avatar): empty state with "Open You"                             |
-| Sheets           | Four `Modal`s with no shared chrome (code only)                            | One `Sheet`: title, Close; seen today only for the planner with no avatar                  |
-| Gate             | Two full-width pills, prose                                                | One filled action, one outlined, error as an inline line                                   |
-| Boot failure     | Plain text                                                                 | Title and the error line (W4)                                                              |
-| Theme            | Dark only                                                                  | Dark and light, following the system                                                       |
+| Screen           | Before (audit)                                                             | After                                                                                     |
+| ---------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Sections         | Three outlined pills above every section                                   | Bottom bar: Arena, Collection, Upgrade; hidden on pushed screens                          |
+| Roster           | Fixed header about 65 % of the screen, five control groups                 | App bar with person and add; count, search and sort chips scroll with a much shorter head |
+| Roster row       | Rank, name, CP, points and record as text in one row                       | Rank numeral, name over CP, points trailing                                               |
+| Player detail    | Six bordered cards, text "back"                                            | Icon back and Edit, CP as hero, underlined tabs, hairline rows                            |
+| Player form      | 11 stacked fields, Cancel pill floating, save at the end of a long scroll  | Sections (Identity, Power, Stats), pinned Add / Save                                      |
+| `/me` and footer | Avatar, keystore, account and backup stacked under the form, several pills | A "You" hub of rows, one page each for avatar, wallet and backup                          |
+| Upgrade          | Paragraph, two buttons, three wrapping chip groups before the empty state  | Same controls, ceilings folded to one line; result rows and a docked selection bar        |
+| Collection       | Title, progress, status lines, tab pill, prose, chip rows                  | Underlined tabs, progress meter, filters on one line, hairline rows                       |
+| Sheets           | Four `Modal`s with no shared chrome (code only)                            | One `Sheet` (title, Close) for Market, review, batch and planner                          |
+| Gate             | Two full-width pills, prose                                                | One filled action, one outlined, error as an inline line                                  |
+| Boot failure     | Plain text                                                                 | Title and the error line (W4)                                                             |
+| Theme            | Dark only                                                                  | Dark and light, following the system                                                      |
 
 ## Test report
 
-_Not written yet. Run so far:_
+**Summary (2026-12-17).** Each check of master prompt §13. The table under "The checklist" is the state at the start.
+
+| Check                   | Result                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TypeScript, lint, gates | **Passed**: `npm run verify` exit 0 on `8bc1f96` (lint, `check:boundaries`, `check:tokens`, `check:projects`, Prettier)                                                  |
+| Existing tests          | **Passed**: 1632 app (101 suites), 1146 under coverage (76 suites), backend 46. Four gaps found and closed (F1–F4)                                                       |
+| Android compile         | **Partly**: x86_64 debug and release built. An all-ABI release failed at `buildCMakeRelWithDebInfo[x86]` with `D:` nearly full (cause not read); arm64 and EAS not built |
+| iOS compile             | **Not run** (Windows, no Mac, no EAS iOS build)                                                                                                                          |
+| Maestro (`npm run e2e`) | **Passed** 6 of 6 on the throwaway emulator, 1× and 2×                                                                                                                   |
+| Navigation              | Routes opened by deep link, not a walk by taps; "back" not checked screen by screen                                                                                      |
+| Forms, input, buttons   | Seen on the throwaway: player add and save, avatar save, gate, picker. Edit and delete not saved                                                                         |
+| Modals / sheets         | Delete dialog, Market, review, batch, planner seen; passphrase field **not seen**                                                                                        |
+| Scroll                  | Screen by screen while looking; no systematic pass                                                                                                                       |
+| Keyboard                | Docked: seen. Floating: **not checked**                                                                                                                                  |
+| Safe area               | Navigation inset seen. Cutout and landscape: **not checked**                                                                                                             |
+| Loading states          | Catalogue skeletons. Slow network: **not checked**                                                                                                                       |
+| Error handling          | Gate "could not reach the server" and boot failure seen                                                                                                                  |
+| Accessibility           | AA pinned by tests; 2× seen; TalkBack pass on six surfaces (last part of each announcement only)                                                                         |
+| Physical phone          | **Not run** (postponed by the owner)                                                                                                                                     |
+
+Notes on the runs:
+
+- `verify` prints `console.error` "not configured to support act(...)" traces (seen in `AccountSetupScreen.test.tsx`,
+  among others); the tests pass. Whether step 1 printed them was not checked.
+- `npm run e2e` names no device and two flows start with `clearState`: attach **only** a throwaway emulator.
+- In `.maestro/screenshots/scale-*/`, `catalogue-01-viewer` to `04-numerics` are leftovers of 2026-09-01, not of this
+  run.
+
+The steps, in order:
 
 **Step 1 — the whole gate (2026-12-16, tree `a72dce9`, clean).** `npm run verify` exited 0: typecheck; lint with no
 warning printed; `check:boundaries` 20 probes ok; `check:tokens` 23 probes ok; `check:projects` 5 probes ok; Prettier;
@@ -236,14 +279,53 @@ anything destructive, run and fix the Maestro flows, TalkBack, Upgrade results; 
   flows at 1× and 2×, 341.9 s); the screenshots were looked at, nothing new. On a fresh AVD, Gboard's stylus tutorial
   covers the form: `adb shell settings put secure stylus_handwriting_enabled 0` first.
 
-**Still not seen:** Collection with an avatar and its Market sheets (needs the owner's avatar address, on the throwaway),
-Upgrade result rows, the sheet's passphrase field, "Vs you" with a viewer, the secrets screen (needs a real account),
-the floating keyboard, the physical phone.
+**Step 6 — with an avatar (2026-12-17, run).** The release APK built for step 5 (x86_64, catalogue on; app code
+unchanged since `dc72d3b`) on the throwaway emulator. The owner gave the avatar address; it was saved there only
+(Heimdall, "Xyrerris · level 509"), on a player typed in by hand and chosen as "you".
+
+- **Seen at 1×, dark:** Collection (504 of 942), Items, Offers before and after "Find offers" (130 offers), the Market
+  sheet with and without listings, the review card, the batch review, Upgrade result rows and selection bar, the planner
+  with its piece list and a target, "Vs you" against a hand-entered player. The Offers and Upgrade bars also in light.
+- **Seen at 360 dp / 200 %, dark:** Collections list, Offers and its bar, the review card, Upgrade rows and bar, "Vs
+  you"; the batch review only before a relaunch (W6).
+- **Pressed:** Find offers, two "Select", the review card, the batch review, a piece in the planner. "Select these
+  pieces", "I have this" and any confirmation inside a purchase sheet were not pressed. Nothing could be bought: no
+  keystore, no batch limit, live sending not built.
+- **Not seen:** at 2× the Market sheet and the planner; most of it in light; a sheet's passphrase field (needs a
+  keystore); TalkBack on these screens.
+
+**Still not seen:** what step 6 lists, the gate's secrets screen (needs a real account), the floating keyboard, a
+cutout or landscape, live loading on a slow network, the physical phone.
 
 ## Regression report
 
-_Not written._
+_Test and regression reports approved by the owner (2026-12-17)._
+
+**Result (2026-12-17): no defect that stops a flow was found, and no behaviour changed that was not meant to.** This
+covers what was run; the old screens were not run again, so "origin" below is from code and logs.
+
+| Item   | Origin                          | Basis                                                     |
+| ------ | ------------------------------- | --------------------------------------------------------- |
+| W1, W2 | Redesign                        | The rows are new components                               |
+| W3     | Redesign                        | The underlined tabs are new                               |
+| W4     | Before the redesign             | `cdebe44` printed the same `message` under the same title |
+| W5     | Not a defect                    | Below the fold                                            |
+| W6     | Unknown                         | Carried from the handoff; not tried on the old app        |
+| W7     | Redesign, approved part missing | `CHECKPOINT_8.md`                                         |
+| W8     | Accepted as built               | `CHECKPOINT_6.md`                                         |
+| W9     | Before the redesign             | String from `5e57898`                                     |
+| W10    | Unknown                         |                                                           |
+| W11    | Unknown                         | Item data; not traced                                     |
+
+- "You lead" on a tied stat (seen in "Vs you") is intended since `f801c8c` (`playerDetailUiState.ts`): not a
+  regression.
+- **Changed on purpose** (step 3): the Offers crash fix `48df1b9`, "no avatar" goes to `/you/avatar`, the OS picks the
+  scheme. Not regressions.
+- **Test guards** lost with the old components (F1–F4) are restored (`dc72d3b`).
+
+**Open for the owner before Checkpoint 10:** W7 (do option B, or drop it); whether W1, W2, W4, W9 and W10 are fixed;
+the "Known open items" above.
 
 ## Parere di Fable (advisor) — Checkpoint 9
 
-_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 4, on the F1–F4 tests and on the plan and the log of step 5; it had the log of steps 2 to 5 corrected._
+_Fable not asked. This session's advisor is Opus 5.5: consulted on steps 1 to 4, on the F1–F4 tests and on the plan and the log of step 5; it had the log of steps 2 to 5 corrected, and set the content of step 6 and of the two reports._
