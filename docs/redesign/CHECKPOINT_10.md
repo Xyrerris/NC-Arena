@@ -22,7 +22,7 @@ checkpoint reviews and reports; it changes no code. The map is [HANDOFF.md](HAND
 | 13  | Components created          | Below                                                                                          |
 | 14  | Test report                 | CHECKPOINT_9.md, "Test report"                                                                 |
 | 15  | Regression report           | CHECKPOINT_9.md, "Regression report"                                                           |
-| 16  | Fable's final evaluation    | Below, "Parere di Fable 5.2": on partial evidence, the money flow was not scored               |
+| 16  | Fable's final evaluation    | Below, "Parere di Fable 5.2", two passes: nothing past the keystore gate was seen              |
 
 ### Components created (deliverable 13)
 
@@ -100,7 +100,8 @@ Nothing here is fixed by this checkpoint.
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N9 below                                                               | Fable       |
+| N1–N18 below                                                              | Fable       |
+| N19, two identical rows in Upgrade                                        | This review |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -154,8 +155,8 @@ Run again on 2026-12-17 at the owner's request. The model is `claude-fable-5-2` 
 setting**; the advisor said it cannot verify this itself.
 
 **Evidence it had:** this report, `CHECKPOINT_5.md` §4–§7, the decisions of checkpoints 5–6, master prompt §11 and §16,
-and 14 of the 37 captures. It saw no filled Upgrade or Offers result, no planner, no purchase card or bar. **The scores
-leave out the money flow, so deliverable 16 is not complete.**
+14 captures in the first pass and 13 more in the second (filled Offers and Upgrade results, the planner, the purchase
+bars and sheets). The second pass is below; the scores are for both.
 
 | §11 score     | /10 | Why                                                                                  |
 | ------------- | --- | ------------------------------------------------------------------------------------ |
@@ -192,3 +193,33 @@ N3's second button is a logged deviation (`CHECKPOINT_8.md`, "Every row keeps it
 **Withdrawn by the advisor after checks:** the sheet's missing drag handle (the mockup has none, `Sheet.tsx`); CP in "M"
 beside stats in "B" (`combatPowerShort` is millions by contract); the header repeating on Offers (the mockup shares it);
 accent on rank numerals and kind headings (drawn).
+
+### Second pass: the money flow
+
+Run the same day on the throwaway emulator (`nc_throwaway`), code at `fe2971a`. The searches read the live market;
+nothing was saved or bought, and no keystore or limit was set. **So the passphrase field, the confirmation and the
+result of a purchase were not seen here** (`CHECKPOINT_8.md` logs what was seen of them when they were built).
+
+The scores hold: 7 / 6 / 6 / 7, overall 7.
+
+- **Pass:** Offers results, the selected state, the purchase bar at 1× and 200 %.
+- **Pass with notes:** Upgrade after a read, the batch sheet, the ceilings panel.
+- **Weak:** the planner (both states) and the "Before buying" card.
+
+| #   | Finding                                                                                                   | Against the mockups or the log                |
+| --- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| N10 | Skill in three notations: "★ skill" in the planner, the diamond in Collection, "with skill" in Items      | The planner's star is drawn                   |
+| N11 | The planner result has no hierarchy; the total barely differs from the other lines                        | Drawn so; the pinned Close is logged in CP8   |
+| N12 | A planner row is one dotted line of five facts                                                            | Drawn                                         |
+| N13 | "Before buying" says the purchase twice, the item name is quiet, "Back" and "Close" both dismiss          | Name, sentence and Back drawn                 |
+| N14 | A blocked purchase is a dead end: nothing leads to You; "nothing is sent" is the faintest, last line      | The line naming where to set a limit is drawn |
+| N15 | Upgrade after a read is a long head (R5 again); "Read 78 of 78 items." stays, a case for R1               | Drawn                                         |
+| N16 | Tapping an Offers row opens a single purchase and nothing says so; "(free raise to +2)" sits in price     | Not checked                                   |
+| N17 | Two disclosure patterns (chevron and state word, "Edit" then chevron); each ceiling shows its value twice | "Edit" drawn; the rest not checked            |
+| N18 | "offers selected" becomes "pieces" in the sheet; "bargain" is lower-case                                  | Not checked                                   |
+
+Also: **W8 happens at 1×**, not only at 2×: "↑ Top" covers a row's "Select" in Offers. The over-the-ceiling count is not
+grouped ("8522 offers").
+
+**N19 (this review, not the advisor's):** two Upgrade rows read identically ("Valkyrie Armor +3 · Normal · 1 NCG", same
+figures, no seller), so nothing tells them apart before selecting one.

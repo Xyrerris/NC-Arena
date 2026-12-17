@@ -49,9 +49,8 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 ## What comes next
 
 The owner's decisions listed in `CHECKPOINT_10.md` ("Needs the owner's decision"), first R1 (toasts), then R3/R4 and
-N1–N9 from Fable's evaluation. The final evaluation was run again with Fable 5.2 on 2026-12-17 (7/10 overall) without
-the money flow: a second pass on filled Offers and Upgrade results, read-only on the throwaway emulator, is still owed
-before deliverable 16 is complete. The list below is as of 2026-12-15.
+N1–N19 from the evaluation. Fable 5.2 ran it on 2026-12-17 in two passes (7/10 overall), the second on filled Offers and
+Upgrade results, the planner and the purchase sheets. Nothing past the keystore gate was seen. The list below is as of 2026-12-15.
 
 ### As of 2026-12-15
 
