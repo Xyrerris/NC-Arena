@@ -138,7 +138,7 @@ export function MarketSheet({ collection, catalog, others, planet, onClose }: Ma
           {selected === null ? null : (
             <View style={styles.pieceHeader}>
               <SkillMark shown={selected.needsSkill} />
-              <ThemedText variant="titleSmall" tone="primary" style={styles.pieceName}>
+              <ThemedText variant="bodyMedium" tone="primary" style={styles.pieceName}>
                 {selected.label}
               </ThemedText>
               {selected.count > 1 ? (

@@ -108,7 +108,8 @@ export const darkScheme: ColorScheme = {
   accentWashFaint: rgba(dark.accentRgb, 0.06),
   disabled: rgba(dark.ink, 0.32),
   scrim: 'rgba(0, 0, 0, 0.52)',
-  compare: { mine: dark.accent, theirs: '#e0705f' },
+  // The opponent's bar is neutral, not red: leading on a stat is not an error (N7).
+  compare: { mine: dark.accent, theirs: '#8c8c83' },
 };
 
 export const lightScheme: ColorScheme = {
@@ -136,7 +137,7 @@ export const lightScheme: ColorScheme = {
   accentWashFaint: rgba(light.accentRgb, 0.06),
   disabled: rgba(light.ink, 0.32),
   scrim: 'rgba(0, 0, 0, 0.52)',
-  compare: { mine: light.accent, theirs: '#b53d2c' },
+  compare: { mine: light.accent, theirs: '#646a64' },
 };
 
 export const colorSchemes = { dark: darkScheme, light: lightScheme } as const;

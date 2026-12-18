@@ -114,14 +114,14 @@ describe('toHeaderUi', () => {
     });
   });
 
-  it('says how old the read is and where it came from', () => {
+  it('says how old the read is, not where it came from', () => {
     const read = { ...chain([1, 2]), source: 'mimir', blockIndex: 100 };
 
     const header = toHeaderUi(reconcile(SHEET, read, new Set()), read, NOW);
 
     expect(header.progressLabel).toBe('2 of 6 unlocked');
     expect(header.progressA11y).toBe('2 of 6 collections unlocked');
-    expect(header.readLabel).toBe('Updated 10 min ago · mimir');
+    expect(header.readLabel).toBe('Updated 10 min ago');
   });
 
   it('owns up to what the list does not know', () => {

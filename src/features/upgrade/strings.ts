@@ -13,7 +13,7 @@ export const upgradeStrings = {
   sheetNoExp: 'The experience sheet is missing, so nothing can be valued.',
   sheetRetry: 'Try again',
   notOnChain:
-    'The newest grade and today’s experience values are missing: the node could not be reached, ' +
+    'The newest grade and today’s experience values are missing: the network could not be reached, ' +
     'so these sheets are older than the chain.',
   find: 'Find material',
   findA11y: 'Read the market for equipment worth buying as material',
@@ -59,7 +59,7 @@ export const upgradeStrings = {
     `${count} ${count === 1 ? 'offer is' : 'offers are'} over the ceiling and not listed.`,
   leftOutAtZero: (count: number) =>
     `${count} ${count === 1 ? 'piece' : 'pieces'} at +0 qualify but are hidden by Only raised.`,
-  nothingYet: 'Nothing is in range yet. Read the market, or raise a ceiling.',
+  nothingYet: 'Nothing is in range yet. Find material to read the market.',
   nothingInRange: 'Nothing on the market is under the ceilings right now.',
   select: 'Select',
   selected: 'Selected',
@@ -94,7 +94,7 @@ export const upgradeStrings = {
   plannerCloseA11y: 'Close the planner',
   plannerReading: 'Reading your bag…',
   plannerNoAvatar: 'No avatar is set, so your pieces cannot be read.',
-  plannerOffline: 'Could not reach the node to read your bag. Check the connection.',
+  plannerOffline: 'Could not reach the network to read your bag. Check the connection.',
   plannerFailed: 'Your bag could not be read.',
   plannerNone: 'No piece of grade 7 or more in your bag can be raised any further.',
   plannerRetry: 'Read again',

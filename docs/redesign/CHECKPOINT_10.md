@@ -100,7 +100,7 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N9                                                                     | Fable       |
+| N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -172,17 +172,8 @@ bars and sheets). The second pass is below; the scores are for both.
 
 It agreed with R1–R8 (R2 as corrected above) and added these. "Drawn" means the approved mockups show it the same way.
 
-| #   | Finding                                                                                          | Against the mockups                  |
-| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| N1  | Item names in three styles: mono in a collection row, regular in Items, bold in the Market sheet | Mono in the row is drawn             |
-| N2  | Caveats in three treatments (red, muted, green); status prose has no rule                        | Red and green are drawn              |
-| N3  | A collection row has five text styles and two buttons; "Missing" outweighs the stat              | Text styles drawn; second button not |
-| N4  | "Find material" against "Read the market"; "raise a ceiling" misleads before any read            | Both wordings drawn                  |
-| N5  | The wallet states each missing limit twice, the first larger than body text                      | The repeated sentence is drawn       |
-| N6  | Roster card: rounded figure large, exact small; detail: the reverse, with a legend to explain it | The detail legend is drawn           |
-| N7  | "Vs you": full red bars on every stat they lead read as errors; CP5 has a neutral record variant | Red bars drawn                       |
-| N8  | "mimir" and "node" are implementation words on a main screen                                     | Not checked                          |
-| N9  | The alert, diamond and person glyphs do not grow with the text at 200 %                          | Not drawn at this level              |
+| #   | Finding | Against the mockups |
+| --- | ------- | ------------------- |
 
 N3's second button is a logged deviation (`CHECKPOINT_8.md`, "Every row keeps its action button").
 
@@ -316,3 +307,35 @@ total from N11 is also seen as a title line. Not seen: the batch row while it wo
   unchanged: "Before buying" and the batch title are fixed copy and were not touched.
 
 Checked: `npm run verify`. Not looked at on the emulator.
+
+### Fixed after that: N8, N9
+
+- **N8:** the Collection header no longer ends "· mimir" and "· node": it says "Updated just now" and "Inventory read just
+  now" (the source was the implementation word the finding meant). Also "the node" is "the network" in the four sentences a person can read (a missing network at purchase, the
+  network refusing a purchase in the card and in the batch, the Upgrade sheets and the planner's bag read). "Mimir" was
+  only ever in code comments. New wording, not in the approved list.
+- **N9:** the alert glyph in a status line, the person glyph and the other icons, and the skill diamond in a Collection
+  row now grow with the text up to 1.5× (`glyphScale`), then stop: a 22 dp icon stays inside its 44 dp target. At 1× nothing
+  changes.
+
+Checked: `npm run verify`. Not looked at on the emulator.
+
+### Fixed after that: N1, N3, N4, N5, N7 (the owner reopened the mockups)
+
+- **N7:** in "Vs you" the opponent's bar is neutral grey, not red, and the delta is plain text when they lead and accent
+  when you do; "who leads" is still said in words. Red is kept for errors.
+- **N5:** a missing limit is said once, by the line above the field ("No limit set: nothing can be bought."); the hints
+  no longer repeat it.
+- **N4:** before any read, Upgrade says "Nothing is in range yet. Find material to read the market." (it named a button
+  that does not exist and a ceiling that has nothing to do with an unread list).
+- **N1:** an item name is regular weight everywhere: the collection row (no longer mono) and the Market sheet (no longer
+  bold) match the Items list.
+- **N3:** a collection row has fewer text styles: the status, the owned summary and each item's state are all small
+  body text, so "Missing" no longer outweighs the figures. The second button is the logged deviation and is kept.
+
+Not changed, and why: **N2** (caveat tones) is a rule, not a defect: red is for what is wrong and blocks, green for done,
+muted for information; N7 removed the one red that broke it, and no other line was found to break it. **N6** (rounded CP
+large in the roster, exact large in the detail) is the pair CHECKPOINT_7 Q1 chose, with the legend to explain it.
+
+Checked: `npm run verify`; on the emulator at 1× the Collection tab (row, header) and the wallet page. Not seen: "Vs you",
+the Upgrade idle text, the glyphs at 200 %.

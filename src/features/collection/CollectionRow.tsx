@@ -41,7 +41,7 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
       </View>
 
       <ThemedText
-        variant="bodyMessage"
+        variant="bodySmall"
         tone={row.statusTone}
         testID={`collection-status-${row.collectionId}`}
       >
@@ -53,7 +53,7 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
       </ThemedText>
       {row.ownedSummary === null ? null : (
         <ThemedText
-          variant="label"
+          variant="bodySmall"
           tone="primary"
           testID={`collection-owned-summary-${row.collectionId}`}
         >
@@ -70,7 +70,7 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
             testID={`collection-requirement-${row.collectionId}-${item.key}`}
           >
             <SkillMark shown={item.needsSkill} />
-            <ThemedText variant="numericSmall" tone="muted" style={styles.itemText}>
+            <ThemedText variant="bodySmall" tone="primary" style={styles.itemText}>
               {item.label}
             </ThemedText>
             {item.ownedText === null ? null : (
@@ -79,7 +79,7 @@ function CollectionRowView({ row, onAction, onMarket }: CollectionRowProps) {
                   <Icon name="check" tone="accent" size={CHECK} strokeWidth={CHECK_STROKE} />
                 ) : null}
                 <ThemedText
-                  variant="labelSmall"
+                  variant="bodySmall"
                   tone={item.owned ? 'primary' : 'muted'}
                   testID={`collection-owned-${row.collectionId}-${item.key}`}
                 >

@@ -91,7 +91,7 @@ describe('describeAttempt', () => {
       }),
     ).toEqual({
       tone: 'negative',
-      text: 'The node did not accept it, so nothing was bought: nonce too old',
+      text: 'The network did not accept it, so nothing was bought: nonce too old',
     });
     expect(
       describeAttempt({

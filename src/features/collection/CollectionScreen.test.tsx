@@ -263,13 +263,13 @@ describe('CollectionScreen', () => {
     expect(text('collection-sample-note')).toBe(words.sampleNote);
   });
 
-  it('reads the chain on opening and shows the progress with its source', async () => {
+  it('reads the chain on opening and shows the progress and how old the read is', async () => {
     makeViewerWithAvatar();
     await mount();
 
     expect(readUnlocked).toHaveBeenCalledWith(AVATAR);
     expect(text('collection-progress')).toBe('1 of 6 unlocked');
-    expect(text('collection-read-label')).toBe('Updated just now · mimir');
+    expect(text('collection-read-label')).toBe('Updated just now');
   });
 
   it('lists the open collections, the ones that need the fewest items first', async () => {

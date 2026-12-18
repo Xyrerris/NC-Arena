@@ -18,7 +18,7 @@ export const DRY_RUN_NOTE = 'A dry run: checked and signed here, and nothing is 
 export const WORKING_NOTE = 'Checking and signing… this can take a few seconds.';
 export const WRONG_NOTE = 'Wrong passphrase, or the keystore was changed.';
 export const UNAVAILABLE_NOTE =
-  'This build cannot try a purchase: the node or the account is missing.';
+  'This build cannot try a purchase: the network or the account is missing.';
 
 export const BUY_LABEL = (price: string): string => `Buy for real (${price} NCG)`;
 export const CONFIRM_LABEL = (price: string): string => `Confirm and pay ${price} NCG`;
@@ -68,7 +68,7 @@ const describeOutcome = (outcome: PurchaseOutcome): AttemptUi => {
     case 'not-accepted':
       return {
         tone: 'negative',
-        text: `The node did not accept it, so nothing was bought: ${outcome.message}`,
+        text: `The network did not accept it, so nothing was bought: ${outcome.message}`,
       };
     case 'sent':
       return {

@@ -48,7 +48,8 @@ export const collectionStrings = {
   progress: (unlocked: number, total: number) => `${unlocked} of ${total} unlocked`,
   progressA11y: (unlocked: number, total: number) => `${unlocked} of ${total} collections unlocked`,
   neverRead: 'Not checked against the chain yet',
-  updated: (since: string, source: string) => `Updated ${since} · ${source}`,
+  // The source (Mimir, a node) is an implementation word and is not shown (N8).
+  updated: (since: string) => `Updated ${since}`,
   unknownNote: (count: number) =>
     `The chain lists ${count} unlocked ${count === 1 ? 'collection' : 'collections'} that this ` +
     'list does not include, so the progress above is at least what it shows.',
@@ -84,7 +85,7 @@ export const collectionStrings = {
   ownedSummary: (have: number, total: number) => `${have} of ${total} already in your bag`,
   itemYouHave: (count: number) => `you have ${count}`,
   inventoryReading: 'Reading your inventory…',
-  inventoryUpdated: (since: string, source: string) => `Inventory read ${since} · ${source}`,
+  inventoryUpdated: (since: string) => `Inventory read ${since}`,
   inventoryNone: 'The chain has no avatar at this address, so what you own is not shown.',
   inventoryFailedOffline: 'Could not read your inventory. The pieces you own are not marked.',
   inventoryFailedOther:

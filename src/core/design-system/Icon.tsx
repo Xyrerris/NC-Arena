@@ -3,8 +3,10 @@
  * scheme tone. An icon is decoration: whatever it means is said by the text or label beside it.
  */
 
+import { useWindowDimensions } from 'react-native';
 import Svg from 'react-native-svg';
 
+import { glyphScale } from './fontScaleRules';
 import { glyphs, type IconName } from './icons';
 import { toneColor, type ThemeTone } from './themeTone';
 import { useTheme } from './useTheme';
@@ -29,11 +31,13 @@ export function Icon({
   testID,
 }: IconProps) {
   const { color } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const px = size * glyphScale(fontScale);
   return (
     <Svg
       accessibilityElementsHidden
       fill="none"
-      height={size}
+      height={px}
       importantForAccessibility="no-hide-descendants"
       stroke={toneColor(color, tone)}
       strokeLinecap="round"
@@ -41,7 +45,7 @@ export function Icon({
       strokeWidth={strokeWidth}
       testID={testID}
       viewBox="0 0 24 24"
-      width={size}
+      width={px}
     >
       {glyphs[name]}
     </Svg>

@@ -45,8 +45,8 @@ export const MODE_WARNING =
   'Set a low limit first, and try a cheap piece.';
 
 export const LIMIT_LABEL = 'Limit per purchase (NCG)';
-export const LIMIT_HINT =
-  'Nothing that costs more is bought. With no limit, nothing can be bought.';
+// The line above the field already says it when there is no limit; the hint does not say it again.
+export const LIMIT_HINT = 'Nothing that costs more is bought.';
 export const LIMIT_SAVE = 'Save limit';
 export const LIMIT_REMOVE = 'Remove limit';
 export const LIMIT_ERROR = 'Enter an amount above 0, with at most two decimals.';
@@ -71,8 +71,7 @@ export const limitLine = (limit: number | null): string =>
     : `Limit: ${String(limit).replace('.', ',')} NCG per purchase`;
 
 export const BATCH_LIMIT_LABEL = 'Limit for a whole batch (NCG)';
-export const BATCH_LIMIT_HINT =
-  'The most a selection of offers may cost together. With none, no selection can be bought.';
+export const BATCH_LIMIT_HINT = 'The most a selection of offers may cost together.';
 
 export const batchLimitLine = (limit: number | null): string =>
   limit === null

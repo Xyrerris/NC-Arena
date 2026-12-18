@@ -262,8 +262,7 @@ export const toHeaderUi = (
     open: reconciliation.total - unlocked,
     progressLabel: words.progress(unlocked, reconciliation.total),
     progressA11y: words.progressA11y(unlocked, reconciliation.total),
-    readLabel:
-      read === null ? words.neverRead : words.updated(timeSince(read.readAt, now), read.source),
+    readLabel: read === null ? words.neverRead : words.updated(timeSince(read.readAt, now)),
     unknownNote: unknown === 0 ? null : words.unknownNote(unknown),
   };
 };
@@ -352,7 +351,7 @@ export const inventoryNote = (
       return { text: words.inventoryReading, tone: 'accent' };
     case 'ready':
       return {
-        text: words.inventoryUpdated(timeSince(read.inventory.readAt, now), read.inventory.source),
+        text: words.inventoryUpdated(timeSince(read.inventory.readAt, now)),
         tone: 'subtle',
       };
     case 'none':

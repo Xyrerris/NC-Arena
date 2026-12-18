@@ -56,7 +56,7 @@ export function CompareLine({
           {label}
         </ThemedText>
         <View style={styles.pair}>
-          <ThemedText variant="numericSmall" tone={opponentAhead ? 'negative' : 'accent'}>
+          <ThemedText variant="numericSmall" tone={opponentAhead ? 'primary' : 'accent'}>
             {delta}
           </ThemedText>
           <ThemedText variant="bodyCaption" tone="muted">

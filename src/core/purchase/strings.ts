@@ -47,7 +47,7 @@ export const purchaseStrings = {
   batchUnknown: (message: string, id: string) =>
     `${message} Do not buy this piece again until you have looked at your inventory and your balance (${id}).`,
   batchNotAccepted: (message: string) =>
-    `The node did not accept it, so nothing was bought: ${message}`,
+    `The network did not accept it, so nothing was bought: ${message}`,
   batchAllDry: (count: number, id: string | null) =>
     `${count} ${count === 1 ? 'piece' : 'pieces'} checked and signed. Nothing was sent${id === null ? '' : ` (${id})`}.`,
   batchAllBought: (count: number, spent: string) =>
