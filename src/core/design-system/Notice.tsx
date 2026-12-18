@@ -1,6 +1,6 @@
 /**
  * A line a screen says about itself: what is being read, what failed, what was left out. A
- * failure carries an icon as well as its colour, and an action, where there is one, is quiet text
+ * failure or a caveat (`warning`) carries an icon as well as its colour, and an action, where there is one, is quiet text
  * beside it (under it, when they do not fit).
  */
 
@@ -28,7 +28,9 @@ export function Notice({ text, tone = 'muted', live = false, action, testID }: N
   return (
     <View style={styles.root}>
       <View style={[styles.words, action !== undefined && styles.beside]}>
-        {tone === 'negative' ? <Icon name="alert" tone="negative" size={ICON} /> : null}
+        {tone === 'negative' || tone === 'warning' ? (
+          <Icon name="alert" tone={tone} size={ICON} />
+        ) : null}
         <ThemedText
           variant="bodySmall"
           tone={tone}

@@ -85,7 +85,7 @@ principle of §16 is met there.
   be told apart. Read from `KeystoreSection.tsx` (same on `origin/main`, so it predates the redesign); not tried with TalkBack.
 
 **Verdict.** The redesign meets its aim on the shell, the roster, the detail, the form and the hub; Collection is the
-weakest screen (R3–R5). R3 and R4 are drawn that way in the approved mockups (`screens.html`, the header notices and
+weakest screen (R3–R5). R3 and R4 were drawn that way in the approved mockups (`screens.html`, the header notices and
 the Offers figure), so they are choices to reopen, not build errors. R1 is placed for the two market reads (see "Fixed after that: R1"). It has not run on a physical phone.
 
 ## Open items, all of them
@@ -96,7 +96,6 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 
 | Item                                                                      | From        |
 | ------------------------------------------------------------------------- | ----------- |
-| R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
 | N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
@@ -373,3 +372,17 @@ above the tab bar) and no green line stays on the page. Not seen: the Offers toa
 
 Checked: `npm run verify`; on the emulator at 1× the "Costumes" heading after the last equipment line, then the costumes
 by name. Not seen: a costume shown by its id, the note's new wording, 200 %.
+
+### Fixed after that: R3, R4 (the owner reopened the mockup)
+
+- **R3:** the caveat "The chain lists 18 unlocked collections that this list does not include…" is drawn in `warning`
+  (ochre), with the alert glyph, on the three Collection tabs; it is no longer the red of a failure. `Notice` now
+  carries the glyph for `warning` as well as for `negative`, so a caveat is not colour alone either. Failures stay red.
+- **R4:** the Offers line "68 pieces you hold are under a target…" is neutral grey, like the lines around it; green is
+  left to the filled action, the selected tab and links.
+
+The approved mockups (`screens.html`) still draw both the old way; the app now differs from them on these two lines on
+purpose.
+
+Checked: `npm run verify`; on the emulator at 1× the ochre caveat on the Collections and Offers tabs and the grey line.
+Not seen: the dark theme, 200 %.

@@ -221,7 +221,8 @@ export function OffersView({
             <Notice text={words.offersNoInventory} tone="negative" testID="offers-no-inventory" />
           ) : null}
           {toRaise === 0 ? null : (
-            <Notice text={words.offersToRaise(toRaise)} tone="accent" testID="offers-to-raise" />
+            // Prose, not an action or a state: neutral, as green is kept for the filled action and the selected tab (R4).
+            <Notice text={words.offersToRaise(toRaise)} testID="offers-to-raise" />
           )}
           {unsearchable === 0 ? null : (
             <Notice text={words.offersUnsearchable(unsearchable)} testID="offers-unsearchable" />

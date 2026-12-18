@@ -792,11 +792,15 @@ describe('SelectableRow', () => {
 });
 
 describe('Notice', () => {
-  it('carries an icon only when it says something failed', async () => {
+  it('carries an icon only when it says something failed or gives a caveat', async () => {
     const view = await render(<Notice text="Reading" tone="accent" />);
     expect(glyphCount()).toBe(0);
     await view.rerender(<Notice text="Failed" tone="negative" />);
     expect(glyphCount()).toBe(1);
+    // A caveat is not colour alone either, but it is not the failure colour.
+    await view.rerender(<Notice text="Careful" tone="warning" testID="caveat" />);
+    expect(glyphCount()).toBe(1);
+    expect(flatten(screen.getByTestId('caveat').props.style).color).toBe(colorSchemes.dark.warning);
   });
 
   it('runs its action and is announced when live', async () => {

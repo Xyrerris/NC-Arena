@@ -236,7 +236,8 @@ function CollectionHeader({
           {header.readLabel}
         </ThemedText>
         {header.unknownNote === null ? null : (
-          <Notice text={header.unknownNote} tone="negative" testID="collection-unknown-note" />
+          // A caveat on the figures, not a failure: `warning`, which CHECKPOINT_5 gives to stale data and soft failures (R3).
+          <Notice text={header.unknownNote} tone="warning" testID="collection-unknown-note" />
         )}
         <RefreshLine refresh={refresh} onRetry={controller.onRefresh} />
         {controller.inventoryNote === null ? null : (
