@@ -126,7 +126,7 @@ export function MarketSheet({ collection, catalog, others, planet, onClose }: Ma
               {offered.pieces.map((piece, index) => (
                 <FilterChip
                   key={piece.key}
-                  label={`${piece.needsSkill ? `${piece.label} · skill` : piece.label}${badge(market.states[piece.key])}`}
+                  label={`${piece.needsSkill ? `${piece.label} · with skill` : piece.label}${badge(market.states[piece.key])}`}
                   selected={piece.key === selectedKey}
                   onPress={() => choose(piece)}
                   testID={`market-piece-${index}`}

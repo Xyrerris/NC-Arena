@@ -102,7 +102,7 @@ describe('pieceLine and clampTarget', () => {
       CATALOG,
     );
 
-    expect(pieceLine(piece!)).toBe('Transcendent Sword +0 · Fire · 1,2 Gexp · ★ skill');
+    expect(pieceLine(piece!)).toBe('Transcendent Sword +0 · Fire · 1,2 Gexp · with skill');
   });
 
   it('narrows the pieces to one slot, or none', () => {

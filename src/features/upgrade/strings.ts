@@ -71,7 +71,7 @@ export const upgradeStrings = {
   price: (price: string) => `${price} NCG`,
   detail: (r: string, ng: string, gexp: string) =>
     `${ng} NCG per Gexp · ${gexp} Gexp · ${r} NCG per +0 piece`,
-  bandOptimum: 'bargain',
+  bandOptimum: 'Bargain',
   bandWithin: 'in range',
   addBargains: (count: number) => `Add all bargains (${count})`,
   addBargainsA11y: (count: number) =>
@@ -100,7 +100,7 @@ export const upgradeStrings = {
   plannerRetry: 'Read again',
   plannerPick: 'Choose the piece to raise:',
   plannerPiece: (label: string, exp: string, hasSkill: boolean, equipped: boolean) =>
-    `${label} · ${exp} Gexp${hasSkill ? ' · ★ skill' : ''}${equipped ? ' · worn' : ''}`,
+    `${label} · ${exp} Gexp${hasSkill ? ' · with skill' : ''}${equipped ? ' · worn' : ''}`,
   plannerChange: 'Change',
   plannerChangeA11y: 'Choose another piece',
   plannerNoneInSlot: 'No piece of this slot can be raised.',

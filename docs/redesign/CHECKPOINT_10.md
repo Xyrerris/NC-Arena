@@ -100,7 +100,7 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N10, N12, N18, N21–N23                                                 | Fable       |
+| N1–N9, N12, N21–N23                                                       | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -205,11 +205,9 @@ The scores hold: 7 / 6 / 6 / 7, overall 7.
 - **Pass with notes:** Upgrade after a read, the batch sheet, the ceilings panel.
 - **Weak:** the planner (both states) and the "Before buying" card.
 
-| #   | Finding                                                                                              | Against the mockups or the log |
-| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------ |
-| N10 | Skill in three notations: "★ skill" in the planner, the diamond in Collection, "with skill" in Items | The planner's star is drawn    |
-| N12 | A planner row is one dotted line of five facts                                                       | Drawn                          |
-| N18 | "offers selected" becomes "pieces" in the sheet; "bargain" is lower-case                             | Not checked                    |
+| #   | Finding                                        | Against the mockups or the log |
+| --- | ---------------------------------------------- | ------------------------------ |
+| N12 | A planner row is one dotted line of five facts | Drawn                          |
 
 Also: **W8 happens at 1×**, not only at 2×: "↑ Top" covers a row's "Select" in Offers. The over-the-ceiling count is not
 grouped ("8522 offers").
@@ -288,3 +286,15 @@ planner total, 200 %.
 Checked: `npm run verify`; on the emulator at 1× Upgrade after a read (the filters line, the two folds opened) and the
 Offers rows with their chevron. Not seen: Upgrade's rows with the folded filters at 200 % and a filter chosen from the
 opened fold (the market had nothing under the ceilings), and the Offers rows at 200 %.
+
+### Fixed after that: N10, N18
+
+- **N10:** a skill is said in words as "with skill" wherever it is typed: the planner's "★ skill" and the market
+  sheet's "· skill" now read "· with skill", as in Items. The Collection keeps its drawn diamond, which has its legend
+  ("Marks a piece that needs a skill") and is not text. Two notations are left, the diamond and the words, down from
+  four; they need different places (a mark on a dense line, a phrase in a sentence).
+- **N18:** the Offers selection bar says "pieces selected" and "Review and buy the selected pieces", as the batch sheet
+  and Upgrade do. "bargain" under an Upgrade row is "Bargain". The batch sheet's line about selected _offers_ left out
+  stays: it is about offers with several lots, which the batch cannot buy.
+
+Checked: `npm run verify`. Text only; not looked at on the emulator.

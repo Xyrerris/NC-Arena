@@ -215,13 +215,13 @@ export const collectionStrings = {
   offersSelectA11y: (label: string) => `Select ${label} for the total`,
   offersUnselectA11y: (label: string) => `Remove ${label} from the total`,
   offersBarTitle: (count: number, total: string) =>
-    `${count} ${count === 1 ? 'offer' : 'offers'} selected · ${total} NCG`,
+    `${count} ${count === 1 ? 'piece' : 'pieces'} selected · ${total} NCG`,
   offersBarUnits: (units: string) => `${units} units in all`,
   offersBarReading: 'Reading your balance…',
   offersBarNote:
     'Asking prices, read a little while ago. Each offer is checked again before it is bought.',
   offersBuySelection: 'Buy the selection',
-  offersBuySelectionA11y: 'Review and buy the selected offers',
+  offersBuySelectionA11y: 'Review and buy the selected pieces',
   offersClear: 'Clear',
   offersClearA11y: 'Clear the selection',
   offersPicksTitle: 'This takes more than one lot. Buy them one at a time:',

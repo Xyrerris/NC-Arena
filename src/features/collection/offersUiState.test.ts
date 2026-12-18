@@ -288,7 +288,7 @@ describe('selectionSummary', () => {
   it('adds the asking prices in whole hundredths', () => {
     const ui = selectionSummary([cheap(0.1), cheap(0.2)], null);
     expect(ui.total).toBe(0.3);
-    expect(ui.title).toBe('2 offers selected · 0,3 NCG');
+    expect(ui.title).toBe('2 pieces selected · 0,3 NCG');
   });
 
   it('says what would be left, or how much is short, once the balance is known', () => {

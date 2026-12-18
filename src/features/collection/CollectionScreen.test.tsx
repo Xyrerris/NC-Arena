@@ -613,8 +613,8 @@ describe('CollectionScreen', () => {
 
       await press('collection-market-3');
 
-      expect(screen.getByText('Long Sword +0 · Normal · skill · 2')).toBeTruthy();
-      expect(screen.getByText('Plate Armor +0 · Fire · skill · 0')).toBeTruthy();
+      expect(screen.getByText('Long Sword +0 · Normal · with skill · 2')).toBeTruthy();
+      expect(screen.getByText('Plate Armor +0 · Fire · with skill · 0')).toBeTruthy();
       expect(text('market-summary')).toBe('2 listings · from 3 NCG');
 
       await press('market-piece-1');

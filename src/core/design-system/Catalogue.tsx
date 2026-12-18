@@ -330,7 +330,7 @@ function ListSamples() {
         price="10 NCG (free raise to +2)"
         lines={[
           { text: 'helps 1 collection · bought as +0 · CP 7.564 · seller 0x634C…55Aa' },
-          { text: 'bargain', tone: 'primary' },
+          { text: 'Bargain', tone: 'primary' },
         ]}
         accessibilityLabel="Review this purchase"
         onPress={noop}
@@ -342,7 +342,7 @@ function ListSamples() {
         }}
       />
       <SelectionBar
-        title="12 offers selected · 14.200 NCG"
+        title="12 pieces selected · 14.200 NCG"
         confirm={{ label: 'Buy the selection', accessibilityLabel: 'Buy', onPress: noop }}
         clear={{ label: 'Clear', accessibilityLabel: 'Clear', onPress: noop }}
       >
