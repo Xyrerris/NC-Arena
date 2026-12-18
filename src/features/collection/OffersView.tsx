@@ -30,7 +30,6 @@ import {
   ThemedText,
   layout,
   space,
-  useTheme,
 } from '@/core/design-system';
 import type { Planet } from '@/core/model';
 import { BatchSheet } from '@/core/purchase/BatchSheet';
@@ -110,7 +109,6 @@ export function OffersView({
   planet,
   header,
 }: OffersViewProps) {
-  const { color } = useTheme();
   const router = useRouter();
   const { offerIds, holdings } = controller;
   const offerCollections = useMemo(() => collectionsById(sheet, offerIds), [sheet, offerIds]);
@@ -396,16 +394,14 @@ export function OffersView({
           testID="offers-list"
         />
         {farDown ? (
-          <View style={styles.toTop} pointerEvents="box-none">
-            <View style={{ backgroundColor: color.background }}>
-              <ThemedButton
-                label={words.offersToTop}
-                accessibilityLabel={words.offersToTopA11y}
-                variant="secondary"
-                onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
-                testID="offers-to-top"
-              />
-            </View>
+          <View style={styles.toTop}>
+            <ThemedButton
+              label={words.offersToTop}
+              accessibilityLabel={words.offersToTopA11y}
+              variant="secondary"
+              onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+              testID="offers-to-top"
+            />
           </View>
         ) : null}
       </View>
@@ -468,5 +464,10 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8], rowGap: space[4] },
   fill: { flex: 1 },
-  toTop: { position: 'absolute', right: layout.screenGutter, bottom: space[16] },
+  // Its own row under the list, not laid over it: over it, it covered a row's Select button (W8).
+  toTop: {
+    alignItems: 'flex-end',
+    paddingHorizontal: layout.screenGutter,
+    paddingVertical: space[8],
+  },
 });

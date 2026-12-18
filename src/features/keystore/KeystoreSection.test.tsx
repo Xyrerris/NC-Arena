@@ -398,6 +398,18 @@ describe('KeystoreSection', () => {
       expect(screen.queryByTestId('purchase-limit-remove')).toBeNull();
     });
 
+    it('tells the two limits apart when spoken: each button names its limit', async () => {
+      limit = 50;
+      batchLimit = 80;
+      await render(<KeystoreSection />, { wrapper: wrapper() });
+
+      const spoken = (id: string) => screen.getByTestId(id).props.accessibilityLabel;
+      expect(spoken('purchase-limit-save')).toBe('Save the limit per purchase');
+      expect(spoken('purchase-limit-remove')).toBe('Remove the limit per purchase');
+      expect(spoken('batch-limit-save')).toBe('Save the limit for a whole batch');
+      expect(spoken('batch-limit-remove')).toBe('Remove the limit for a whole batch');
+    });
+
     it('saves an amount typed with a comma, shows it, and empties the field', async () => {
       await render(<KeystoreSection />, { wrapper: wrapper() });
 

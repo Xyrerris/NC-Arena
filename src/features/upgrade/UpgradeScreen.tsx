@@ -551,16 +551,14 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
             testID="upgrade-list"
           />
           {farDown ? (
-            <View style={styles.toTop} pointerEvents="box-none">
-              <View style={{ backgroundColor: color.background }}>
-                <ThemedButton
-                  label={words.toTop}
-                  accessibilityLabel={words.toTopA11y}
-                  variant="secondary"
-                  onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
-                  testID="upgrade-to-top"
-                />
-              </View>
+            <View style={styles.toTop}>
+              <ThemedButton
+                label={words.toTop}
+                accessibilityLabel={words.toTopA11y}
+                variant="secondary"
+                onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+                testID="upgrade-to-top"
+              />
             </View>
           ) : null}
         </View>
@@ -655,5 +653,10 @@ const styles = StyleSheet.create({
   open: { transform: [{ rotate: '90deg' }] },
   fields: { paddingHorizontal: layout.screenGutter, gap: space[16], paddingTop: space[12] },
   grade: { gap: space[12] },
-  toTop: { position: 'absolute', right: layout.screenGutter, bottom: space[16] },
+  // Its own row under the list, not laid over it (W8).
+  toTop: {
+    alignItems: 'flex-end',
+    paddingHorizontal: layout.screenGutter,
+    paddingVertical: space[8],
+  },
 });

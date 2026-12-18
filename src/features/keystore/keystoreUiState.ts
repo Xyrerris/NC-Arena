@@ -49,6 +49,12 @@ export const LIMIT_LABEL = 'Limit per purchase (NCG)';
 export const LIMIT_HINT = 'Nothing that costs more is bought.';
 export const LIMIT_SAVE = 'Save limit';
 export const LIMIT_REMOVE = 'Remove limit';
+
+/** The two limits have buttons of one name; spoken, each says which limit it is for (R8). */
+export const LIMIT_SAVE_A11Y = 'Save the limit per purchase';
+export const LIMIT_REMOVE_A11Y = 'Remove the limit per purchase';
+export const BATCH_LIMIT_SAVE_A11Y = 'Save the limit for a whole batch';
+export const BATCH_LIMIT_REMOVE_A11Y = 'Remove the limit for a whole batch';
 export const LIMIT_ERROR = 'Enter an amount above 0, with at most two decimals.';
 
 /** The most a limit may be, so a slip of the finger is not "a million". */

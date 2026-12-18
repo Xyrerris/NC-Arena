@@ -104,7 +104,6 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
-| R8 distinct spoken names for the two limit buttons (new strings)          | This review |
 | Close the HANDOFF item "Upgrade alternate"? It looks done (see below)     | This review |
 | `expo-sqlite` built from source (needed for `x86_64` only)                | CP9         |
 | ADR-0018: the CP8 step 5 log says it needs an amendment; none is written  | CP8 step 5  |
@@ -113,8 +112,7 @@ ADR-0033 and ADR-0038 are amended and ADR-0051 is written: that part of the "ADR
 
 ### Known, not fixed
 
-- W3 tabs scroll away with the header at 200 %; W6 a text size changed while the app is open leaves text clipped; W8 the
-  "↑ Top" pill covers a button at 2× (accepted as built); W11 one offer under a Korean name.
+- W3 tabs scroll away with the header at 200 %; W6 a text size changed while the app is open leaves text clipped; W11 one offer under a Korean name.
 - Roster at 360 dp and 1.45×: the viewer card breaks the name inside the word.
 - Cinzel's accented capitals clipped at large sizes; light skeletons faint.
 - `useUpgradeMarket.ts` has the fresh fallback object that crashed Offers; not reproduced there.
@@ -339,3 +337,15 @@ large in the roster, exact large in the detail) is the pair CHECKPOINT_7 Q1 chos
 
 Checked: `npm run verify`; on the emulator at 1× the Collection tab (row, header) and the wallet page. Not seen: "Vs you",
 the Upgrade idle text, the glyphs at 200 %.
+
+### Fixed after that: R8, W8
+
+- **R8:** the two limit buttons keep the label "Save limit" / "Remove limit" on screen, but each is spoken with its
+  limit: "Save the limit per purchase", "Save the limit for a whole batch", and the two "Remove" ones likewise. New
+  strings, spoken only. Not tried with TalkBack; a test reads the labels.
+- **W8:** "↑ Top" is no longer laid over the list: it has its own row under it, in Offers and in Upgrade, so it cannot cover a
+  row's "Select" at any text size. The list is one row shorter while the pill shows (it shows once the list is scrolled far
+  down). Seen at the bottom of Offers at 1×; Upgrade has the same change but its list was empty at the time (nothing under
+  the ceilings), so it was not seen there.
+
+Checked: `npm run verify`.

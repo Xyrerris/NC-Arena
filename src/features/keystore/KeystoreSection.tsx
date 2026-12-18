@@ -31,7 +31,11 @@ import {
   IMPORT_LABEL,
   LIMIT_HINT,
   LIMIT_LABEL,
+  BATCH_LIMIT_REMOVE_A11Y,
+  BATCH_LIMIT_SAVE_A11Y,
   LIMIT_REMOVE,
+  LIMIT_REMOVE_A11Y,
+  LIMIT_SAVE_A11Y,
   LIMIT_SAVE,
   MODE_CANCEL,
   MODE_CONFIRM_ON,
@@ -226,6 +230,7 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
             <View style={styles.row}>
               <ThemedButton
                 label={LIMIT_SAVE}
+                accessibilityLabel={LIMIT_SAVE_A11Y}
                 variant="secondary"
                 onPress={() => {
                   if (purchase.onSave(limitText)) setLimitText('');
@@ -235,6 +240,7 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
               {purchase.limit === null ? null : (
                 <ThemedButton
                   label={LIMIT_REMOVE}
+                  accessibilityLabel={LIMIT_REMOVE_A11Y}
                   variant="quiet"
                   onPress={purchase.onRemove}
                   testID="purchase-limit-remove"
@@ -260,6 +266,7 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
             <View style={styles.row}>
               <ThemedButton
                 label={LIMIT_SAVE}
+                accessibilityLabel={BATCH_LIMIT_SAVE_A11Y}
                 variant="secondary"
                 onPress={() => {
                   if (purchase.onSaveBatch(batchText)) setBatchText('');
@@ -269,6 +276,7 @@ export function KeystoreSection({ liveBuilt }: KeystoreSectionProps = {}) {
               {purchase.batchLimit === null ? null : (
                 <ThemedButton
                   label={LIMIT_REMOVE}
+                  accessibilityLabel={BATCH_LIMIT_REMOVE_A11Y}
                   variant="quiet"
                   onPress={purchase.onRemoveBatch}
                   testID="batch-limit-remove"
