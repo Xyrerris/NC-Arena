@@ -654,6 +654,14 @@ beats a guess. Season _history_ remains open.
   honest assertion — "no query yet" then means 250 ms of real time, not a statement about
   `advanceTimersByTime`.
 
+**Amended 2026-12-18 (the redesign).** Decision 1 holds in what it protects and is out of date in where the header sits.
+The header is no longer a sibling above the list: since the redesign it is the list's own `ListHeaderComponent`, so it
+scrolls with the rows, and the empty message is still `ListEmptyComponent` under it. `ready` and `empty` still share one
+`RosterHeaderUi`, and a search that matches nothing still keeps the search field, the sort and the viewer card; what
+changed is that they leave the screen when the list is scrolled, not that they unmount. The header is passed as an
+element, not a component, so typing does not remount the field (`RosterScreen.tsx`, header comment). ARCHITECTURE.md §8
+says the same.
+
 ---
 
 ## ADR-0019 — Phase 4 keeps two behaviours it was asked to question, and says so

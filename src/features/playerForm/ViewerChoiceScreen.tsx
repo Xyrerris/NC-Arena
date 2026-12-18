@@ -50,7 +50,7 @@ export interface ViewerChoiceScreenProps {
 }
 
 export function ViewerChoiceScreen({ onChosen, onCancel, onAddPlayer }: ViewerChoiceScreenProps) {
-  const { state, onChoose } = useViewerChoice({ onChosen });
+  const { state, onChoose, onRetry } = useViewerChoice({ onChosen });
 
   return (
     <PushedScreen>
@@ -68,7 +68,7 @@ export function ViewerChoiceScreen({ onChosen, onCancel, onAddPlayer }: ViewerCh
         }
       />
 
-      <ChoiceBody state={state} onChoose={onChoose} onAddPlayer={onAddPlayer} />
+      <ChoiceBody state={state} onChoose={onChoose} onRetry={onRetry} onAddPlayer={onAddPlayer} />
     </PushedScreen>
   );
 }
@@ -90,10 +90,11 @@ function Intro() {
 interface ChoiceBodyProps {
   state: ViewerChoiceUiState;
   onChoose: (id: PlayerId) => void;
+  onRetry: () => void;
   onAddPlayer: () => void;
 }
 
-function ChoiceBody({ state, onChoose, onAddPlayer }: ChoiceBodyProps) {
+function ChoiceBody({ state, onChoose, onRetry, onAddPlayer }: ChoiceBodyProps) {
   const insets = useSafeAreaInsets();
 
   switch (state.kind) {
@@ -120,7 +121,16 @@ function ChoiceBody({ state, onChoose, onAddPlayer }: ChoiceBodyProps) {
       return (
         <PushedScroll testID="viewer-choice-error">
           <Intro />
-          <ErrorState inline title={playerFormStrings.choiceErrorTitle} message={state.message} />
+          <ErrorState
+            inline
+            title={playerFormStrings.choiceErrorTitle}
+            message={state.message}
+            retry={{
+              label: playerFormStrings.choiceRetry,
+              onPress: onRetry,
+              testID: 'viewer-choice-retry',
+            }}
+          />
         </PushedScroll>
       );
 

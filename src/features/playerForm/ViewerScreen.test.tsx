@@ -15,7 +15,7 @@ import * as ReactNative from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ok, type RosterSnapshot, type RosterSource } from '@/core/common';
-import { ArenaDataProvider, type RosterRepository } from '@/core/data';
+import { ArenaDataProvider, type RosterRepository, type UseLiveData } from '@/core/data';
 import { asPlayerId, type PlayerDraft, type PlayerId } from '@/core/model';
 import {
   createStubLiveData,
@@ -304,6 +304,22 @@ describe('ViewerChoiceScreen — what it shows around the list', () => {
 
     expect(screen.getByTestId('viewer-choice-error')).toBeTruthy();
     expect(screen.getByText('disk full')).toBeTruthy();
+  });
+
+  it('reads the ladder again when "Try again" is pressed after a failure', async () => {
+    const stub = createStubLiveData();
+    // The first read fails; a new key (the retry) reads for real.
+    const flaky: UseLiveData = (live, deps) =>
+      deps[1] === 0
+        ? { data: live.map([] as never), error: new Error('disk full'), loaded: true }
+        : stub(live, deps);
+    await render(<ViewerScreen />, { wrapper: wrapWith(repository, flaky) });
+    expect(screen.getByText('disk full')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => expect(screen.queryByTestId('viewer-choice-error')).toBeNull());
+    expect(screen.getByText('Nyx')).toBeTruthy();
   });
 
   it('says that a choice was refused', async () => {

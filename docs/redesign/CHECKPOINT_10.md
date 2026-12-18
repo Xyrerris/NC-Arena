@@ -94,15 +94,9 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 
 ### Needs the owner's decision
 
-| Item                                                                      | From        |
-| ------------------------------------------------------------------------- | ----------- |
-| N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable       |
-| Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
-| "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
-| What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
-| Close the HANDOFF item "Upgrade alternate"? It looks done (see below)     | This review |
-| `expo-sqlite` built from source (needed for `x86_64` only)                | CP9         |
-| ADR-0018: the CP8 step 5 log says it needs an amendment; none is written  | CP8 step 5  |
+| Item                                                                      | From  |
+| ------------------------------------------------------------------------- | ----- |
+| N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable |
 
 ADR-0033 and ADR-0038 are amended and ADR-0051 is written: that part of the "ADR notes owed" item is done.
 
@@ -386,3 +380,24 @@ purpose.
 
 Checked: `npm run verify`; on the emulator at 1× the ochre caveat on the Collections and Offers tabs and the grey line.
 Not seen: the dark theme, 200 %.
+
+### Decided by the owner, 2026-12-18
+
+- **After an unknown purchase outcome** ("the send got no clear answer"), the card pins only Close: "Buy for real" is
+  not offered again until the person has looked at the inventory and the balance, as the message says. New behaviour,
+  no new string. A test stops the wait in fake time and checks that neither the buy nor the confirm button is there.
+  The batch sheet already offers nothing once it has finished.
+- **The picker's failure has "Try again"**, as the mockup draws it. It reads the ladder again (a new subscription key).
+  The string is the words the ladder's own failure uses ("Try again"). A test fails the first read and checks that the
+  retry shows the list.
+- **"Record vs you"** is not added (decided by me, as the owner asked me to weigh it). The mockup's figure carries that
+  heading because it is a standalone figure; in the app the error sits under the "Head to head" heading, which already
+  names the record above the stepper, so a second heading would say the same thing twice.
+- **`expo-sqlite` stays built from source** (the `x86_64` emulator needs it; EAS arm64 builds do not).
+- **The HANDOFF item "Upgrade alternate" is closed**: "Ceilings and bargains", the grade-change note and the parts that
+  show after a read have all been seen on the emulator in this checkpoint.
+- **ADR-0018 is amended** (DECISIONS.md): the header is the list's own `ListHeaderComponent`, no longer a sibling above
+  the list; the decision it protects stands.
+
+Not seen on the emulator: the unknown outcome (a real send that gets no answer cannot be produced on purpose) and the
+picker's failure (it needs a failing read). Both are covered by tests.

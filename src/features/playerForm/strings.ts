@@ -89,6 +89,8 @@ export const playerFormStrings = {
   cancelChoiceA11y: 'Cancel and keep the current avatar',
   choiceLoading: 'Reading the ladder…',
   choiceErrorTitle: 'The ladder could not be read',
+  // The same words the ladder's own failure uses (roster `tryAgain`).
+  choiceRetry: 'Try again',
   nobodyTitle: 'Nobody to pick yet',
   nobodyBody: 'Add yourself to the roster first — then come back and say which player you are.',
   addPlayerButton: 'New player',

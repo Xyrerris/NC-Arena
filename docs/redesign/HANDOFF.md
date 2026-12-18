@@ -60,10 +60,8 @@ Upgrade results, the planner and the purchase sheets. The third pass saw the dry
    phone; a sheet's passphrase field (`Sheet.tsx`); the gate's secrets face, its error/busy states and the boot failure
    (they need a state wipe, forbidden on the paired emulator); the real Market and planner sheets and the picker in
    light; TalkBack; the Maestro flows.
-3. **The Upgrade alternate** ("Ceilings and bargains · default", "Changing grade 7 clears what has been read") if it
-   is still wanted; see `CHECKPOINT_6_DECISIONS.md` decision 1. Purchase-bar option B is done (2026-12-17,
-   `CHECKPOINT_9.md`); what is pinned after an unknown outcome ("Buy for real" returns) is still a question for the
-   owner.
+3. **Purchase-bar option B** is done (2026-12-17, `CHECKPOINT_9.md`); after an unknown outcome only Close is pinned
+   (2026-12-18, `CHECKPOINT_10.md`). The Upgrade alternate is done too.
 4. **ADR notes the redesign owes** (see the open items below).
 
 ## Open items found on the way (none is decided; each is in the log of the step that found it)
@@ -72,10 +70,8 @@ Upgrade results, the planner and the purchase sheets. The third pass saw the dry
   does nothing) and fixed with `KeyboardInset` (`dc3ffbc`, see the step 19 log). Still unchecked: a floating keyboard,
   a sheet's passphrase field (`Sheet.tsx` has no keyboard handling) and the owner's phone (adb id `R3CTA0BZTJT`,
   usually attached: **do not run anything on it unasked**).
-- **Picker failure has no "Try again"** (step 11): the mockup draws it; the read has nothing to re-run, so it would be
-  new behaviour and a string. Ask the owner.
-- **"Record vs you"** heading of the detail screen's record error (step 9): not in the approved copy. The owner kept the
-  form's new strings (step 10), which could settle this one too.
+- **Decided 2026-12-18 (`CHECKPOINT_10.md`):** the picker's failure has "Try again"; "Record vs you" is not added (the
+  "Head to head" heading already names the record); `expo-sqlite` stays built from source.
 - **Roster, at about 360 dp and 1.45×:** the viewer card breaks the name inside the word ("Xyrer ris"). **A change of
   text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch. Not investigated.
 - **At 360 dp and 200 %:** the rounded combat power breaks before its "M" (step 5; fixed, `CHECKPOINT_9.md` W1). Cinzel's accented capitals are
@@ -84,8 +80,8 @@ Upgrade results, the planner and the purchase sheets. The third pass saw the dry
   no loop, but a read interrupted by toggling Grade 7 and back may stay "running" until Stop. Not reproduced.
 - **Maestro flows never run:** `player-detail.yaml` and `catalogue.yaml` (`clearState`: **never on the paired
   emulator**). Nothing names the picker's or the hub's controls.
-- **ADR notes the redesign owes:** `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033 and ADR-0038 are amended; check
-  the rest, including the ADR-0018 note mentioned in the log).
+- **ADR notes the redesign owed:** `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033, ADR-0038 and ADR-0018 are amended,
+  ADR-0051 is written).
 - Not checked anywhere yet: TalkBack, a physical device. The light theme was seen on the emulator for most screens (see the step 19 log and the closing of `CHECKPOINT_8.md` for what was not).
 
 ## Decisions already made (do not reopen without the owner)

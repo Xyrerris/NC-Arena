@@ -98,7 +98,7 @@ describe('PurchaseCard, live', () => {
   let node: FakeTransactionNode;
   let staged: Uint8Array[];
   let stageAnswer: 'accept' | 'refuse';
-  let finalStatus: 'SUCCESS' | 'FAILURE';
+  let finalStatus: 'SUCCESS' | 'FAILURE' | 'STAGING';
   let keystoreText: string | null;
   let purchaseLog: string | null;
 
@@ -330,6 +330,31 @@ describe('PurchaseCard, live', () => {
     expect(String(text('purchase-attempt-done'))).toContain('nothing was bought');
     expect(parsePurchaseLog(purchaseLog).records[0]?.status).toBe('failed');
     expect(screen.getByTestId('purchase-buy-button')).toBeTruthy();
+  });
+
+  it('does not offer to pay again when the send got no clear answer', async () => {
+    finalStatus = 'STAGING';
+    jest.useFakeTimers();
+    try {
+      await press('purchase-buy-button');
+      await act(async () => {
+        fireEvent.changeText(screen.getByTestId('purchase-passphrase'), PASSPHRASE);
+      });
+      await press('purchase-confirm-button');
+      // The node never decides: the wait runs out, in fake time.
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(200_000);
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+    await waitFor(() => expect(screen.getByTestId('purchase-attempt-settled')).toBeTruthy());
+
+    expect(String(text('purchase-attempt-settled'))).toContain('still waiting for the chain');
+    expect(staged).toHaveLength(1);
+    // Nothing pays a second time from here: the person looks at the inventory first.
+    expect(screen.queryByTestId('purchase-buy-button')).toBeNull();
+    expect(screen.queryByTestId('purchase-confirm-button')).toBeNull();
   });
 
   it('says the chain refused it, with the reason, when the transaction fails on chain', async () => {

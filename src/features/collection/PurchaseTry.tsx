@@ -119,6 +119,9 @@ export function PurchaseTry({
   }
 
   const inFlight = attempt.state.kind === 'working' || attempt.state.kind === 'waiting';
+  // The send got no clear answer: the piece may be bought already. "Buy for real" is not offered
+  // again until the person has looked at the inventory and the balance, as the message says.
+  const unknown = attempt.state.kind === 'settled' && attempt.state.outcome.kind === 'unknown';
   // A finished dry run leaves nothing to press, as in the batch sheet; the way back is what is left.
   const dryDone = attempt.state.kind === 'done' && attempt.state.outcome.kind === 'dry-run';
   const bought = confirmed;
@@ -141,9 +144,9 @@ export function PurchaseTry({
   );
 
   // The one filled action of the sheet, pinned, with its way out beside it. Absent once there is
-  // nothing left to press: bought, or in flight.
+  // nothing left to press: bought, in flight, or of unknown fate.
   const pinned =
-    !live || bought || inFlight ? null : confirming ? (
+    !live || bought || inFlight || unknown ? null : confirming ? (
       <SheetActions
         primary={
           <ThemedButton
