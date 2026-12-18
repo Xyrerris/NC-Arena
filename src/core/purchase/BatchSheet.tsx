@@ -73,10 +73,10 @@ type Tone = 'subtle' | 'accent' | 'negative';
 const lineKind = (tone: Tone): 'neutral' | 'accent' | 'negative' =>
   tone === 'subtle' ? 'neutral' : tone;
 
-const rowText = (row: BatchRowState | undefined): { text: string; tone: Tone } => {
+const rowText = (row: BatchRowState | undefined, live: boolean): { text: string; tone: Tone } => {
   switch (row?.kind) {
     case 'working':
-      return { text: words.batchRowWorking, tone: 'accent' };
+      return { text: live ? words.batchRowWorking : words.batchRowWorkingDry, tone: 'accent' };
     case 'done':
       return describeStep(row.outcome);
     case 'not-attempted':
@@ -227,7 +227,7 @@ export function BatchSheet({
           </ThemedText>
           <View>
             {batchLines(plan).map((line, index) => {
-              const shown = rowText(rows?.[index]);
+              const shown = rowText(rows?.[index], live);
               const piece = plan.items[index];
               const skipped =
                 rows === null && piece !== undefined && batch.limit !== null

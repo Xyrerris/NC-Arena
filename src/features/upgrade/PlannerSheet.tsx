@@ -33,7 +33,8 @@ import {
 
 import {
   clampTarget,
-  pieceLine,
+  pieceDetail,
+  pieceTitle,
   piecesInSlot,
   planSentences,
   plannablePieces,
@@ -218,7 +219,10 @@ export function PlannerSheet({
                       testID={`planner-piece-${candidate.piece.tradableId}`}
                     >
                       <ThemedText variant="bodyMedium" tone={selected ? 'accent' : 'primary'}>
-                        {pieceLine(candidate)}
+                        {pieceTitle(candidate)}
+                      </ThemedText>
+                      <ThemedText variant="bodySmall" tone="muted">
+                        {pieceDetail(candidate)}
                       </ThemedText>
                     </Pressable>
                   );
@@ -227,14 +231,14 @@ export function PlannerSheet({
             </>
           ) : chosen === null ? null : (
             <View style={styles.chosen}>
-              <ThemedText
-                variant="bodyMedium"
-                tone="accent"
-                style={styles.grow}
-                testID="planner-chosen"
-              >
-                {pieceLine(chosen)}
-              </ThemedText>
+              <View style={styles.grow}>
+                <ThemedText variant="bodyMedium" tone="accent" testID="planner-chosen">
+                  {pieceTitle(chosen)}
+                </ThemedText>
+                <ThemedText variant="bodySmall" tone="muted" testID="planner-chosen-detail">
+                  {pieceDetail(chosen)}
+                </ThemedText>
+              </View>
               <ThemedButton
                 label={words.plannerChange}
                 accessibilityLabel={words.plannerChangeA11y}

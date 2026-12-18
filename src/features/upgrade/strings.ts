@@ -99,8 +99,9 @@ export const upgradeStrings = {
   plannerNone: 'No piece of grade 7 or more in your bag can be raised any further.',
   plannerRetry: 'Read again',
   plannerPick: 'Choose the piece to raise:',
-  plannerPiece: (label: string, exp: string, hasSkill: boolean, equipped: boolean) =>
-    `${label} · ${exp} Gexp${hasSkill ? ' · with skill' : ''}${equipped ? ' · worn' : ''}`,
+  /** What a piece is worth to the plan, under its name: experience, skill, worn. */
+  plannerPieceDetail: (exp: string, hasSkill: boolean, equipped: boolean) =>
+    `${exp} Gexp${hasSkill ? ' · with skill' : ''}${equipped ? ' · worn' : ''}`,
   plannerChange: 'Change',
   plannerChangeA11y: 'Choose another piece',
   plannerNoneInSlot: 'No piece of this slot can be raised.',

@@ -8,7 +8,8 @@ import type { HeldEquipment } from '@/core/common';
 
 import {
   clampTarget,
-  pieceLine,
+  pieceDetail,
+  pieceTitle,
   piecesInSlot,
   planLines,
   planSentences,
@@ -82,7 +83,7 @@ describe('plannablePieces', () => {
   });
 });
 
-describe('pieceLine and clampTarget', () => {
+describe('pieceTitle, pieceDetail and clampTarget', () => {
   it('says what the piece holds and whether it is worn', () => {
     const [piece] = plannablePieces(
       [{ ...held('x', 10181000, 0, 1_200_000_000), equipped: true }],
@@ -91,7 +92,8 @@ describe('pieceLine and clampTarget', () => {
       CATALOG,
     );
 
-    expect(pieceLine(piece!)).toBe('Transcendent Sword +0 · Fire · 1,2 Gexp · worn');
+    expect(pieceTitle(piece!)).toBe('Transcendent Sword +0 · Fire');
+    expect(pieceDetail(piece!)).toBe('1,2 Gexp · worn');
   });
 
   it('marks a piece that carries a skill', () => {
@@ -102,7 +104,7 @@ describe('pieceLine and clampTarget', () => {
       CATALOG,
     );
 
-    expect(pieceLine(piece!)).toBe('Transcendent Sword +0 · Fire · 1,2 Gexp · with skill');
+    expect(pieceDetail(piece!)).toBe('1,2 Gexp · with skill');
   });
 
   it('narrows the pieces to one slot, or none', () => {

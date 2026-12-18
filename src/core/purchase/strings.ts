@@ -36,6 +36,8 @@ export const purchaseStrings = {
     'payment that is settled before the next. If a piece was sold meanwhile, the group is split to find it.',
   batchRowWaiting: 'waiting',
   batchRowWorking: 'checking, signing, waiting for the chain…',
+  /** A dry run sends nothing, so there is no chain to wait for. */
+  batchRowWorkingDry: 'checking and signing…',
   batchRowNotAttempted: 'not attempted',
   batchSkipped: (why: string) => `Skipped, nothing moved: ${why}`,
   batchSigned: (id: string) => `Checked and signed, nothing sent (${id}).`,

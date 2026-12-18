@@ -72,9 +72,12 @@ export const piecesInSlot = (
 ): readonly PlannablePiece[] =>
   slot === null ? pieces : pieces.filter((candidate) => candidate.slot === slot);
 
-export const pieceLine = (candidate: PlannablePiece): string =>
-  words.plannerPiece(
-    candidate.label,
+/** The name of a piece, as the first line of its row. */
+export const pieceTitle = (candidate: PlannablePiece): string => candidate.label;
+
+/** What it is worth to the plan, as the second line: five facts on one line were hard to scan. */
+export const pieceDetail = (candidate: PlannablePiece): string =>
+  words.plannerPieceDetail(
     formatNcg(candidate.piece.exp / 1e9),
     candidate.piece.hasSkill,
     candidate.piece.equipped,

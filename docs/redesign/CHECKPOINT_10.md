@@ -100,7 +100,7 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N9, N12, N21–N23                                                       | Fable       |
+| N1–N9, N22, N23                                                           | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -205,9 +205,8 @@ The scores hold: 7 / 6 / 6 / 7, overall 7.
 - **Pass with notes:** Upgrade after a read, the batch sheet, the ceilings panel.
 - **Weak:** the planner (both states) and the "Before buying" card.
 
-| #   | Finding                                        | Against the mockups or the log |
-| --- | ---------------------------------------------- | ------------------------------ |
-| N12 | A planner row is one dotted line of five facts | Drawn                          |
+| #   | Finding | Against the mockups or the log |
+| --- | ------- | ------------------------------ |
 
 Also: **W8 happens at 1×**, not only at 2×: "↑ Top" covers a row's "Select" in Offers. The over-the-ceiling count is not
 grouped ("8522 offers").
@@ -228,7 +227,6 @@ unchanged, overall 7 (UX 6).
 | #   | Finding                                                                                                      | By          |
 | --- | ------------------------------------------------------------------------------------------------------------ | ----------- |
 | N20 | Over a limit, nothing warns: a 55 NCG card and a 26 NCG batch still offer the button, the limit line is grey | This review |
-| N21 | While running, every row says "checking, signing, waiting for the chain…" at once, also in a dry run         | Fable       |
 | N22 | The same transaction id on every row (one group, one transaction) reads like a bug; "nothing sent" repeats   | Fable       |
 | N23 | After the run the card keeps field and button, the batch sheet drops them; neither title changes             | Fable       |
 | N24 | Near-twin offers reach the confirmation: the card shows no CP or free raise, batch rows show no seller       | Fable       |
@@ -298,3 +296,14 @@ opened fold (the market had nothing under the ceilings), and the Offers rows at 
   stays: it is about offers with several lots, which the batch cannot buy.
 
 Checked: `npm run verify`. Text only; not looked at on the emulator.
+
+### Fixed after that: N12, N21
+
+- **N12:** a planner row has the piece's name on its first line and, under it, the experience, the skill and "worn" in
+  smaller type, instead of five facts on one dotted line. The chosen piece is shown the same way.
+- **N21:** in a dry run a batch row says "checking and signing…" while it works; "checking, signing, waiting for the
+  chain…" is kept for a real purchase, the only one that waits for the chain. Rows of one group still work together,
+  because a group is one payment. Not covered by a test: the working state lasts too briefly to hold in one.
+
+Checked: `npm run verify`; on the emulator at 1× the planner's list and its chosen piece (two lines each), where the
+total from N11 is also seen as a title line. Not seen: the batch row while it works, and 200 %.
