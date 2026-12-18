@@ -42,6 +42,7 @@ import { ThemedField } from './ThemedField';
 import { ThemedText } from './ThemedText';
 import { colorSchemes } from './themes';
 import { Toast, TOAST_DURATION_MS } from './Toast';
+import { stacksAt } from './fontScaleRules';
 import { layout } from './tokens';
 import { UnderlineTabs } from './UnderlineTabs';
 import { ThemeOverrideProvider } from './useTheme';
@@ -209,6 +210,22 @@ describe('ListRow', () => {
     expect(styleOf('row-leading').width).toBe(84);
     expect(styleOf('row-trailing').flexDirection).toBe('row');
     expect(screen.getByText('3,084,221')).toBeTruthy();
+  });
+
+  it('stacks sooner on a narrow screen, where a name would break inside its word', async () => {
+    atFontScale(1.45); // the window is 360 dp wide
+    await render(row);
+    expect(styleOf('row-trailing').flexDirection).toBe('row');
+    atFontScale(1.25);
+    await render(row);
+    expect(styleOf('row-trailing').alignItems).toBe('flex-end');
+  });
+
+  it('keeps the trailing block beside the text at 1.45x on a wide window', () => {
+    expect(stacksAt(1.45, 360)).toBe(true);
+    expect(stacksAt(1.45, 411)).toBe(false);
+    expect(stacksAt(1.25, 360)).toBe(false);
+    expect(stacksAt(1.5, 411)).toBe(true);
   });
 
   it('is a selectable button only when it can be pressed', async () => {

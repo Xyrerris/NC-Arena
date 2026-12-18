@@ -102,10 +102,30 @@ ADR-0033 and ADR-0038 are amended and ADR-0051 is written: that part of the "ADR
 
 ### Known, not fixed
 
-- W3 tabs scroll away with the header at 200 %; W6 a text size changed while the app is open leaves text clipped; W11 one offer under a Korean name.
-- Roster at 360 dp and 1.45×: the viewer card breaks the name inside the word.
-- Cinzel's accented capitals clipped at large sizes; light skeletons faint.
-- `useUpgradeMarket.ts` has the fresh fallback object that crashed Offers; not reproduced there.
+- W3 tabs scroll away with the header at 200 % (an observation: no decision asks for fixed tabs there); W6 a text size
+  changed while the app is open leaves text clipped until a relaunch (cause not traced; `src` has no module-scope read
+  of the font scale or the window, so it is not a size computed once).
+- Cinzel's accented capitals clipped at large sizes: only the player's name on the detail screen carries user text in
+  Cinzel, and there is no accented name on the paired emulator to see it with, so `displayName`'s leading is not retuned
+  blind.
+- Light skeletons are faint: they use `fill` (ink at 7 %), which the approved palette gives to every decorative
+  placeholder, chips included; not retuned.
+
+### Fixed after that, from "Known, not fixed" (2026-12-18)
+
+- **`useUpgradeMarket.ts`:** the read that grade 7 interrupted stayed "running" until Stop when the grade was switched
+  back (the hook's cleanup aborted the read and left the phase). It now ends the read as STOP does, and the empty
+  outcomes are one shared object, as in Offers. A test interrupts a read that never answers and fails without the fix.
+- **Roster at about 360 dp and 1.45×:** a list row now stacks its trailing block under the text from 1.3× on a window
+  of 380 dp or less (`stacksAt`), not only from 1.5×; the viewer's name was broken inside the word because the hero
+  figure took the width. Seen on the emulator at 640 dpi and 1.45×: "Xyrerris" whole, the figure under it.
+- **W11** (a Korean offer name) is item data, not a defect: the game's `CostumeItemSheet`, `MaterialItemSheet` and
+  `ConsumableItemSheet` carry an English or a Korean `_name` (ADR-0044, "Where item names are"; `otherItems.ts`), the
+  app shows what the sheet says, and the approved mockup draws the same Korean name. Closed.
+- **Scope of the row change:** `stacksAt` is read only inside `ListRow`; its callers (the roster rows, the viewer
+  row, the picker's rows, the catalogue) hand it content and place nothing by a threshold of their own. The other
+  components that read `STACK_FONT_SCALE` (bars, sheets, `SelectableRow`, `AppBar`) are separate and keep 1.5×. This
+  departs from Checkpoint 5 §2 (stack at 1.5×) for list rows on narrow windows only.
 
 ### Never checked
 

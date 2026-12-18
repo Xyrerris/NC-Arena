@@ -252,6 +252,20 @@ describe('UpgradeScreen', () => {
     });
   });
 
+  it('ends a read that grade 7 interrupts, instead of leaving it running', async () => {
+    // A scan that never answers: the read is still running when the pieces change.
+    scan.mockImplementation(() => new Promise<never>(() => {}));
+    await mount();
+    await press('upgrade-find');
+    expect(screen.getByTestId('upgrade-stop')).toBeTruthy();
+
+    await press('upgrade-valkyrie');
+    await press('upgrade-valkyrie');
+
+    expect(screen.queryByTestId('upgrade-stop')).toBeNull();
+    expect(screen.getByTestId('upgrade-find')).toBeTruthy();
+  });
+
   it('goes back to every grade when grade 7 is switched off while filtered on it', async () => {
     await mount();
     await press('upgrade-find');

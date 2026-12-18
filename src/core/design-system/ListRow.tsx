@@ -1,7 +1,7 @@
 /**
  * A row of a hairline list: optional leading cell (a rank, an icon), title and subtitle, a
- * trailing block of facts. Past `STACK_FONT_SCALE` the trailing block drops under the text, so
- * nothing in it is ever clipped or ellipsised.
+ * trailing block of facts. Past `STACK_FONT_SCALE` (sooner on a narrow screen, see `stacksAt`) the
+ * trailing block drops under the text, so nothing in it is ever clipped or ellipsised.
  */
 
 import { memo, type ReactNode } from 'react';
@@ -13,7 +13,7 @@ import {
   type PressableProps,
 } from 'react-native';
 
-import { RANK_COLUMN_EMS, STACK_FONT_SCALE } from './fontScaleRules';
+import { RANK_COLUMN_EMS, stacksAt } from './fontScaleRules';
 import { ThemedText } from './ThemedText';
 import { layout, space } from './tokens';
 import { typeScale } from './typography';
@@ -58,8 +58,8 @@ function ListRowBase({
   testID,
 }: ListRowProps) {
   const { color } = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const stacked = fontScale >= STACK_FONT_SCALE;
+  const { fontScale, width } = useWindowDimensions();
+  const stacked = stacksAt(fontScale, width);
   const leadingWidth = Math.ceil(RANK_COLUMN_EMS * typeScale.displayRank.fontSize * fontScale);
 
   const trailingBlock =

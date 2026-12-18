@@ -72,12 +72,11 @@ Upgrade results, the planner and the purchase sheets. The third pass saw the dry
   usually attached: **do not run anything on it unasked**).
 - **Decided 2026-12-18 (`CHECKPOINT_10.md`):** the picker's failure has "Try again"; "Record vs you" is not added (the
   "Head to head" heading already names the record); `expo-sqlite` stays built from source.
-- **Roster, at about 360 dp and 1.45×:** the viewer card breaks the name inside the word ("Xyrer ris"). **A change of
-  text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch. Not investigated.
+- **A change of text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch. Not
+  investigated. (The roster's name break at 360 dp and 1.45× is fixed, `CHECKPOINT_10.md`.)
 - **At 360 dp and 200 %:** the rounded combat power breaks before its "M" (step 5; fixed, `CHECKPOINT_9.md` W1). Cinzel's accented capitals are
   clipped (earlier step). Light skeletons are faint (step 8).
-- **`useUpgradeMarket.ts`** has the same fresh fallback object that crashed Offers; no state is set during render, so
-  no loop, but a read interrupted by toggling Grade 7 and back may stay "running" until Stop. Not reproduced.
+- **`useUpgradeMarket.ts`:** fixed 2026-12-18 (`CHECKPOINT_10.md`): an interrupted read ends as Stop does.
 - **Maestro flows never run:** `player-detail.yaml` and `catalogue.yaml` (`clearState`: **never on the paired
   emulator**). Nothing names the picker's or the hub's controls.
 - **ADR notes the redesign owed:** `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033, ADR-0038 and ADR-0018 are amended,
