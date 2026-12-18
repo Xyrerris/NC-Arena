@@ -42,8 +42,9 @@ describe('describeStep', () => {
     expect(say({ kind: 'confirmed', transactionId: 'abcdef0123456789' }).text).toBe(
       'Bought (0xabcdef…6789).',
     );
-    expect(say({ kind: 'signed', transactionId: 'abcdef0123456789' }).text).toContain(
-      'nothing sent',
+    // The id is the group's, so it is said once, on the closing line, not on each row.
+    expect(say({ kind: 'signed', transactionId: 'abcdef0123456789' }).text).toBe(
+      'Checked and signed.',
     );
     expect(say({ kind: 'refused', refusal: { code: 'GONE', message: 'It is gone.' } })).toEqual({
       tone: 'subtle',
@@ -75,7 +76,9 @@ describe('describeResult', () => {
       notAttempted: [],
       spentNcg: 3,
     };
-    expect(describeResult(result, true).text).toBe('1 piece checked and signed. Nothing was sent.');
+    expect(describeResult(result, true).text).toBe(
+      '1 piece checked and signed. Nothing was sent (0xt).',
+    );
   });
 
   it('says a whole real batch was bought, for how much', () => {

@@ -1116,8 +1116,10 @@ describe('CollectionScreen', () => {
             status: 'dry-run',
             note: 'signed, not sent',
           });
-          // The passphrase is not left in the field.
-          expect(screen.getByTestId('purchase-passphrase').props.value).toBe('');
+          // A finished dry run leaves no field and no button, as in the batch sheet, so no
+          // passphrase stays on screen either.
+          expect(screen.queryByTestId('purchase-passphrase')).toBeNull();
+          expect(screen.queryByTestId('purchase-try-button')).toBeNull();
         });
 
         it('says a wrong passphrase is wrong, asks the node nothing and writes nothing', async () => {

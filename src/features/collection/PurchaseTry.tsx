@@ -119,6 +119,8 @@ export function PurchaseTry({
   }
 
   const inFlight = attempt.state.kind === 'working' || attempt.state.kind === 'waiting';
+  // A finished dry run leaves nothing to press, as in the batch sheet; the way back is what is left.
+  const dryDone = attempt.state.kind === 'done' && attempt.state.outcome.kind === 'dry-run';
   const bought = confirmed;
   const use = (): void => {
     const typed = passphrase;
@@ -180,18 +182,20 @@ export function PurchaseTry({
       {pinned === null ? null : <SheetFooter>{pinned}</SheetFooter>}
 
       {!live ? (
-        <>
-          {passphraseField}
-          <View style={styles.row}>
-            <ThemedButton
-              label={TRY_LABEL}
-              variant="secondary"
-              busy={attempt.state.kind === 'working'}
-              onPress={use}
-              testID="purchase-try-button"
-            />
-          </View>
-        </>
+        dryDone ? null : (
+          <>
+            {passphraseField}
+            <View style={styles.row}>
+              <ThemedButton
+                label={TRY_LABEL}
+                variant="secondary"
+                busy={attempt.state.kind === 'working'}
+                onPress={use}
+                testID="purchase-try-button"
+              />
+            </View>
+          </>
+        )
       ) : confirming && pinned !== null ? (
         <View style={styles.block} testID="purchase-confirm">
           <StatusLine kind="negative" testID="purchase-confirm-warning">

@@ -208,7 +208,9 @@ describe('BatchSheet, dry run', () => {
     await tryWith(PASSPHRASE);
     await waitFor(() => expect(screen.getByTestId('batch-result')).toBeTruthy());
 
-    expect(text('batch-result')).toBe(words.batchAllDry(2));
+    expect(text('batch-result')).toMatch(
+      /^2 pieces checked and signed\. Nothing was sent \(.+\)\.$/,
+    );
     const records = parsePurchaseLog(purchaseLog).records;
     expect(records.map((r) => [r.productId, r.mode, r.status])).toEqual([
       [A.productId, 'dry-run', 'dry-run'],
@@ -310,7 +312,9 @@ describe('BatchSheet, dry run', () => {
 
     expect(String(text(`batch-row-${A.productId}`))).toContain('Skipped, nothing moved');
     expect(String(text(`batch-row-${B.productId}`))).toContain('Checked and signed');
-    expect(text('batch-result')).toBe(words.batchAllDry(1));
+    expect(text('batch-result')).toMatch(
+      /^1 piece checked and signed\. Nothing was sent \(.+\)\.$/,
+    );
     // The skipped piece moved no money and left no record.
     expect(parsePurchaseLog(purchaseLog).records.map((r) => r.productId)).toEqual([B.productId]);
   });

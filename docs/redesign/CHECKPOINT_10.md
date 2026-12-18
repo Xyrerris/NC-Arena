@@ -100,7 +100,7 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N9, N22, N23                                                           | Fable       |
+| N1–N9                                                                     | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -227,8 +227,6 @@ unchanged, overall 7 (UX 6).
 | #   | Finding                                                                                                      | By          |
 | --- | ------------------------------------------------------------------------------------------------------------ | ----------- |
 | N20 | Over a limit, nothing warns: a 55 NCG card and a 26 NCG batch still offer the button, the limit line is grey | This review |
-| N22 | The same transaction id on every row (one group, one transaction) reads like a bug; "nothing sent" repeats   | Fable       |
-| N23 | After the run the card keeps field and button, the batch sheet drops them; neither title changes             | Fable       |
 | N24 | Near-twin offers reach the confirmation: the card shows no CP or free raise, batch rows show no seller       | Fable       |
 
 N20 is not a hole: both limits are enforced (`purchasePolicy.ts`, `checkBatch`). The batch refusal comes only after the
@@ -307,3 +305,14 @@ Checked: `npm run verify`. Text only; not looked at on the emulator.
 
 Checked: `npm run verify`; on the emulator at 1× the planner's list and its chosen piece (two lines each), where the
 total from N11 is also seen as a title line. Not seen: the batch row while it works, and 200 %.
+
+### Fixed after that: N22, N23
+
+- **N22:** in a dry run each batch row says only "Checked and signed."; the group's one transaction id is said once,
+  on the closing line: "2 pieces checked and signed. Nothing was sent (0x…)." The repeated "nothing sent" and the same id
+  on every row are gone. The single card is unchanged: it has one id.
+- **N23:** once a dry run has finished, the single card drops the passphrase field and the "Try" button, as the batch
+  sheet already did; only the way back is left. A wrong passphrase or a problem keeps both, to try again. Titles are
+  unchanged: "Before buying" and the batch title are fixed copy and were not touched.
+
+Checked: `npm run verify`. Not looked at on the emulator.

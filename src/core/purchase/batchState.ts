@@ -60,7 +60,7 @@ export const describeStep = (outcome: StepOutcome): StepUi => {
     case 'refused':
       return { tone: 'subtle', text: words.batchSkipped(outcome.refusal.message) };
     case 'signed':
-      return { tone: 'accent', text: words.batchSigned(shortTransactionId(outcome.transactionId)) };
+      return { tone: 'accent', text: words.batchSigned };
     case 'confirmed':
       return { tone: 'accent', text: words.batchBought(shortTransactionId(outcome.transactionId)) };
     case 'chain-failed':
@@ -82,9 +82,12 @@ export const describeResult = (result: BatchResult, dryRun: boolean): StepUi => 
   const done = result.steps.filter(
     (step) => step.outcome.kind === 'signed' || step.outcome.kind === 'confirmed',
   ).length;
+  // One group is one payment, so every signed row carries the same id: it is said once, here.
+  const signed = result.steps.find((step) => step.outcome.kind === 'signed')?.outcome;
+  const groupId = signed?.kind === 'signed' ? shortTransactionId(signed.transactionId) : null;
   if (result.stoppedAt === null) {
     return dryRun
-      ? { tone: 'accent', text: words.batchAllDry(done) }
+      ? { tone: 'accent', text: words.batchAllDry(done, groupId) }
       : { tone: 'accent', text: words.batchAllBought(done, formatNcg(result.spentNcg)) };
   }
   const spent =

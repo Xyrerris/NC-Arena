@@ -40,15 +40,16 @@ export const purchaseStrings = {
   batchRowWorkingDry: 'checking and signing…',
   batchRowNotAttempted: 'not attempted',
   batchSkipped: (why: string) => `Skipped, nothing moved: ${why}`,
-  batchSigned: (id: string) => `Checked and signed, nothing sent (${id}).`,
+  /** The row says it once; the closing line says nothing was sent and gives the group's one id. */
+  batchSigned: 'Checked and signed.',
   batchBought: (id: string) => `Bought (${id}).`,
   batchChainFailed: (reason: string) => `The chain refused it, nothing was bought: ${reason}`,
   batchUnknown: (message: string, id: string) =>
     `${message} Do not buy this piece again until you have looked at your inventory and your balance (${id}).`,
   batchNotAccepted: (message: string) =>
     `The node did not accept it, so nothing was bought: ${message}`,
-  batchAllDry: (count: number) =>
-    `${count} ${count === 1 ? 'piece' : 'pieces'} checked and signed. Nothing was sent.`,
+  batchAllDry: (count: number, id: string | null) =>
+    `${count} ${count === 1 ? 'piece' : 'pieces'} checked and signed. Nothing was sent${id === null ? '' : ` (${id})`}.`,
   batchAllBought: (count: number, spent: string) =>
     `All ${count} ${count === 1 ? 'piece' : 'pieces'} bought for ${spent} NCG.`,
   batchStopped: (label: string, left: number) =>
