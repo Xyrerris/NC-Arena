@@ -484,15 +484,16 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
             keyExtractor={(row) => row.ui.key}
             renderItem={({ item }) => {
               const isSelected = selected.has(item.ui.key);
-              const a11y = isSelected
-                ? words.unselectA11y(item.ui.label)
-                : words.selectA11y(item.ui.label);
+              // Two listings of one piece at one price differ only here, spoken too.
+              const spoken = `${item.ui.label}, ${item.ui.facts}`;
+              const a11y = isSelected ? words.unselectA11y(spoken) : words.selectA11y(spoken);
               return (
                 <SelectableRow
                   title={item.ui.label}
                   price={item.ui.price}
                   lines={[
                     { text: item.ui.detail },
+                    { text: item.ui.facts },
                     {
                       text: item.ui.band,
                       tone: item.scored.band === 'optimum' ? 'primary' : 'muted',

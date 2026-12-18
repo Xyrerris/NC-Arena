@@ -15,6 +15,7 @@ import {
   type StepOutcome,
 } from '../common/purchaseBatch';
 import { formatNcg } from './formatNcg';
+import { listingFacts } from './listingFacts';
 import { shortTransactionId } from './purchaseAttemptState';
 import { purchaseStrings as words } from './strings';
 
@@ -34,10 +35,13 @@ export const planOf = (items: readonly BatchItem[], excluded = 0): BatchPlan => 
   total: batchTotal(items),
 });
 
-export const batchLines = (plan: BatchPlan): { readonly key: string; readonly text: string }[] =>
+export const batchLines = (
+  plan: BatchPlan,
+): { readonly key: string; readonly text: string; readonly facts: string }[] =>
   plan.items.map((item) => ({
     key: item.key,
     text: `${item.label} · ${formatNcg(item.shown.price)} NCG`,
+    facts: listingFacts(item.shown),
   }));
 
 export const totalLine = (plan: BatchPlan): string =>

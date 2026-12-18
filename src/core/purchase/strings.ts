@@ -6,6 +6,8 @@
  */
 
 export const purchaseStrings = {
+  listingCp: (cp: string) => `CP ${cp}`,
+  listingSeller: (seller: string) => `seller ${seller}`,
   batchTry: 'Try buying the selection (dry run)',
   batchTryA11y: 'Check and sign every selected piece, sending nothing',
   batchBuy: (total: string) => `Buy the selection for real (${total} NCG)`,

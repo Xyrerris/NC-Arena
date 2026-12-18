@@ -18,15 +18,9 @@ import {
   type Verdict,
 } from '@/core/collection';
 import { statFormatter, type Holdings } from '@/core/common';
-import { formatNcg, type BalanceState } from '@/core/purchase';
+import { formatNcg, type BalanceState, purchaseStrings, shortSeller } from '@/core/purchase';
 
-import {
-  askingPrice,
-  marketPieceFor,
-  pieceAsListed,
-  shortSeller,
-  type MarketPiece,
-} from './marketUiState';
+import { askingPrice, marketPieceFor, pieceAsListed, type MarketPiece } from './marketUiState';
 import { balanceMessage } from './purchaseCardState';
 import { collectionStrings as words } from './strings';
 
@@ -172,9 +166,10 @@ export const toOfferRow = (offer: Offer, target: MarketPiece): OfferRowUi => {
   if (counted) {
     parts.push(words.offersUnits(statFormatter.exact(offer.units), offer.picks.length));
   }
-  if (offer.combatPoint > 0) parts.push(words.listingCp(statFormatter.exact(offer.combatPoint)));
+  if (offer.combatPoint > 0)
+    parts.push(purchaseStrings.listingCp(statFormatter.exact(offer.combatPoint)));
   if (offer.picks.length === 1 && first !== undefined) {
-    parts.push(words.listingSeller(shortSeller(first.sellerAvatarAddress)));
+    parts.push(purchaseStrings.listingSeller(shortSeller(first.sellerAvatarAddress)));
   }
   const detail = parts.join(' · ');
   return {

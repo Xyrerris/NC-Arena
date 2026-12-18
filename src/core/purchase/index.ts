@@ -4,5 +4,6 @@
 export * from './balanceState';
 export * from './batchState';
 export * from './formatNcg';
+export * from './listingFacts';
 export * from './purchaseAttemptState';
 export * from './strings';

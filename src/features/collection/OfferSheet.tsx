@@ -40,6 +40,9 @@ export function OfferSheet({ planet, offer, piece, onClose, onBought }: OfferShe
   const sold = pieceAsListed(piece, offer.picks[0]);
   const counted: MarketPiece = { ...sold, count: offer.need };
   const raised = offer.fromLevel !== null;
+  const raiseNote = raised
+    ? words.offersRaiseNote(piece.requirement.level, formatNcg(offer.upgradeNcg))
+    : undefined;
 
   return (
     <Sheet
@@ -59,6 +62,7 @@ export function OfferSheet({ planet, offer, piece, onClose, onBought }: OfferShe
           piece={counted}
           listing={reviewing}
           onBack={single ? onClose : () => setReviewing(null)}
+          note={raiseNote}
           onBought={onBought}
         />
       ) : (
@@ -66,10 +70,8 @@ export function OfferSheet({ planet, offer, piece, onClose, onBought }: OfferShe
           <ThemedText variant="bodyMedium" tone="strong">
             {sold.label}
           </ThemedText>
-          {!raised ? null : (
-            <StatusLine testID="offer-raise-note">
-              {words.offersRaiseNote(piece.requirement.level, formatNcg(offer.upgradeNcg))}
-            </StatusLine>
+          {raiseNote === undefined ? null : (
+            <StatusLine testID="offer-raise-note">{raiseNote}</StatusLine>
           )}
           <ThemedText variant="bodyMedium" tone="body" testID="offer-picks-title">
             {words.offersPicksTitle}

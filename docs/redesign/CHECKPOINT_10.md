@@ -91,7 +91,7 @@ it needs either the work or the owner's decision to drop it. It has not run on a
 
 ## Open items, all of them
 
-Nothing here is fixed by this checkpoint.
+Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed afterwards (below).
 
 ### Needs the owner's decision
 
@@ -100,8 +100,7 @@ Nothing here is fixed by this checkpoint.
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N18, N21–N24                                                           | Fable       |
-| N19, N20: identical rows, late limit warning                              | This review |
+| N1–N18, N21–N23                                                           | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -247,3 +246,18 @@ passphrase has been typed and has opened the keystore (`useBatchPurchase.ts`).
 
 Also seen once, not investigated: the Offers results were gone after a visit to Upgrade, and the search had to be run
 again.
+
+### Fixed after the passes: N19, N20, N24
+
+- **N20:** over a limit (or with none set on the card) the reason is said and no passphrase field or button is offered,
+  in the card and in the batch sheet. The sentences are the ones the rules already used; no new copy. In the batch, a
+  piece over the per-purchase limit is marked on its own row before anything is typed (and with no per-purchase limit
+  the sheet says so and offers nothing), instead of being skipped silently when it runs.
+- **N24:** the card and every batch row show "CP … · seller …". A raised offer's card also says what the level it
+  is sold at means (the same sentence the offer sheet already used).
+- **N19:** Upgrade rows show the same line, and it is in the spoken "Select" label.
+
+Checked: `npm run verify`. On the emulator at 1× the Upgrade rows and both over-limit states; at 200 % the card of a
+raised offer over a limit of 10 NCG (note, CP and seller, the refusal and only Back) and, before, the Upgrade rows and
+the batch sheet under its limit. Not seen on the emulator: the per-piece mark inside the batch sheet and the batch over
+its limit at 200 % (the market had nothing under the ceilings by then); both are covered by the Jest tests.

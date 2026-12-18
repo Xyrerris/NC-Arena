@@ -9,10 +9,13 @@
 import { StyleSheet, View } from 'react-native';
 
 import type { MarketListing } from '@/core/common';
+import { limitRefusal } from '@/core/common/purchasePolicy';
+import { useArenaData } from '@/core/data';
 import type { Planet } from '@/core/model';
 import { StatusLine, ThemedButton, ThemedText, space } from '@/core/design-system';
 
-import { shortSeller, type MarketPiece } from './marketUiState';
+import { listingFacts } from '@/core/purchase';
+import type { MarketPiece } from './marketUiState';
 import { toPurchaseCardUi } from './purchaseCardState';
 import { PurchaseTry } from './PurchaseTry';
 import { collectionStrings as words } from './strings';
@@ -23,19 +26,40 @@ export interface PurchaseCardProps {
   piece: MarketPiece;
   listing: MarketListing;
   onBack: () => void;
+  /** Said under the offer: what the level it is sold at means for the piece (a raised offer). */
+  note?: string;
   /** Told once when the chain has confirmed the purchase of this listing. */
   onBought?: (productId: string) => void;
 }
 
-export function PurchaseCard({ planet, piece, listing, onBack, onBought }: PurchaseCardProps) {
+export function PurchaseCard({
+  planet,
+  piece,
+  listing,
+  onBack,
+  note,
+  onBought,
+}: PurchaseCardProps) {
   const check = usePurchaseCheck(planet, listing);
   const ui = toPurchaseCardUi(check, piece);
+  const { purchases } = useArenaData();
+  // Said, and nothing offered, before a passphrase is asked for a purchase that would be refused.
+  const overLimit =
+    check.kind === 'ready' && purchases !== undefined
+      ? limitRefusal(check.listing.price, purchases.getLimit())
+      : null;
 
   return (
     <View style={styles.card} testID="purchase-card">
       <ThemedText variant="bodyMedium" tone="body">
         {piece.label}
       </ThemedText>
+
+      {note === undefined ? null : (
+        <ThemedText variant="bodySmall" tone="muted" testID="purchase-note">
+          {note}
+        </ThemedText>
+      )}
 
       {ui.message === null ? null : (
         <StatusLine
@@ -58,7 +82,7 @@ export function PurchaseCard({ planet, piece, listing, onBack, onBought }: Purch
             </ThemedText>
           )}
           <ThemedText variant="bodySmall" tone="muted">
-            {words.listingSeller(shortSeller(listing.sellerAvatarAddress))}
+            {listingFacts(listing)}
           </ThemedText>
           {ui.offer.countNote === null ? null : (
             <ThemedText variant="bodyMedium" tone="body" testID="purchase-count">
@@ -88,7 +112,13 @@ export function PurchaseCard({ planet, piece, listing, onBack, onBought }: Purch
         </View>
       )}
 
-      {check.kind === 'ready' ? (
+      {overLimit === null ? null : (
+        <StatusLine kind="negative" live testID="purchase-limit">
+          {overLimit.message}
+        </StatusLine>
+      )}
+
+      {check.kind === 'ready' && overLimit === null ? (
         <PurchaseTry
           planet={planet}
           shown={listing}

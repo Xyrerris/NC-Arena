@@ -133,8 +133,6 @@ export const collectionStrings = {
   purchaseBalanceFailed: 'Your balance could not be read.',
   purchaseLeft: (ncg: string) => `Would leave ${ncg} NCG`,
   purchaseShort: (ncg: string) => `${ncg} NCG short of the price`,
-  listingCp: (cp: string) => `CP ${cp}`,
-  listingSeller: (seller: string) => `seller ${seller}`,
 
   offersIntro: (pieces: number, collections: number) =>
     `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} still to find in ` +

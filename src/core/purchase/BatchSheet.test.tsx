@@ -219,28 +219,54 @@ describe('BatchSheet, dry run', () => {
     expect(screen.queryByTestId('batch-try-button')).toBeNull();
   });
 
-  it('refuses before writing anything when no limit is set for a batch', async () => {
+  const nothingIsOffered = () => {
+    expect(screen.queryByTestId('batch-passphrase')).toBeNull();
+    expect(screen.queryByTestId('batch-try-button')).toBeNull();
+    expect(node.calls).toEqual([]);
+    expect(purchaseLog).toBeNull();
+  };
+
+  it('asks for no passphrase when no batch limit is set', async () => {
     batchLimit = null;
     await mount(planOf(A, B));
+
     expect(String(text('batch-limit'))).toContain('No batch limit is set');
-
-    await tryWith(PASSPHRASE);
-    await waitFor(() => expect(screen.getByTestId('batch-refused')).toBeTruthy());
-
-    expect(String(text('batch-refused'))).toContain('Set a limit for a whole batch');
-    expect(purchaseLog).toBeNull();
-    expect(node.calls).toEqual([]);
+    nothingIsOffered();
   });
 
-  it('refuses a batch that costs more than its limit, even when the account could pay', async () => {
+  it('says a batch is over its limit before anything is typed, and offers nothing', async () => {
     batchLimit = 5;
     await mount(planOf(A, B));
 
-    await tryWith(PASSPHRASE);
-    await waitFor(() => expect(screen.getByTestId('batch-refused')).toBeTruthy());
+    expect(String(text('batch-over-limit'))).toContain('more than your batch limit of 5 NCG');
+    nothingIsOffered();
+  });
 
-    expect(String(text('batch-refused'))).toContain('more than your batch limit of 5 NCG');
-    expect(purchaseLog).toBeNull();
+  it('marks a piece over the limit per purchase before anything is typed, and still offers the rest', async () => {
+    limit = 3.5;
+    await mount(planOf(A, B));
+
+    expect(screen.queryByTestId(`batch-skip-${A.productId}`)).toBeNull();
+    expect(String(text(`batch-skip-${B.productId}`))).toBe(
+      words.batchSkipped('This costs more than your limit of 3.5 NCG.'),
+    );
+    expect(screen.getByTestId('batch-try-button')).toBeTruthy();
+  });
+
+  it('asks for no passphrase when no limit per purchase is set', async () => {
+    limit = null;
+    await mount(planOf(A, B));
+
+    expect(String(text('batch-no-limit'))).toContain('Set a limit per purchase');
+    nothingIsOffered();
+  });
+
+  it('offers a batch that costs exactly its limit', async () => {
+    batchLimit = 7;
+    await mount(planOf(A, B));
+
+    expect(screen.queryByTestId('batch-over-limit')).toBeNull();
+    expect(screen.getByTestId('batch-try-button')).toBeTruthy();
   });
 
   it('refuses a batch the balance cannot cover', async () => {

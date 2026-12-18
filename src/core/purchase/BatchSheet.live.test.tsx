@@ -219,6 +219,10 @@ describe('BatchSheet, live', () => {
     purchaseLog = null;
     held = 50;
     batchLimit = 20;
+    await mount();
+  });
+
+  const mount = async (): Promise<void> => {
     await render(
       <BatchSheet
         planet="heimdall"
@@ -228,7 +232,7 @@ describe('BatchSheet, live', () => {
       />,
       { wrapper: wrapper() },
     );
-  });
+  };
 
   afterEach(async () => {
     await cleanup();
@@ -371,11 +375,14 @@ describe('BatchSheet, live', () => {
   });
 
   it('refuses when no limit is set for a batch, even in live mode', async () => {
+    // The sheet is already up with a limit: put it up again without one.
+    await cleanup();
     batchLimit = null;
-    await confirmWith(PASSPHRASE);
-    await waitFor(() => expect(screen.getByTestId('batch-refused')).toBeTruthy());
+    await mount();
 
-    expect(String(text('batch-refused'))).toContain('Set a limit for a whole batch');
+    expect(String(text('batch-limit'))).toContain('No batch limit is set');
+    expect(screen.queryByTestId('batch-buy-button')).toBeNull();
+    expect(screen.queryByTestId('batch-passphrase')).toBeNull();
     expect(staged).toEqual([]);
   });
 

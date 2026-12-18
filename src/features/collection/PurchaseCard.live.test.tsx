@@ -231,6 +231,27 @@ describe('PurchaseCard, live', () => {
     await press('purchase-confirm-button');
   };
 
+  it('says what the level it is sold at means, when the offer gives a note', async () => {
+    await cleanup();
+    await render(
+      <Sheet testID="sheet" title="Before buying" onClose={() => {}} close={{ label: 'Close' }}>
+        <PurchaseCard
+          planet="heimdall"
+          piece={piece}
+          listing={listing}
+          onBack={() => {}}
+          note="Bought at this level; raising it to +2 later costs nothing."
+        />
+      </Sheet>,
+      { wrapper: wrapper() },
+    );
+    await waitFor(() => expect(screen.getByTestId('purchase-note')).toBeTruthy());
+
+    expect(text('purchase-note')).toBe(
+      'Bought at this level; raising it to +2 later costs nothing.',
+    );
+  });
+
   it('shows a button that carries the price, says the purchase is real, and pays nothing by itself', async () => {
     expect(screen.queryByTestId('purchase-try-button')).toBeNull();
     expect(text('purchase-dry-note')).toContain('spends NCG');

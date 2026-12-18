@@ -20,6 +20,8 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
+import { checkBatch } from '@/core/common/purchaseBatch';
+import { limitRefusal } from '@/core/common/purchasePolicy';
 import type { Planet } from '@/core/model';
 import {
   Sheet,
@@ -95,7 +97,18 @@ export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchS
   const rows = state.kind === 'running' || state.kind === 'finished' ? state.rows : null;
   const busy = state.kind === 'preparing' || state.kind === 'running';
   const canRun = plan.items.length > 0 && !busy && state.kind !== 'finished';
-  const offered = canRun && batch.hasKeystore;
+  // The batch limit is known before anything is typed; the balance is read only when it runs.
+  const refusal = checkBatch({
+    items: plan.items,
+    batchLimitNcg: batch.batchLimit,
+    balanceNcg: null,
+  });
+  const overLimit = refusal?.code === 'OVER_BATCH_LIMIT' ? refusal : null;
+  // Each piece is also held to the limit per purchase: with none, the first piece stops the batch;
+  // a piece over it is skipped. Both are known before anything is typed.
+  const noLimit = plan.items.length > 0 && batch.limit === null ? limitRefusal(0, null) : null;
+  const blocked = overLimit !== null || refusal?.code === 'NO_BATCH_LIMIT' || noLimit !== null;
+  const offered = canRun && batch.hasKeystore && !blocked;
 
   const use = (): void => {
     const typed = passphrase;
@@ -183,18 +196,30 @@ export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchS
             {totalLine(plan)}
           </ThemedText>
           {fontScale >= STACK_FONT_SCALE ? barLines : null}
-          <StatusLine
-            kind={batch.batchLimit === null ? 'negative' : 'neutral'}
-            testID="batch-limit"
-          >
+          <StatusLine kind={blocked ? 'negative' : 'neutral'} testID="batch-limit">
             {limitLine(batch.batchLimit)}
           </StatusLine>
+          {overLimit === null ? null : (
+            <StatusLine kind="negative" live testID="batch-over-limit">
+              {overLimit.message}
+            </StatusLine>
+          )}
+          {noLimit === null ? null : (
+            <StatusLine kind="negative" live testID="batch-no-limit">
+              {noLimit.message}
+            </StatusLine>
+          )}
           <ThemedText variant="bodySmall" tone="muted">
             {words.batchOrder}
           </ThemedText>
           <View>
             {batchLines(plan).map((line, index) => {
               const shown = rowText(rows?.[index]);
+              const piece = plan.items[index];
+              const skipped =
+                rows === null && piece !== undefined && batch.limit !== null
+                  ? limitRefusal(piece.shown.price, batch.limit)
+                  : null;
               return (
                 <View
                   key={line.key}
@@ -204,6 +229,14 @@ export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchS
                   <ThemedText variant="bodyMedium" tone="primary">
                     {line.text}
                   </ThemedText>
+                  <ThemedText variant="bodySmall" tone="muted">
+                    {line.facts}
+                  </ThemedText>
+                  {skipped === null ? null : (
+                    <StatusLine kind="negative" testID={`batch-skip-${line.key}`}>
+                      {words.batchSkipped(skipped.message)}
+                    </StatusLine>
+                  )}
                   {rows === null ? null : (
                     <StatusLine kind={lineKind(shown.tone)} live testID={`batch-row-${line.key}`}>
                       {shown.text}

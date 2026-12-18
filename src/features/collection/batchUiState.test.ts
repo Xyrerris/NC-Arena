@@ -69,7 +69,8 @@ describe('batchPlan', () => {
     expect(plan.excluded).toBe(0);
     expect(plan.total).toBe(12);
     expect(totalLine(plan)).toBe('3 pieces · 12 NCG in all');
-    expect(batchLines(plan)[0]).toEqual({ key: 'a', text: 'Long Sword +0 · 3 NCG' });
+    expect(batchLines(plan)[0]).toMatchObject({ key: 'a', text: 'Long Sword +0 · 3 NCG' });
+    expect(batchLines(plan)[0]?.facts).toContain('seller 0x');
   });
 
   it('leaves out an offer that is not single equipment, whole, and counts it', () => {

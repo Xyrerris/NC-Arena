@@ -72,6 +72,8 @@ export interface BatchPurchase {
   readonly hasKeystore: boolean;
   /** The ceiling on the whole batch, or null when none is set. */
   readonly batchLimit: number | null;
+  /** The ceiling on one purchase, or null when none is set. */
+  readonly limit: number | null;
   readonly onRun: (passphrase: string) => void;
 }
 
@@ -352,6 +354,7 @@ export const useBatchPurchase = (
     mode,
     hasKeystore: keystore?.get() != null,
     batchLimit: purchases?.getBatchLimit() ?? null,
+    limit: purchases?.getLimit() ?? null,
     onRun,
   };
 };

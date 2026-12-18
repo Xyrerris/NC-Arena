@@ -8,7 +8,7 @@ import type { BaseExpByItem, EquipmentCatalog, ScoredMaterial } from '@/core/col
 import type { MarketListing } from '@/core/common';
 import type { BatchItem } from '@/core/common/purchaseBatch';
 import { toPurchaseOffer } from '@/core/common/purchasePolicy';
-import { formatNcg, planOf, type BatchPlan } from '@/core/purchase';
+import { formatNcg, planOf, type BatchPlan, listingFacts } from '@/core/purchase';
 
 import { upgradeStrings as words } from './strings';
 
@@ -56,6 +56,7 @@ export interface MaterialRowUi {
   readonly price: string;
   readonly detail: string;
   readonly band: string;
+  readonly facts: string;
   readonly a11y: string;
 }
 
@@ -68,6 +69,7 @@ export const toMaterialRow = (scored: ScoredMaterial, catalog: EquipmentCatalog)
     price: words.price(formatNcg(listing.price)),
     detail: words.detail(formatNcg(scored.r), formatNcg(scored.ng), formatNcg(scored.exp / 1e9)),
     band: scored.band === 'optimum' ? words.bandOptimum : words.bandWithin,
+    facts: listingFacts(listing),
     a11y: words.rowA11y(label, formatNcg(listing.price)),
   };
 };

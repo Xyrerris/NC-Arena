@@ -1130,25 +1130,33 @@ describe('CollectionScreen', () => {
           expect(purchaseLog).toBeNull();
         });
 
-        it('refuses without a limit, with the reason, before the node is asked or anything written', async () => {
-          await open({ limit: null });
-
-          await tryWith(PASSPHRASE);
-          await waitFor(() => expect(screen.getByTestId('purchase-attempt-done')).toBeTruthy());
-
-          expect(String(text('purchase-attempt-done'))).toContain('Set a limit per purchase');
+        const nothingIsOffered = () => {
+          expect(screen.queryByTestId('purchase-passphrase')).toBeNull();
+          expect(screen.queryByTestId('purchase-try-button')).toBeNull();
+          expect(screen.getByTestId('purchase-back')).toBeTruthy();
           expect(node.calls).toEqual([]);
           expect(purchaseLog).toBeNull();
+        };
+
+        it('says there is no limit, and asks for no passphrase', async () => {
+          await open({ limit: null });
+
+          expect(String(text('purchase-limit'))).toContain('Set a limit per purchase');
+          nothingIsOffered();
         });
 
-        it('refuses a price above the limit', async () => {
+        it('says a price is above the limit before anything is typed', async () => {
           await open({ limit: 2 });
 
-          await tryWith(PASSPHRASE);
-          await waitFor(() => expect(screen.getByTestId('purchase-attempt-done')).toBeTruthy());
+          expect(String(text('purchase-limit'))).toContain('more than your limit of 2 NCG');
+          nothingIsOffered();
+        });
 
-          expect(String(text('purchase-attempt-done'))).toContain('more than your limit of 2 NCG');
-          expect(node.calls).toEqual([]);
+        it('offers a price equal to the limit', async () => {
+          await open({ limit: 3 });
+
+          expect(screen.queryByTestId('purchase-limit')).toBeNull();
+          expect(screen.getByTestId('purchase-try-button')).toBeTruthy();
         });
 
         it('opens a keystore of another account and then refuses it, saying so', async () => {
