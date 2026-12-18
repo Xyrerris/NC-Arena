@@ -151,7 +151,7 @@ function Syncing() {
     >
       <ThemedText
         variant="bodySmall"
-        tone="accent"
+        tone="muted"
         accessibilityLiveRegion="polite"
         testID="roster-sync-status"
       >

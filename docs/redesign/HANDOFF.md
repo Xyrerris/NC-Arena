@@ -48,8 +48,8 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 
 ## What comes next
 
-The owner's decisions listed in `CHECKPOINT_10.md` ("Needs the owner's decision"), (R1 to R4 are done since; R3/R4 differ from the mockups on purpose) and
-N1–N24 from the evaluation. Fable 5.2 ran it on 2026-12-17 in three passes (7/10 overall), the second on filled Offers and
+Nothing is waiting on the owner: every decision in `CHECKPOINT_10.md` is made and every finding N1–N24, R1–R4, R8 and W8 is
+fixed or closed with its reason (R3, R4 and N6 differ from the approved mockups on purpose). Fable 5.2 ran it on 2026-12-17 in three passes (7/10 overall), the second on filled Offers and
 Upgrade results, the planner and the purchase sheets. The third pass saw the dry runs, single and batch. N19, N20 and N24 are fixed since. The list below is as of 2026-12-15.
 
 ### As of 2026-12-15

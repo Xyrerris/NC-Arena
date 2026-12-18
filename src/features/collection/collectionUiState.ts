@@ -366,7 +366,7 @@ export const inventoryNote = (
     case 'idle':
       return null;
     case 'running':
-      return { text: words.inventoryReading, tone: 'accent' };
+      return { text: words.inventoryReading, tone: 'subtle' };
     case 'ready':
       return {
         text: words.inventoryUpdated(timeSince(read.inventory.readAt, now)),

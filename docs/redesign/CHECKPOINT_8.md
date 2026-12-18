@@ -319,7 +319,7 @@ does not clear the app's state), the physical device.
 The first screen pushed over the sections.
 
 - Bar with back and a quiet "Edit"; rank, Cinzel name, identity and CP in the content; underlined tabs; hairline rows.
-  The exact CP stops growing at 1.5× (`HERO_MAX_SCALE`, CHECKPOINT_7 Q1 A).
+  The exact CP stops growing at 1.5× (`HERO_MAX_SCALE`, CHECKPOINT_7 Q1 A). _Reversed 2026-12-18 (N6, `CHECKPOINT_10.md`): the hero is the rounded value, the cap is gone._
 - New in the design system, with catalogue samples and tests: `PushedScreen` / `PushedScroll`, `StatLine`,
   `CompareLine`, `CountStepper`. `AppBar` gained `trailing` and `back.testID`, and has no line under it when it has no
   title. The old `StatRow`, `CompareBar`, `SegmentedTabs` and `RecordBadge` stay, used only by the catalogue and tests.

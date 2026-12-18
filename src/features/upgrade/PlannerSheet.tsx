@@ -140,7 +140,7 @@ export function PlannerSheet({
   return (
     <Sheet title={words.plannerTitle} onClose={onClose} testID="planner-sheet" {...ending}>
       {bag.status === 'idle' || bag.status === 'loading' ? (
-        <StatusLine kind="accent" live testID="planner-loading">
+        <StatusLine live testID="planner-loading">
           {words.plannerReading}
         </StatusLine>
       ) : bag.status === 'no-avatar' ? (

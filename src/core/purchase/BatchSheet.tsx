@@ -76,7 +76,7 @@ const lineKind = (tone: Tone): 'neutral' | 'accent' | 'negative' =>
 const rowText = (row: BatchRowState | undefined, live: boolean): { text: string; tone: Tone } => {
   switch (row?.kind) {
     case 'working':
-      return { text: live ? words.batchRowWorking : words.batchRowWorkingDry, tone: 'accent' };
+      return { text: live ? words.batchRowWorking : words.batchRowWorkingDry, tone: 'subtle' };
     case 'done':
       return describeStep(row.outcome);
     case 'not-attempted':

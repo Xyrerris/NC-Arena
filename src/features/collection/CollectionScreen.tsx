@@ -228,7 +228,7 @@ function CollectionHeader({
     <View>
       <View style={styles.status}>
         {sampleData ? (
-          <Notice text={words.sampleNote} tone="accent" testID="collection-sample-note" />
+          <Notice text={words.sampleNote} tone="warning" testID="collection-sample-note" />
         ) : null}
 
         <Progress header={header} />
@@ -296,7 +296,7 @@ function Progress({ header }: { header: CollectionHeaderUi }) {
 function RefreshLine({ refresh, onRetry }: { refresh: RefreshUi; onRetry: () => void }) {
   if (refresh.kind === 'idle') return null;
   if (refresh.kind === 'running') {
-    return <Notice text={words.reading} tone="accent" live testID="collection-refreshing" />;
+    return <Notice text={words.reading} live testID="collection-refreshing" />;
   }
   if (refresh.kind === 'noState') {
     return <Notice text={words.noState} testID="collection-no-state" />;

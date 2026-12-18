@@ -94,9 +94,7 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 
 ### Needs the owner's decision
 
-| Item                                                                      | From  |
-| ------------------------------------------------------------------------- | ----- |
-| N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable |
+None left: every row has been decided or done (below).
 
 ADR-0033 and ADR-0038 are amended and ADR-0051 is written: that part of the "ADR notes owed" item is done.
 
@@ -341,7 +339,7 @@ Checked: `npm run verify`. Not looked at on the emulator.
 - **N3:** a collection row has fewer text styles: the status, the owned summary and each item's state are all small
   body text, so "Missing" no longer outweighs the figures. The second button is the logged deviation and is kept.
 
-Not changed, and why: **N2** (caveat tones) is a rule, not a defect: red is for what is wrong and blocks, green for done,
+Not changed at that point, and why (both were taken up afterwards, below): **N2** (caveat tones) is a rule, not a defect: red is for what is wrong and blocks, green for done,
 muted for information; N7 removed the one red that broke it, and no other line was found to break it. **N6** (rounded CP
 large in the roster, exact large in the detail) is the pair CHECKPOINT_7 Q1 chose, with the legend to explain it.
 
@@ -421,3 +419,37 @@ Not seen: the dark theme, 200 %.
 
 Not seen on the emulator: the unknown outcome (a real send that gets no answer cannot be produced on purpose) and the
 picker's failure (it needs a failing read). Both are covered by tests.
+
+### Fixed after that: N2, N6 (the owner reopened both)
+
+- **N2, the tone rule**, written in `Notice.tsx` and `StatusLine.tsx` and applied: **negative** (red, alert glyph) is what
+  went wrong, what blocks, or what cannot be undone (real money, a secret shown once); **warning** (ochre, same
+  glyph) is a caveat or a partial result that still stands (not validated on `raised` surfaces, Checkpoint 5);
+  **accent** (green, the `success` tone) is what went right, once; **muted** is the rest, information and progress
+  included. `info` (blue) stays unused, a departure from Checkpoint 5 (which gives it to neutral notices): a neutral notice is muted. `StatusLine` gained the `warning` kind, with a test.
+- **Applied, line by line** (every `Notice`, `StatusLine` and direct tone in `src`, read without a cut):
+  - read too, and already in line: the tones chosen in code (`purchaseAttemptState.ts`, `batchState.ts`,
+    `plannerUiState.ts`, `collectionUiState.ts`): the single card's working and waiting lines were already grey, a
+    done thing green, a refusal, a failure and an unknown outcome red, the planner's shortfall red.
+  - now `warning`: the sample-data note (was green), "Your inventory is not read…" (was red), and the two "N pieces
+    could not be read" lines of Offers and Upgrade, which keep the rest of the read.
+  - now muted, **beyond the caveat lines**: every progress or information line that was green. Collection refresh, the
+    inventory "reading", Offers and Upgrade read status, the market sheet's and the planner's "reading", the purchase
+    card's "checking", a batch row while it works, the roster's "syncing", Upgrade's "left out at +0" and the
+    market sheet's "needs N". Eleven lines in all went from green to grey, so a running read now looks like static
+    text.
+  - kept: red for real failures, blocks and the irreversible (the secrets warning, real purchases on, the two confirm
+    warnings, limits, wrong passphrase); green for a done thing (keystore saved, a scan applied, the backup note, the
+    avatar note) and for selection and links.
+- **N6, one figure, one hierarchy:** the detail screen's combat power is the rounded value large and the exact value
+  small beside it (under it when it does not fit), as on the ladder's viewer row. This is the "B" option of
+  Checkpoint 7 Q1, instead of the drawn "A", and it **reverses that decision** (the note is added in
+  `CHECKPOINT_7.md` and `CHECKPOINT_8.md`). The exact value wraps, so the cap (`HERO_MAX_SCALE`) is gone. The cost, as
+  Q1 said: the hero is a rounded number, and it now reads rounded then exact, directly above the legend of the stat
+  rows ("exact value left · rounded value right"), which describe the rows below, not the hero.
+
+Checked: `npm run verify`; on the emulator the detail screen at 1× and at 360 dp / 2×, for Valkros (3,08 M) and for the
+widest value on this device, Xyrerris (12.345,68 M over 12.345.678.901): both whole, the exact one under the rounded.
+Not seen: the tone changes on
+screen, except the ochre caveat seen earlier. Found on the way, not fixed: at 360 dp / 2× the stat label "CRIT" breaks
+into "CRI" and "T".

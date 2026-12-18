@@ -69,7 +69,7 @@ round first.** Provisional scores: Visual 7.5 · UX 7 · Consistency 6.5 · Usab
 
 ## 7. Questions for you (you decide; your answer overrides the advisor)
 
-**Q1 — Detail hero at 2×.** The exact CP (2,911,004,802) in the hero is 343 dp wide at 2×, in a 348 dp gutter that starts 18 dp from the edge: it overruns the 360 dp screen by about 1 dp.
+**Q1 — Detail hero at 2×.** (Reversed 2026-12-18, `CHECKPOINT_10.md`: the owner took up N6 and the detail hero became option B, the rounded value large with the exact one small beside it; the cap is gone.) The exact CP (2,911,004,802) in the hero is 343 dp wide at 2×, in a 348 dp gutter that starts 18 dp from the edge: it overruns the 360 dp screen by about 1 dp.
 
 - **A (drawn, recommended): cap.** The hero numeral stops growing at 1.5× on the detail screen only (maxFontSizeMultiplier 1.5), exact CP on one line. Cost: one number does not follow the largest accessibility sizes.
 - **B: no cap, rounded value as the hero.** As the roster's viewer card does: 2.91B large, the exact CP in mono below it and free to wrap. Cost: the hero becomes a rounded number, a change of visual hierarchy on the detail screen.

@@ -19,7 +19,6 @@ import {
   CountStepper,
   EmptyState,
   ErrorState,
-  HERO_MAX_SCALE,
   LoadingState,
   Notice,
   PushedScreen,
@@ -211,18 +210,21 @@ function DetailHeader({ header }: { header: PlayerHeaderUi }) {
         <ThemedText variant="labelSmall" tone="muted">
           {playerStrings.combatPowerAbbr}
         </ThemedText>
+        {/* The rounded figure large and the exact one small beside it, as on the ladder's viewer row
+            (N6): one figure, one hierarchy. The exact value wraps under it when it must, so it is
+            never capped. */}
         <ThemedText
           variant="numericHero"
           tone="accent"
-          // The one capped numeral: uncapped it runs off a 360 dp screen at 2× (CP7, Q1).
-          maxFontSizeMultiplier={HERO_MAX_SCALE}
-          style={styles.powerExact}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={styles.powerHero}
           testID="player-power"
         >
-          {header.combatPowerExact}
-        </ThemedText>
-        <ThemedText variant="bodyCaption" tone="muted">
           {header.combatPowerShort}
+        </ThemedText>
+        <ThemedText variant="numericSmall" tone="muted" testID="player-power-exact">
+          {header.combatPowerExact}
         </ThemedText>
       </View>
     </View>
@@ -393,7 +395,7 @@ const styles = StyleSheet.create({
     rowGap: space[2],
     paddingTop: space[10],
   },
-  powerExact: { flexShrink: 1 },
+  powerHero: { flexShrink: 1 },
   tabs: { paddingTop: space[8] },
   caption: { paddingTop: space[12], paddingHorizontal: layout.screenGutter },
   noAvatar: { paddingTop: space[22], paddingHorizontal: layout.screenGutter, gap: space[6] },

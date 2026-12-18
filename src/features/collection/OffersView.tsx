@@ -218,7 +218,7 @@ export function OffersView({
             {words.offersIntro(targets.length, offerCollections.length)}
           </ThemedText>
           {holdings === null ? (
-            <Notice text={words.offersNoInventory} tone="negative" testID="offers-no-inventory" />
+            <Notice text={words.offersNoInventory} tone="warning" testID="offers-no-inventory" />
           ) : null}
           {toRaise === 0 ? null : (
             // Prose, not an action or a state: neutral, as green is kept for the filled action and the selected tab (R4).
@@ -259,9 +259,7 @@ export function OffersView({
               testID="offers-progress"
             />
           ) : null}
-          {status === null ? null : (
-            <Notice text={status} tone="accent" live testID="offers-status" />
-          )}
+          {status === null ? null : <Notice text={status} live testID="offers-status" />}
           {allRows.length === 0 ? null : (
             <View style={styles.chips}>
               <FilterChip
@@ -335,7 +333,7 @@ export function OffersView({
           {offers.failed > 0 && offers.phase !== 'running' ? (
             <Notice
               text={words.offersFailed(offers.failed)}
-              tone="negative"
+              tone="warning"
               testID="offers-failed"
               action={{
                 label: words.offersRetryFailed,

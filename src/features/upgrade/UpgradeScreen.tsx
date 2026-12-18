@@ -324,13 +324,11 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
         {market.phase === 'running' && market.total > 0 ? (
           <Meter fraction={market.done / market.total} accessibilityLabel={words.progressA11y} />
         ) : null}
-        {status === null ? null : (
-          <Notice text={status} tone="accent" live testID="upgrade-status" />
-        )}
+        {status === null ? null : <Notice text={status} live testID="upgrade-status" />}
         {market.failed > 0 && market.phase !== 'running' ? (
           <Notice
             text={words.failed(market.failed)}
-            tone="negative"
+            tone="warning"
             testID="upgrade-failed"
             action={{
               label: words.retryFailed,
@@ -468,11 +466,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
             <Notice text={words.overCeiling(ranking.over)} testID="upgrade-over" />
           )}
           {ranking.leftOutAtZero === 0 ? null : (
-            <Notice
-              text={words.leftOutAtZero(ranking.leftOutAtZero)}
-              tone="accent"
-              testID="upgrade-left-out"
-            />
+            <Notice text={words.leftOutAtZero(ranking.leftOutAtZero)} testID="upgrade-left-out" />
           )}
           <View style={styles.actions}>
             <ThemedButton

@@ -66,7 +66,7 @@ export function PurchaseCard({
 
       {ui.message === null ? null : (
         <StatusLine
-          kind={ui.status === 'checking' ? 'accent' : 'negative'}
+          kind={ui.status === 'checking' ? 'neutral' : 'negative'}
           live
           testID={`purchase-${ui.status}`}
         >

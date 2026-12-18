@@ -1,6 +1,11 @@
 /**
- * A line a screen says about itself: what is being read, what failed, what was left out. A
- * failure or a caveat (`warning`) carries an icon as well as its colour, and an action, where there is one, is quiet text
+ * A line a screen says about itself: what is being read, what failed, what was left out.
+ * The tone rule (N2), for every line a screen says: **negative** (red, with the alert glyph) is what went wrong, what
+ * blocks the person, or what cannot be undone (real money, a secret shown once); **warning** (ochre, with the same
+ * glyph) is a caveat or a partial result on what is shown, which still stands (`warning` is not validated on `raised`
+ * surfaces, CHECKPOINT_5); **accent** (green, `success`) is what went right, once; **muted** is everything else,
+ * information and progress included. `info` (blue) is unused: a neutral notice is muted.
+ * A failure or a caveat (`warning`) carries an icon as well as its colour, and an action, where there is one, is quiet text
  * beside it (under it, when they do not fit).
  */
 

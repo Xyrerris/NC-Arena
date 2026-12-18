@@ -319,9 +319,13 @@ describe('PlayerDetailScreen', () => {
     });
   });
 
-  it('caps the hero numeral, and nothing else in the header', async () => {
+  it('shows the rounded combat power large and the exact one small, as the ladder does', async () => {
     await renderDetail();
-    expect(screen.getByTestId('player-power').props.maxFontSizeMultiplier).toBe(1.5);
+    const hero = screen.getByTestId('player-power');
+    expect(hero.props.numberOfLines).toBe(1);
+    // Nothing in the header is capped: the exact figure wraps, so it needs no cap.
+    expect(hero.props.maxFontSizeMultiplier).toBeUndefined();
+    expect(screen.getByTestId('player-power-exact')).toBeTruthy();
     expect(screen.getByTestId('player-rank').props.maxFontSizeMultiplier).toBeUndefined();
   });
 

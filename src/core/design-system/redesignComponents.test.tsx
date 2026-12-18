@@ -808,6 +808,17 @@ describe('SelectableRow', () => {
   });
 });
 
+describe('StatusLine', () => {
+  it('carries the alert glyph for a failure and for a caveat, and none for the rest', async () => {
+    const view = await render(<StatusLine kind="accent">Done</StatusLine>);
+    expect(glyphCount()).toBe(0);
+    await view.rerender(<StatusLine kind="warning">Careful</StatusLine>);
+    expect(glyphCount()).toBe(1);
+    await view.rerender(<StatusLine kind="negative">Failed</StatusLine>);
+    expect(glyphCount()).toBe(1);
+  });
+});
+
 describe('Notice', () => {
   it('carries an icon only when it says something failed or gives a caveat', async () => {
     const view = await render(<Notice text="Reading" tone="accent" />);

@@ -142,7 +142,7 @@ export function MarketSheet({ collection, catalog, others, planet, onClose }: Ma
                 {selected.label}
               </ThemedText>
               {selected.count > 1 ? (
-                <ThemedText variant="bodySmall" tone="accent" testID="market-needs">
+                <ThemedText variant="bodySmall" tone="muted" testID="market-needs">
                   {words.marketNeeds(selected.count)}
                 </ThemedText>
               ) : null}
@@ -190,7 +190,7 @@ function PieceBody({
       return <StatusLine testID="market-waiting">{words.marketWaiting}</StatusLine>;
     case 'scanning':
       return (
-        <StatusLine kind="accent" live testID="market-reading">
+        <StatusLine live testID="market-reading">
           {words.marketReading(statFormatter.exact(state.scanned))}
         </StatusLine>
       );

@@ -1,6 +1,10 @@
 /**
- * One line of result under a control: neutral, accent for what went right, negative with an icon
- * for what went wrong (a colour alone is never the signal).
+ * One line of result under a control. The tone rule (N2), for every line a screen says: **negative** (red, with the alert glyph) is what went wrong, what
+ * blocks the person, or what cannot be undone (real money, a secret shown once); **warning** (ochre, with the same
+ * glyph) is a caveat or a partial result on what is shown, which still stands (`warning` is not validated on `raised`
+ * surfaces, CHECKPOINT_5); **accent** (green, `success`) is what went right, once; **muted** is everything else,
+ * information and progress included. `info` (blue) is unused: a neutral notice is muted.
+ * A colour alone is never the signal: negative and warning carry an icon.
  */
 
 import { StyleSheet, View } from 'react-native';
@@ -10,7 +14,7 @@ import { ThemedText } from './ThemedText';
 import { space } from './tokens';
 
 export interface StatusLineProps {
-  kind?: 'neutral' | 'accent' | 'negative';
+  kind?: 'neutral' | 'accent' | 'warning' | 'negative';
   children: string;
   /** Announced when it changes: for a result that arrives after a press. */
   live?: boolean;
@@ -39,10 +43,10 @@ export function StatusLine({
       {children}
     </ThemedText>
   );
-  if (kind !== 'negative') return text;
+  if (kind !== 'negative' && kind !== 'warning') return text;
   return (
     <View style={styles.row}>
-      <Icon name="alert" tone="negative" size={ICON} />
+      <Icon name="alert" tone={kind} size={ICON} />
       {text}
     </View>
   );
