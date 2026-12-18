@@ -5,6 +5,7 @@
 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { AppBar } from './AppBar';
@@ -44,6 +45,7 @@ import { Toast, TOAST_DURATION_MS } from './Toast';
 import { layout } from './tokens';
 import { UnderlineTabs } from './UnderlineTabs';
 import { ThemeOverrideProvider } from './useTheme';
+import { useToast } from './useToast';
 
 const flatten = (style: unknown): Record<string, unknown> =>
   Object.assign({}, ...[style].flat(Infinity).filter(Boolean)) as Record<string, unknown>;
@@ -533,6 +535,33 @@ describe('Toast', () => {
     await act(async () => jest.advanceTimersByTime(1000));
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useToast', () => {
+  afterEach(() => jest.useRealTimers());
+
+  function Screen() {
+    const toast = useToast('t');
+    return (
+      <View>
+        <Pressable onPress={() => toast.show('Read 3 of 3 items.')} testID="go" />
+        {toast.host}
+      </View>
+    );
+  }
+
+  it('shows what it is told, pinned to the bottom, and takes it away after four seconds', async () => {
+    jest.useFakeTimers();
+    await render(<Screen />);
+    expect(screen.queryByTestId('t')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('go'));
+    expect(screen.getByText('Read 3 of 3 items.')).toBeTruthy();
+    expect(flatten(screen.getByTestId('t').parent?.props.style).position).toBe('absolute');
+
+    await act(async () => jest.advanceTimersByTime(TOAST_DURATION_MS));
+    expect(screen.queryByTestId('t')).toBeNull();
   });
 });
 

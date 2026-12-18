@@ -668,7 +668,9 @@ describe('CollectionScreen', () => {
         expect(screen.getByText('Long Sword +0 · Normal · needs 2')).toBeTruthy();
         // The armor has nothing on sale: no offer, and the line says so.
         expect(screen.queryByText(/Plate Armor/)).toBeNull();
-        expect(text('offers-status')).toBe(words.offersDone(1, 1));
+        expect(screen.getByTestId('offers-toast')).toBeTruthy();
+        expect(screen.getByText(words.offersDone(1, 1))).toBeTruthy();
+        expect(screen.queryByTestId('offers-status')).toBeNull();
       });
 
       it('shows a progress bar while the market is read, and takes it away at the end', async () => {

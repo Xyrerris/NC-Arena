@@ -9,7 +9,7 @@
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useMemo, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type {
@@ -30,6 +30,7 @@ import {
   ThemedText,
   layout,
   space,
+  useToast,
 } from '@/core/design-system';
 import type { Planet } from '@/core/model';
 import { BatchSheet } from '@/core/purchase/BatchSheet';
@@ -190,13 +191,21 @@ export function OffersView({
           balance,
         );
 
-  const status = offersStatus({
+  const told = offersStatus({
     phase: offers.phase,
     total: offers.total,
     done: offers.done,
     offers: offers.result.offers.length,
     withoutOffer: offers.result.withoutOffer.length,
   });
+  // A finished read is told once, as a toast; while it runs, or when it stopped, the line stays.
+  const toast = useToast('offers-toast');
+  const phase = offers.phase;
+  const { show } = toast;
+  useEffect(() => {
+    if (phase === 'done' && told !== null) show(told);
+  }, [phase, told, show]);
+  const status = phase === 'done' ? null : told;
 
   const nothingToFind = targets.length === 0 && unsearchable === 0 && toRaise === 0;
 
@@ -404,6 +413,7 @@ export function OffersView({
             />
           </View>
         ) : null}
+        {toast.host}
       </View>
       {summary === null ? null : (
         <SelectionBar

@@ -14,7 +14,7 @@
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -44,6 +44,7 @@ import {
   layout,
   space,
   useTheme,
+  useToast,
 } from '@/core/design-system';
 import type { Planet } from '@/core/model';
 import { formatNcg, type BatchPlan } from '@/core/purchase';
@@ -262,7 +263,14 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
     });
   };
 
-  const status = readingStatus(market.phase, market.done, market.total);
+  // A finished read is told once, as a toast; while it runs, or when it stopped, the line stays.
+  const toast = useToast('upgrade-toast');
+  const phase = market.phase;
+  const { show } = toast;
+  useEffect(() => {
+    if (phase === 'done') show(readingStatus(phase, market.done, market.total) ?? '');
+  }, [phase, market.done, market.total, show]);
+  const status = phase === 'done' ? null : readingStatus(phase, market.done, market.total);
   // A read exists from the moment it starts: rows arrive while it runs, and so do their filters.
   const read = market.phase !== 'idle';
   const ownThresholds = Object.keys(ceilings).length + Object.keys(optimums).length > 0;
@@ -561,6 +569,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
               />
             </View>
           ) : null}
+          {toast.host}
         </View>
         {chosen.length === 0 ? null : (
           <SelectionBar

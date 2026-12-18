@@ -51,6 +51,7 @@ export { ThemedButton, type ThemedButtonProps, type ThemedButtonVariant } from '
 export { ThemedText, type ThemedTextProps } from './ThemedText';
 export { type ThemeTone } from './themeTone';
 export { Toast, type ToastProps } from './Toast';
+export { useToast } from './useToast';
 
 export { layout, radius, space, type Radius, type Space } from './tokens';
 export {

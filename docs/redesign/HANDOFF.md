@@ -48,7 +48,7 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 
 ## What comes next
 
-The owner's decisions listed in `CHECKPOINT_10.md` ("Needs the owner's decision"), first R1 (toasts), then R3/R4 and
+The owner's decisions listed in `CHECKPOINT_10.md` ("Needs the owner's decision"), R3/R4 (R1, toasts, is placed for the market reads) and
 N1–N24 from the evaluation. Fable 5.2 ran it on 2026-12-17 in three passes (7/10 overall), the second on filled Offers and
 Upgrade results, the planner and the purchase sheets. The third pass saw the dry runs, single and batch. N19, N20 and N24 are fixed since. The list below is as of 2026-12-15.
 

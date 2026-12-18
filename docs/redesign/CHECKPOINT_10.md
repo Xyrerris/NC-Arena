@@ -17,7 +17,7 @@ checkpoint reviews and reports; it changes no code. The map is [HANDOFF.md](HAND
 | 8   | Component library           | `src/core/design-system`, shown in the Catalogue                                               |
 | 9   | Mockups                     | `mockups/screens.html`, [CHECKPOINT_6.md](CHECKPOINT_6.md), [CHECKPOINT_7.md](CHECKPOINT_7.md) |
 | 10  | Before / after              | [CHECKPOINT_9.md](CHECKPOINT_9.md), a table (owner: no images)                                 |
-| 11  | Implementation              | CHECKPOINT_8.md. **One approved item is not in the app (R1)**; R2 is a fallback-only gap       |
+| 11  | Implementation              | CHECKPOINT_8.md. R1 (toasts) is placed since; R2 is a fallback-only gap                        |
 | 12  | Files modified              | [CHECKPOINT_10_FILES.md](CHECKPOINT_10_FILES.md)                                               |
 | 13  | Components created          | Below                                                                                          |
 | 14  | Test report                 | CHECKPOINT_9.md, "Test report"                                                                 |
@@ -34,7 +34,7 @@ checkpoint reviews and reports; it changes no code. The map is [HANDOFF.md](HAND
 - **Features (7):** `YouAccountRow`, `YouWalletRows`, `YouPlayerRow`, `YouAvatarRow`, `YouBackupRow`, `ViewerRow`,
   `ListingRow`.
 - **Routes (4):** `src/app/you/index.tsx`, `avatar.tsx`, `wallet.tsx`, `backup.tsx`.
-- **Built and used only by the Catalogue:** `Toast` (R1) and `InsetGroup`.
+- **Built and used only by the Catalogue:** `InsetGroup` (`Toast` was too until R1 was placed, in the two market reads).
 
 ## What was looked at for this review
 
@@ -86,8 +86,7 @@ principle of §16 is met there.
 
 **Verdict.** The redesign meets its aim on the shell, the roster, the detail, the form and the hub; Collection is the
 weakest screen (R3–R5). R3 and R4 are drawn that way in the approved mockups (`screens.html`, the header notices and
-the Offers figure), so they are choices to reopen, not build errors. It should not be called complete while R1 is open:
-it needs either the work or the owner's decision to drop it. It has not run on a physical phone.
+the Offers figure), so they are choices to reopen, not build errors. R1 is placed for the two market reads (see "Fixed after that: R1"). It has not run on a physical phone.
 
 ## Open items, all of them
 
@@ -97,7 +96,6 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 
 | Item                                                                      | From        |
 | ------------------------------------------------------------------------- | ----------- |
-| R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
 | N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable       |
@@ -349,3 +347,17 @@ the Upgrade idle text, the glyphs at 200 %.
   the ceilings), so it was not seen there.
 
 Checked: `npm run verify`.
+
+### Fixed after that: R1
+
+- **R1:** the `Toast` is placed. `useToast` (design system) gives a screen a `show(message)` and a `host` to render once,
+  pinned to the bottom of the screen's content, above the tab bar, for four seconds. It is used where a result followed an
+  action and a green line stayed behind (decision 10, "no persistent green state"): the end of an Upgrade read ("Read 78
+  of 78 items.", also N15's complaint) and the end of an Offers read ("129 offers found, …"). While a read runs, or after
+  it was stopped, the line stays, because that is state and not an event.
+- **Not placed:** the wallet's "saved" and "removed" notes stay as lines beside their buttons: that page scrolls, a toast
+  would have to leave it or sit under the fold, and the line is next to the action that caused it. Say if you want them
+  moved too.
+
+Checked: `npm run verify`; on the emulator at 1× the Upgrade read ends in the toast ("Read 78 of 78 items.", check glyph,
+above the tab bar) and no green line stays on the page. Not seen: the Offers toast, the toast over a selection bar, 200 %.

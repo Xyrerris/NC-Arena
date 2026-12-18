@@ -201,7 +201,10 @@ describe('UpgradeScreen', () => {
 
     // Grades 7, 8 and 9: grade 7 starts switched on, and every level is shown.
     expect(scan.mock.calls.map((call) => call[2]).sort()).toEqual([10171000, 10181000, 10191000]);
-    expect(text('upgrade-status')).toBe(words.status(3, 3, false));
+    // A finished read is told once, in a toast, and leaves no green line behind.
+    expect(screen.getByTestId('upgrade-toast')).toBeTruthy();
+    expect(screen.getByText(words.status(3, 3, false))).toBeTruthy();
+    expect(screen.queryByTestId('upgrade-status')).toBeNull();
     const ids = screen
       .queryAllByTestId(/^upgrade-row-/)
       .map((node) => String(node.props.testID).replace('upgrade-row-', ''));
