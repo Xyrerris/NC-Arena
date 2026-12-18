@@ -13,6 +13,7 @@
  */
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -129,6 +130,7 @@ const SHOW_TOP_BUTTON_AFTER = 600;
 
 function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeBodyProps) {
   const { color } = useTheme();
+  const router = useRouter();
   const you = useYouAction();
   const [withValkyrie, setWithValkyrie] = useState(true);
   const candidates = useMemo(
@@ -577,6 +579,10 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
               </ThemedText>
             }
             onClose={() => setBuying(null)}
+            onOpenYou={() => {
+              setBuying(null);
+              router.push('/you/wallet');
+            }}
             onBought={bought}
           />
         )}

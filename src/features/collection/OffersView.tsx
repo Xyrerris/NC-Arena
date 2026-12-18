@@ -8,6 +8,7 @@
  */
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -110,6 +111,7 @@ export function OffersView({
   header,
 }: OffersViewProps) {
   const { color } = useTheme();
+  const router = useRouter();
   const { offerIds, holdings } = controller;
   const offerCollections = useMemo(() => collectionsById(sheet, offerIds), [sheet, offerIds]);
   const { targets, unsearchable, toRaise } = useMemo(
@@ -436,6 +438,10 @@ export function OffersView({
           plan={buying.plan}
           barLines={<SelectionLines summary={selectionSummary(buying.offers, balance)} />}
           onClose={() => setBuying(null)}
+          onOpenYou={() => {
+            setBuying(null);
+            router.push('/you/wallet');
+          }}
           onBought={bought}
         />
       )}

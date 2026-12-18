@@ -13,6 +13,7 @@
  * sheet says every time it shows them.
  */
 
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -67,6 +68,7 @@ const badge = (state: PieceState | undefined): string => {
 };
 
 export function MarketSheet({ collection, catalog, others, planet, onClose }: MarketSheetProps) {
+  const router = useRouter();
   const offered = useMemo(
     () => marketPieces(collection, catalog, others),
     [collection, catalog, others],
@@ -108,6 +110,10 @@ export function MarketSheet({ collection, catalog, others, planet, onClose }: Ma
           piece={selected}
           listing={reviewing}
           onBack={() => setReviewing(null)}
+          onOpenYou={() => {
+            onClose();
+            router.push('/you/wallet');
+          }}
         />
       ) : (
         <>

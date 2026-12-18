@@ -283,14 +283,14 @@ export function PlannerSheet({
                     ) : (
                       <ThemedText
                         key={line.text}
-                        variant={line.role === 'caption' ? 'bodySmall' : 'bodyMedium'}
-                        tone={
+                        variant={
                           line.role === 'caption'
-                            ? 'muted'
+                            ? 'bodySmall'
                             : line.role === 'total'
-                              ? 'strong'
-                              : 'primary'
+                              ? 'titleMedium'
+                              : 'bodyMedium'
                         }
+                        tone={line.role === 'caption' ? 'muted' : 'primary'}
                         testID={`planner-line-${index}`}
                       >
                         {line.text}

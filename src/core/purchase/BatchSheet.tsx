@@ -65,6 +65,8 @@ export interface BatchSheetProps {
   onBought?: (productId: string) => void;
   /** The selection bar's lines: the bar drops them from 1.5×, and they are said here instead. */
   barLines?: ReactNode;
+  /** Leaves for the page where the limits and the keystore are set; closing the sheet is the owner's. */
+  onOpenYou?: () => void;
 }
 
 type Tone = 'subtle' | 'accent' | 'negative';
@@ -84,7 +86,14 @@ const rowText = (row: BatchRowState | undefined): { text: string; tone: Tone } =
   }
 };
 
-export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchSheetProps) {
+export function BatchSheet({
+  planet,
+  plan,
+  onClose,
+  onBought,
+  barLines,
+  onOpenYou,
+}: BatchSheetProps) {
   const { color } = useTheme();
   const { fontScale } = useWindowDimensions();
   const batch = useBatchPurchase(planet, plan.items, onBought);
@@ -109,6 +118,10 @@ export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchS
   const noLimit = plan.items.length > 0 && batch.limit === null ? limitRefusal(0, null) : null;
   const blocked = overLimit !== null || refusal?.code === 'NO_BATCH_LIMIT' || noLimit !== null;
   const offered = canRun && batch.hasKeystore && !blocked;
+  // Something is missing that You can give: a limit, or the keystore. Over a limit is not that.
+  const missing =
+    plan.items.length > 0 &&
+    (!batch.hasKeystore || noLimit !== null || refusal?.code === 'NO_BATCH_LIMIT');
 
   const use = (): void => {
     const typed = passphrase;
@@ -278,6 +291,17 @@ export function BatchSheet({ planet, plan, onClose, onBought, barLines }: BatchS
             {words.batchWarning(plan.items.length, total)}
           </StatusLine>
           {passphraseField}
+        </View>
+      ) : null}
+
+      {missing && onOpenYou !== undefined && state.kind !== 'finished' ? (
+        <View style={styles.row}>
+          <ThemedButton
+            label={words.openYou}
+            variant="secondary"
+            onPress={onOpenYou}
+            testID="batch-open-you"
+          />
         </View>
       ) : null}
 

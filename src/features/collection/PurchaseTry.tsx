@@ -43,6 +43,7 @@ import {
   TRY_LABEL,
   describeAttempt,
   formatNcg,
+  purchaseStrings,
 } from '@/core/purchase';
 import type { PurchaseCheck } from './purchaseCardState';
 import { collectionStrings as words } from './strings';
@@ -56,11 +57,21 @@ export interface PurchaseTryProps {
   check: PurchaseCheck;
   /** Back to the listings: the last control of the card, whatever state it is in. */
   onBack: () => void;
+  /** Leaves for the page where the keystore is imported. */
+  onOpenYou?: () => void;
   /** Told once, when the chain has confirmed the purchase: the listing is gone from the market. */
   onBought?: (productId: string) => void;
 }
 
-export function PurchaseTry({ planet, shown, label, check, onBack, onBought }: PurchaseTryProps) {
+export function PurchaseTry({
+  planet,
+  shown,
+  label,
+  check,
+  onBack,
+  onOpenYou,
+  onBought,
+}: PurchaseTryProps) {
   const attempt = usePurchaseAttempt(planet, shown, check);
   const confirmed = attempt.state.kind === 'settled' && attempt.state.outcome.kind === 'confirmed';
   const told = useRef(onBought);
@@ -92,7 +103,17 @@ export function PurchaseTry({ planet, shown, label, check, onBack, onBought }: P
         <ThemedText variant="bodySmall" tone="muted" testID="purchase-no-keystore">
           {NO_KEYSTORE_NOTE}
         </ThemedText>
-        <View style={styles.row}>{back}</View>
+        <View style={styles.row}>
+          {back}
+          {onOpenYou === undefined ? null : (
+            <ThemedButton
+              label={purchaseStrings.openYou}
+              variant="secondary"
+              onPress={onOpenYou}
+              testID="purchase-open-you"
+            />
+          )}
+        </View>
       </View>
     );
   }

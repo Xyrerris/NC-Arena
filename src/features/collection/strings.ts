@@ -122,7 +122,6 @@ export const collectionStrings = {
   purchaseGone: 'This listing is no longer on sale: it was sold or withdrawn.',
   purchaseFailedOffline: 'Could not reach the market to check the offer. Check the connection.',
   purchaseFailedOther: 'The market could not be read to check the offer.',
-  purchaseWouldBuy: (what: string, total: string) => `This would buy ${what} for ${total} NCG.`,
   purchaseCount: (inLot: number, needed: number) =>
     inLot === needed
       ? `The lot holds exactly the ${needed} the collection asks for.`

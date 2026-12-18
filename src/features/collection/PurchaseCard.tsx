@@ -14,7 +14,7 @@ import { useArenaData } from '@/core/data';
 import type { Planet } from '@/core/model';
 import { StatusLine, ThemedButton, ThemedText, space } from '@/core/design-system';
 
-import { listingFacts } from '@/core/purchase';
+import { listingFacts, purchaseStrings } from '@/core/purchase';
 import type { MarketPiece } from './marketUiState';
 import { toPurchaseCardUi } from './purchaseCardState';
 import { PurchaseTry } from './PurchaseTry';
@@ -28,6 +28,8 @@ export interface PurchaseCardProps {
   onBack: () => void;
   /** Said under the offer: what the level it is sold at means for the piece (a raised offer). */
   note?: string;
+  /** Leaves for the page where the limits and the keystore are set; given by whoever holds the sheet. */
+  onOpenYou?: () => void;
   /** Told once when the chain has confirmed the purchase of this listing. */
   onBought?: (productId: string) => void;
 }
@@ -38,6 +40,7 @@ export function PurchaseCard({
   listing,
   onBack,
   note,
+  onOpenYou,
   onBought,
 }: PurchaseCardProps) {
   const check = usePurchaseCheck(planet, listing);
@@ -51,7 +54,7 @@ export function PurchaseCard({
 
   return (
     <View style={styles.card} testID="purchase-card">
-      <ThemedText variant="bodyMedium" tone="body">
+      <ThemedText variant="titleMedium" tone="primary" testID="purchase-name">
         {piece.label}
       </ThemedText>
 
@@ -89,9 +92,6 @@ export function PurchaseCard({
               {ui.offer.countNote}
             </ThemedText>
           )}
-          <ThemedText variant="bodyMedium" tone="body" testID="purchase-sentence">
-            {ui.offer.sentence}
-          </ThemedText>
         </View>
       )}
 
@@ -125,6 +125,7 @@ export function PurchaseCard({
           label={piece.label}
           check={check}
           onBack={onBack}
+          onOpenYou={onOpenYou}
           onBought={onBought}
         />
       ) : (
@@ -136,6 +137,14 @@ export function PurchaseCard({
             onPress={onBack}
             testID="purchase-back"
           />
+          {overLimit?.code === 'NO_LIMIT' && onOpenYou !== undefined ? (
+            <ThemedButton
+              label={purchaseStrings.openYou}
+              variant="secondary"
+              onPress={onOpenYou}
+              testID="purchase-open-you"
+            />
+          ) : null}
         </View>
       )}
     </View>

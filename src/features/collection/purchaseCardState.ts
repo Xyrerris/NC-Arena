@@ -36,7 +36,6 @@ export interface PurchaseCardUi {
   readonly message: string | null;
   /** Set when `status` is `ready`. */
   readonly offer: {
-    readonly sentence: string;
     readonly price: string;
     readonly detail: string | null;
     /** The collection asks for more than this lot holds, or the lot holds more than it asks. */
@@ -92,10 +91,6 @@ export const toPurchaseCardUi = (check: PurchaseCheck, piece: MarketPiece): Purc
         status: 'ready',
         message: null,
         offer: {
-          sentence: words.purchaseWouldBuy(
-            lot ? `${listing.quantity} × ${piece.label}` : piece.label,
-            total,
-          ),
           price: askingPrice(listing),
           detail: lot ? words.listingLot(String(listing.quantity), total) : null,
           countNote: needs > 1 || lot ? words.purchaseCount(listing.quantity, needs) : null,

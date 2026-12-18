@@ -67,7 +67,6 @@ describe('toPurchaseCardUi', () => {
     const ui = ready({ kind: 'known', ncg: 500 });
 
     expect(ui.offer).toEqual({
-      sentence: 'This would buy Long Sword +0 for 142,5 NCG.',
       price: '142,5 NCG',
       detail: null,
       countNote: null,
@@ -108,7 +107,6 @@ describe('toPurchaseCardUi', () => {
     const ui = ready({ kind: 'known', ncg: 100 }, lot, piece('Mithril Dust', 5));
 
     expect(ui.offer).toEqual({
-      sentence: 'This would buy 4 × Mithril Dust for 20 NCG.',
       price: '5 NCG each',
       detail: '4 for 20 NCG',
       countNote: 'The lot holds 4; the collection asks for 5.',

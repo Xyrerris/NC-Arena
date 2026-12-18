@@ -17,6 +17,8 @@ export const purchaseStrings = {
     `You are about to pay ${total} NCG for ${count} ${count === 1 ? 'piece' : 'pieces'}, in groups of ` +
     'up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.',
   batchTitle: 'Buy the selection',
+  /** Where the limits and the keystore are set: the wallet page under You. */
+  openYou: 'Open You',
   batchClose: 'Close',
   batchCloseA11y: 'Close the batch',
   batchTotalLine: (count: number, total: string) =>

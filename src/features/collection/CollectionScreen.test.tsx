@@ -1087,6 +1087,9 @@ describe('CollectionScreen', () => {
 
           expect(text('purchase-no-keystore')).toContain('Import your keystore');
           expect(screen.queryByTestId('purchase-try-button')).toBeNull();
+
+          await press('purchase-open-you');
+          expect(mockPush).toHaveBeenCalledWith('/you/wallet');
         });
 
         it('opens the keystore, checks the offer, signs, records it and sends nothing', async () => {
@@ -1143,6 +1146,10 @@ describe('CollectionScreen', () => {
 
           expect(String(text('purchase-limit'))).toContain('Set a limit per purchase');
           nothingIsOffered();
+
+          // It leads to where a limit is set, and the sheet closes behind it.
+          await press('purchase-open-you');
+          expect(mockPush).toHaveBeenCalledWith('/you/wallet');
         });
 
         it('says a price is above the limit before anything is typed', async () => {
@@ -1150,6 +1157,8 @@ describe('CollectionScreen', () => {
 
           expect(String(text('purchase-limit'))).toContain('more than your limit of 2 NCG');
           nothingIsOffered();
+          // Raising a limit is not what a refusal over it invites.
+          expect(screen.queryByTestId('purchase-open-you')).toBeNull();
         });
 
         it('offers a price equal to the limit', async () => {
@@ -1157,6 +1166,9 @@ describe('CollectionScreen', () => {
 
           expect(screen.queryByTestId('purchase-limit')).toBeNull();
           expect(screen.getByTestId('purchase-try-button')).toBeTruthy();
+          // The item is named once, strongly; the price follows, with no sentence saying both again.
+          expect(screen.getByTestId('purchase-name')).toBeTruthy();
+          expect(screen.queryByTestId('purchase-sentence')).toBeNull();
         });
 
         it('opens a keystore of another account and then refuses it, saying so', async () => {

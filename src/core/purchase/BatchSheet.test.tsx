@@ -80,6 +80,7 @@ describe('BatchSheet, dry run', () => {
   let limit: number | null;
   let batchLimit: number | null;
   let held: number;
+  const openYou = jest.fn();
 
   const keystore: KeystoreStore = {
     get: () => keystoreText,
@@ -169,9 +170,10 @@ describe('BatchSheet, dry run', () => {
   });
 
   const mount = async (plan: BatchPlan): Promise<void> => {
-    await render(<BatchSheet planet="heimdall" plan={plan} onClose={() => {}} />, {
-      wrapper: wrapper(),
-    });
+    await render(
+      <BatchSheet planet="heimdall" plan={plan} onClose={() => {}} onOpenYou={openYou} />,
+      { wrapper: wrapper() },
+    );
   };
   const press = async (testID: string): Promise<void> => {
     await act(async () => {
@@ -261,6 +263,25 @@ describe('BatchSheet, dry run', () => {
     nothingIsOffered();
   });
 
+  it('leads to You when a limit is missing, and not when a price is merely over it', async () => {
+    limit = null;
+    await mount(planOf(A, B));
+    await press('batch-open-you');
+    expect(openYou).toHaveBeenCalledTimes(1);
+  });
+
+  it('leads to You when there is no batch limit', async () => {
+    batchLimit = null;
+    await mount(planOf(A, B));
+    expect(screen.getByTestId('batch-open-you')).toBeTruthy();
+  });
+
+  it('does not lead to You when the batch is over its limit', async () => {
+    batchLimit = 5;
+    await mount(planOf(A, B));
+    expect(screen.queryByTestId('batch-open-you')).toBeNull();
+  });
+
   it('offers a batch that costs exactly its limit', async () => {
     batchLimit = 7;
     await mount(planOf(A, B));
@@ -318,6 +339,7 @@ describe('BatchSheet, dry run', () => {
     await mount(planOf(A));
 
     expect(screen.getByTestId('batch-no-keystore')).toBeTruthy();
+    expect(screen.getByTestId('batch-open-you')).toBeTruthy();
     expect(screen.queryByTestId('batch-try-button')).toBeNull();
   });
 });

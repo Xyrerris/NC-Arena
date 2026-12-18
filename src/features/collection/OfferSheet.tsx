@@ -8,6 +8,7 @@
  * after the passphrase and the confirmation.
  */
 
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import type { Offer } from '@/core/collection';
@@ -31,6 +32,7 @@ export interface OfferSheetProps {
 }
 
 export function OfferSheet({ planet, offer, piece, onClose, onBought }: OfferSheetProps) {
+  const router = useRouter();
   const single = offer.picks.length === 1;
   const [reviewing, setReviewing] = useState<MarketListing | null>(
     single ? (offer.picks[0] ?? null) : null,
@@ -63,6 +65,10 @@ export function OfferSheet({ planet, offer, piece, onClose, onBought }: OfferShe
           listing={reviewing}
           onBack={single ? onClose : () => setReviewing(null)}
           note={raiseNote}
+          onOpenYou={() => {
+            onClose();
+            router.push('/you/wallet');
+          }}
           onBought={onBought}
         />
       ) : (
