@@ -209,12 +209,8 @@ describe('UpgradeScreen', () => {
   });
 
   it('holds only what scopes a read until one exists, and the view filters after it', async () => {
-    const filters = [
-      'upgrade-grade-all',
-      'upgrade-slot-all',
-      'upgrade-only-raised',
-      'upgrade-plan',
-    ];
+    const chips = ['upgrade-grade-all', 'upgrade-slot-all', 'upgrade-only-raised'];
+    const filters = ['upgrade-filters-toggle', 'upgrade-plan', ...chips];
     await mount();
 
     expect(screen.getByTestId('upgrade-valkyrie')).toBeTruthy();
@@ -224,12 +220,20 @@ describe('UpgradeScreen', () => {
 
     await press('upgrade-find');
 
-    for (const id of filters) expect(screen.getByTestId(id)).toBeTruthy();
+    // The filters are folded to one line, saying what narrows the list; the chips come when asked.
+    expect(screen.getByTestId('upgrade-filters-toggle')).toBeTruthy();
+    expect(screen.getByTestId('upgrade-plan')).toBeTruthy();
+    for (const id of chips) expect(screen.queryByTestId(id)).toBeNull();
+
+    await press('upgrade-filters-toggle');
+
+    for (const id of chips) expect(screen.getByTestId(id)).toBeTruthy();
   });
 
   it('brings a filter back, still on, after grade 7 clears the read', async () => {
     await mount();
     await press('upgrade-find');
+    await press('upgrade-filters-toggle');
     await press('upgrade-only-raised');
 
     await press('upgrade-valkyrie');
@@ -248,6 +252,7 @@ describe('UpgradeScreen', () => {
   it('goes back to every grade when grade 7 is switched off while filtered on it', async () => {
     await mount();
     await press('upgrade-find');
+    await press('upgrade-filters-toggle');
     await press('upgrade-grade-7');
 
     await press('upgrade-valkyrie');
@@ -263,6 +268,7 @@ describe('UpgradeScreen', () => {
   it('keeps another grade filter when grade 7 is switched off', async () => {
     await mount();
     await press('upgrade-find');
+    await press('upgrade-filters-toggle');
     await press('upgrade-grade-8');
 
     await press('upgrade-valkyrie');
@@ -276,6 +282,7 @@ describe('UpgradeScreen', () => {
   it('hides +0 pieces when Only raised is on and says how many qualify', async () => {
     await mount();
     await press('upgrade-find');
+    await press('upgrade-filters-toggle');
     await press('upgrade-only-raised');
 
     expect(screen.queryByTestId('upgrade-row-ult')).toBeNull();
@@ -295,15 +302,17 @@ describe('UpgradeScreen', () => {
     expect(text('upgrade-over')).toBe(words.overCeiling(1));
   });
 
-  it('shows the default ceiling and bargain threshold of each grade as the placeholder', async () => {
+  it('says the default ceiling and bargain threshold of each grade once, in the hint', async () => {
     await mount();
     // Available before any read: they scope what the read will rank.
     await press('upgrade-thresholds-toggle');
 
-    expect(screen.getByTestId('upgrade-ceiling-8').props.placeholder).toBe('6');
-    expect(screen.getByTestId('upgrade-ceiling-7').props.placeholder).toBe('5');
-    expect(screen.getByTestId('upgrade-bargain-8').props.placeholder).toBe('0,8');
-    expect(screen.getByTestId('upgrade-bargain-7').props.placeholder).toBe('4');
+    expect(screen.getByText(words.ceilingHint('6'))).toBeTruthy();
+    expect(screen.getByText(words.ceilingHint('5'))).toBeTruthy();
+    expect(screen.getByText(words.bargainHint('0,8'))).toBeTruthy();
+    expect(screen.getByText(words.bargainHint('4'))).toBeTruthy();
+    // Not again in the empty field.
+    expect(screen.getByTestId('upgrade-ceiling-8').props.placeholder).toBeUndefined();
   });
 
   it('calls an offer a bargain at the threshold the owner sets', async () => {

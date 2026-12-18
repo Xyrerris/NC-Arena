@@ -100,7 +100,7 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 | R1 toasts: place them, or drop decision 10                                | This review |
 | R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
-| N1–N10, N12, N15–N18, N21–N23                                             | Fable       |
+| N1–N10, N12, N18, N21–N23                                                 | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
 | "Record vs you" heading of the record error: not in the approved copy     | CP8 step 9  |
 | What is pinned after an unknown purchase outcome ("Buy for real" returns) | HANDOFF     |
@@ -205,14 +205,11 @@ The scores hold: 7 / 6 / 6 / 7, overall 7.
 - **Pass with notes:** Upgrade after a read, the batch sheet, the ceilings panel.
 - **Weak:** the planner (both states) and the "Before buying" card.
 
-| #   | Finding                                                                                                   | Against the mockups or the log     |
-| --- | --------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| N10 | Skill in three notations: "★ skill" in the planner, the diamond in Collection, "with skill" in Items      | The planner's star is drawn        |
-| N12 | A planner row is one dotted line of five facts                                                            | Drawn                              |
-| N15 | Upgrade after a read is a long head (R5 again); "Read 78 of 78 items." stays, a case for R1               | Drawn                              |
-| N16 | Tapping an Offers row opens a single purchase and nothing says so; "(free raise to +2)" sits in price     | Not checked                        |
-| N17 | Two disclosure patterns (chevron and state word, "Edit" then chevron); each ceiling shows its value twice | "Edit" drawn; the rest not checked |
-| N18 | "offers selected" becomes "pieces" in the sheet; "bargain" is lower-case                                  | Not checked                        |
+| #   | Finding                                                                                              | Against the mockups or the log |
+| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------ |
+| N10 | Skill in three notations: "★ skill" in the planner, the diamond in Collection, "with skill" in Items | The planner's star is drawn    |
+| N12 | A planner row is one dotted line of five facts                                                       | Drawn                          |
+| N18 | "offers selected" becomes "pieces" in the sheet; "bargain" is lower-case                             | Not checked                    |
 
 Also: **W8 happens at 1×**, not only at 2×: "↑ Top" covers a row's "Select" in Offers. The over-the-ceiling count is not
 grouped ("8522 offers").
@@ -276,3 +273,18 @@ Checked: `npm run verify`; on the emulator at 1× the batch sheet with no keysto
 the note, "Open You", the wallet page, and Back to the same list and selection) and the card over a limit (name as a
 title, no sentence, no "Open You"). Not seen on the emulator: the card without a keystore or without a limit, the
 planner total, 200 %.
+
+### Fixed after that: N15, N16, N17
+
+- **N15:** Upgrade's filters (grade, slot, Only raised) are folded to one "Filters" line that says what narrows the
+  list ("any" when nothing does), the same fold as the Collection's, so the offers start higher after a read. "Read 78
+  of 78 items." is still there: moving it is R1 (toasts), which is the owner's decision.
+- **N16:** an Offers row shows a chevron after its price: the body opens the purchase, "Select" selects. Upgrade rows
+  have none, because there the body selects. "(free raise to +2)" still sits in the price line.
+- **N17:** "Ceilings and bargains" has "Edit" and the chevron in both states (it showed the word closed and the chevron
+  open), the same chevron as the Collection's filters. A threshold's default is said once, in the hint under the field
+  ("Now 6. Leave empty for the default."), no longer again as the empty field's placeholder.
+
+Checked: `npm run verify`; on the emulator at 1× Upgrade after a read (the filters line, the two folds opened) and the
+Offers rows with their chevron. Not seen: Upgrade's rows with the folded filters at 200 % and a filter chosen from the
+opened fold (the market had nothing under the ceilings), and the Offers rows at 200 %.

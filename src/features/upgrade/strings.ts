@@ -42,6 +42,10 @@ export const upgradeStrings = {
   thresholds: 'Ceilings and bargains',
   thresholdsDefault: 'Ceilings and bargains · default',
   thresholdsEdit: 'Edit',
+  /** The same fold and words as the Collection's filters. */
+  filters: 'Filters',
+  filtersNone: 'any',
+  filtersToggleA11y: (open: boolean) => (open ? 'Hide the filters' : 'Show the filters'),
   thresholdsA11y: (title: string, open: boolean) =>
     `${title}. ${open ? 'Hide' : 'Show'} the thresholds in NCG per Gexp`,
   progressA11y: 'Reading the market',

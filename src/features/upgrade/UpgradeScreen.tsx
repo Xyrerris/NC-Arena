@@ -142,6 +142,17 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
   const [grade, setGrade] = useState<number | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const [onlyRaised, setOnlyRaised] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const filtersSummary =
+    grade === null && slot === null && !onlyRaised
+      ? words.filtersNone
+      : [
+          grade === null ? null : words.gradeChip(grade),
+          slot === null ? null : words.slotChip(slot),
+          onlyRaised ? words.onlyRaised : null,
+        ]
+          .filter((part) => part !== null)
+          .join(' · ');
   const [showThresholds, setShowThresholds] = useState(false);
   const [ceilingText, setCeilingText] = useState<Readonly<Record<number, string>>>({});
   const [bargainText, setBargainText] = useState<Readonly<Record<number, string>>>({});
@@ -337,15 +348,12 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
         <ThemedText variant="label" tone="primary" style={styles.foldTitle}>
           {ownThresholds ? words.thresholds : words.thresholdsDefault}
         </ThemedText>
-        {showThresholds ? (
-          <View style={styles.open}>
-            <Icon name="chevron" tone="muted" size={FOLD} />
-          </View>
-        ) : (
-          <ThemedText variant="label" tone="accent">
-            {words.thresholdsEdit}
-          </ThemedText>
-        )}
+        <ThemedText variant="label" tone="accent">
+          {words.thresholdsEdit}
+        </ThemedText>
+        <View style={showThresholds ? styles.open : undefined}>
+          <Icon name="chevron" tone="muted" size={FOLD} />
+        </View>
       </Pressable>
       {showThresholds ? (
         <View style={styles.fields}>
@@ -358,7 +366,6 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
                   label={words.ceilingLabel(g)}
                   value={ceilingText[g] ?? ''}
                   onChangeText={(text) => setCeilingText((current) => ({ ...current, [g]: text }))}
-                  placeholder={ceiling}
                   hint={words.ceilingHint(ceiling)}
                   numeric
                   testID={`upgrade-ceiling-${g}`}
@@ -367,7 +374,6 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
                   label={words.bargainLabel(g)}
                   value={bargainText[g] ?? ''}
                   onChangeText={(text) => setBargainText((current) => ({ ...current, [g]: text }))}
-                  placeholder={optimum}
                   hint={words.bargainHint(optimum)}
                   numeric
                   testID={`upgrade-bargain-${g}`}
@@ -380,53 +386,75 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
 
       {read ? (
         <View style={styles.section}>
-          <View style={styles.chips}>
-            <FilterChip
-              label={words.gradeAll}
-              accessibilityLabel={words.gradeAllA11y}
-              selected={grade === null}
-              onPress={() => setGrade(null)}
-              testID="upgrade-grade-all"
-            />
-            {grades.map((value) => (
-              <FilterChip
-                key={value}
-                label={words.gradeChip(value)}
-                accessibilityLabel={words.gradeChipA11y(value)}
-                selected={grade === value}
-                onPress={() => setGrade(value)}
-                testID={`upgrade-grade-${value}`}
-              />
-            ))}
-          </View>
-          <View style={styles.chips}>
-            <FilterChip
-              label={words.slotAll}
-              accessibilityLabel={words.slotAllA11y}
-              selected={slot === null}
-              onPress={() => setSlot(null)}
-              testID="upgrade-slot-all"
-            />
-            {SLOTS.map((value) => (
-              <FilterChip
-                key={value}
-                label={words.slotChip(value)}
-                accessibilityLabel={words.slotChipA11y(value)}
-                selected={slot === value}
-                onPress={() => setSlot(value)}
-                testID={`upgrade-slot-${value}`}
-              />
-            ))}
-          </View>
-          <View style={styles.chips}>
-            <FilterChip
-              label={words.onlyRaised}
-              accessibilityLabel={words.levelsA11y}
-              selected={onlyRaised}
-              onPress={() => setOnlyRaised((current) => !current)}
-              testID="upgrade-only-raised"
-            />
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${words.filters}, ${filtersSummary}. ${words.filtersToggleA11y(showFilters)}`}
+            accessibilityState={{ expanded: showFilters }}
+            onPress={() => setShowFilters((current) => !current)}
+            style={styles.filtersBar}
+            testID="upgrade-filters-toggle"
+          >
+            <ThemedText variant="label" tone="primary">
+              {words.filters}
+            </ThemedText>
+            <ThemedText variant="bodySmall" tone="muted" style={styles.foldTitle}>
+              {filtersSummary}
+            </ThemedText>
+            <View style={showFilters ? styles.open : undefined}>
+              <Icon name="chevron" tone="muted" size={FOLD} />
+            </View>
+          </Pressable>
+          {showFilters ? (
+            <>
+              <View style={styles.chips}>
+                <FilterChip
+                  label={words.gradeAll}
+                  accessibilityLabel={words.gradeAllA11y}
+                  selected={grade === null}
+                  onPress={() => setGrade(null)}
+                  testID="upgrade-grade-all"
+                />
+                {grades.map((value) => (
+                  <FilterChip
+                    key={value}
+                    label={words.gradeChip(value)}
+                    accessibilityLabel={words.gradeChipA11y(value)}
+                    selected={grade === value}
+                    onPress={() => setGrade(value)}
+                    testID={`upgrade-grade-${value}`}
+                  />
+                ))}
+              </View>
+              <View style={styles.chips}>
+                <FilterChip
+                  label={words.slotAll}
+                  accessibilityLabel={words.slotAllA11y}
+                  selected={slot === null}
+                  onPress={() => setSlot(null)}
+                  testID="upgrade-slot-all"
+                />
+                {SLOTS.map((value) => (
+                  <FilterChip
+                    key={value}
+                    label={words.slotChip(value)}
+                    accessibilityLabel={words.slotChipA11y(value)}
+                    selected={slot === value}
+                    onPress={() => setSlot(value)}
+                    testID={`upgrade-slot-${value}`}
+                  />
+                ))}
+              </View>
+              <View style={styles.chips}>
+                <FilterChip
+                  label={words.onlyRaised}
+                  accessibilityLabel={words.levelsA11y}
+                  selected={onlyRaised}
+                  onPress={() => setOnlyRaised((current) => !current)}
+                  testID="upgrade-only-raised"
+                />
+              </View>
+            </>
+          ) : null}
 
           {ranking.over === 0 ? null : (
             <Notice text={words.overCeiling(ranking.over)} testID="upgrade-over" />
@@ -618,6 +646,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   foldTitle: { flex: 1 },
+  filtersBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    minHeight: layout.minTouchTarget,
+  },
   open: { transform: [{ rotate: '90deg' }] },
   fields: { paddingHorizontal: layout.screenGutter, gap: space[16], paddingTop: space[12] },
   grade: { gap: space[12] },

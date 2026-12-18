@@ -364,6 +364,7 @@ export function OffersView({
                 lines={[{ text: item.ui.detail }]}
                 accessibilityLabel={words.purchaseReviewA11y(item.ui.a11y)}
                 onPress={() => setOpen(item)}
+                opens
                 testID={`offer-row-${item.offer.key}`}
                 priceTestID={`offer-price-${item.offer.key}`}
                 toggle={{

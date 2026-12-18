@@ -8,6 +8,7 @@
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { STACK_FONT_SCALE } from './fontScaleRules';
+import { Icon } from './Icon';
 import { SelectToggle, type SelectToggleProps } from './SelectToggle';
 import { ThemedText } from './ThemedText';
 import type { ThemeTone } from './themeTone';
@@ -21,6 +22,8 @@ export interface SelectableRowProps {
   /** What pressing the body does, as a screen reader says it. */
   accessibilityLabel: string;
   onPress: () => void;
+  /** The body opens something (a purchase), not the selection: a chevron says so. */
+  opens?: boolean;
   toggle: SelectToggleProps;
   testID?: string;
   priceTestID?: string;
@@ -32,6 +35,7 @@ export function SelectableRow({
   lines,
   accessibilityLabel,
   onPress,
+  opens = false,
   toggle,
   testID,
   priceTestID,
@@ -58,9 +62,12 @@ export function SelectableRow({
         <ThemedText variant="titleMedium" tone="primary">
           {title}
         </ThemedText>
-        <ThemedText variant="numericMedium" tone="primary" testID={priceTestID}>
-          {price}
-        </ThemedText>
+        <View style={styles.priceRow}>
+          <ThemedText variant="numericMedium" tone="primary" testID={priceTestID}>
+            {price}
+          </ThemedText>
+          {opens ? <Icon name="chevron" tone="muted" size={OPENS_SIZE} /> : null}
+        </View>
         {lines.map((line, index) => (
           // By position: two lines may well say the same thing.
           <ThemedText key={index} variant="bodySmall" tone={line.tone ?? 'muted'}>
@@ -73,7 +80,10 @@ export function SelectableRow({
   );
 }
 
+const OPENS_SIZE = 16;
+
 const styles = StyleSheet.create({
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: space[4], flexWrap: 'wrap' },
   root: {
     flexDirection: 'row',
     alignItems: 'center',
