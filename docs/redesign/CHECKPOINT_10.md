@@ -17,7 +17,7 @@ checkpoint reviews and reports; it changes no code. The map is [HANDOFF.md](HAND
 | 8   | Component library           | `src/core/design-system`, shown in the Catalogue                                               |
 | 9   | Mockups                     | `mockups/screens.html`, [CHECKPOINT_6.md](CHECKPOINT_6.md), [CHECKPOINT_7.md](CHECKPOINT_7.md) |
 | 10  | Before / after              | [CHECKPOINT_9.md](CHECKPOINT_9.md), a table (owner: no images)                                 |
-| 11  | Implementation              | CHECKPOINT_8.md. R1 (toasts) is placed since; R2 is a fallback-only gap                        |
+| 11  | Implementation              | CHECKPOINT_8.md. R1 (toasts) and R2 (costumes) are placed since                                |
 | 12  | Files modified              | [CHECKPOINT_10_FILES.md](CHECKPOINT_10_FILES.md)                                               |
 | 13  | Components created          | Below                                                                                          |
 | 14  | Test report                 | CHECKPOINT_9.md, "Test report"                                                                 |
@@ -96,7 +96,6 @@ Nothing here was fixed by this checkpoint itself; N19, N20 and N24 were fixed af
 
 | Item                                                                      | From        |
 | ------------------------------------------------------------------------- | ----------- |
-| R2 "Costumes": drop decision 8, or list costumes in Items (new)           | This review |
 | R3, R4 tones: reopen the mockup (`warning` caveat, neutral Offers line)?  | This review |
 | N2 a rule for caveat tones, N6 rounded/exact CP between roster and detail | Fable       |
 | Picker failure has no "Try again" (new behaviour and a string)            | CP8 step 11 |
@@ -361,3 +360,16 @@ Checked: `npm run verify`.
 
 Checked: `npm run verify`; on the emulator at 1× the Upgrade read ends in the toast ("Read 78 of 78 items.", check glyph,
 above the tab bar) and no green line stays on the page. Not seen: the Offers toast, the toast over a selection bar, 200 %.
+
+### Fixed after that: R2
+
+- **R2:** the Items view lists the costumes still to find, under the "Costumes" heading of decision 8, after all the
+  equipment: the name from the costume sheet, or the bare id where the sheet has none, and "helps N collections". Costumes
+  have no level or skill, so there is no "you have" count. Most-asked-for first. `missingEquipment` takes the other-items
+  catalog and returns `costumes` apart from `unlistedSlots`.
+- **Changed copy:** the note above the list read "N costume and material slots are not in this list yet." It now reads
+  "N other slots are not in this list yet." because costumes are listed; what it still counts is materials, food and ids
+  that are in no sheet. Heading "Costumes" is the decided word.
+
+Checked: `npm run verify`; on the emulator at 1× the "Costumes" heading after the last equipment line, then the costumes
+by name. Not seen: a costume shown by its id, the note's new wording, 200 %.

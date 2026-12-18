@@ -298,7 +298,7 @@ export const useCollection = (
   );
   // With a catalog the items view lists equipment by name, level, element and skill; without one
   // (the placeholder sheet) it falls back to bare ids, which is all the sheet itself can say.
-  const equipment = catalog.size > 0 ? missingEquipment(rewarded, catalog) : null;
+  const equipment = catalog.size > 0 ? missingEquipment(rewarded, catalog, others) : null;
 
   const itemLines =
     equipment === null

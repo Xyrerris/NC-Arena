@@ -291,33 +291,51 @@ export const toEquipmentLines = (
   const kinds: string[] = [];
   for (const piece of list.entries) if (!kinds.includes(piece.subType)) kinds.push(piece.subType);
 
-  return kinds.flatMap((kind) => [
-    { kind: 'heading' as const, key: `kind-${kind}`, text: kind },
-    ...list.entries
-      .filter((piece) => piece.subType === kind)
-      .map((piece) => ({
-        kind: 'item' as const,
-        key: `piece-${piece.id}-${piece.level}-${piece.skillContains}`,
-        itemId: piece.id,
-        text: `${words.piece(piece.name, piece.level, piece.element)} · ${
-          piece.skillContains ? words.withSkill : words.noSkill
-        }`,
-        detail:
-          holdings === null
-            ? words.helps(piece.neededBy.length)
-            : `${words.helps(piece.neededBy.length)} · ${words.itemYouHave(
-                ownedCount(
-                  {
-                    itemId: piece.id,
-                    count: 1,
-                    level: piece.level,
-                    skillContains: piece.skillContains,
-                  },
-                  holdings,
-                ),
-              )}`,
-      })),
-  ]);
+  const costumes: readonly ItemLineUi[] =
+    list.costumes.length === 0
+      ? []
+      : [
+          { kind: 'heading' as const, key: 'kind-costumes', text: words.costumesHeading },
+          ...list.costumes.map((costume) => ({
+            kind: 'item' as const,
+            key: `costume-${costume.id}`,
+            itemId: costume.id,
+            // Some costumes are in no sheet, or only in Korean: an id is then all there is.
+            text: costume.name === '' ? String(costume.id) : costume.name,
+            detail: words.helps(costume.neededBy.length),
+          })),
+        ];
+
+  return [
+    ...kinds.flatMap((kind) => [
+      { kind: 'heading' as const, key: `kind-${kind}`, text: kind },
+      ...list.entries
+        .filter((piece) => piece.subType === kind)
+        .map((piece) => ({
+          kind: 'item' as const,
+          key: `piece-${piece.id}-${piece.level}-${piece.skillContains}`,
+          itemId: piece.id,
+          text: `${words.piece(piece.name, piece.level, piece.element)} · ${
+            piece.skillContains ? words.withSkill : words.noSkill
+          }`,
+          detail:
+            holdings === null
+              ? words.helps(piece.neededBy.length)
+              : `${words.helps(piece.neededBy.length)} · ${words.itemYouHave(
+                  ownedCount(
+                    {
+                      itemId: piece.id,
+                      count: 1,
+                      level: piece.level,
+                      skillContains: piece.skillContains,
+                    },
+                    holdings,
+                  ),
+                )}`,
+        })),
+    ]),
+    ...costumes,
+  ];
 };
 
 export const toItemLines = (groups: readonly ItemGroup[]): readonly ItemLineUi[] =>

@@ -157,6 +157,40 @@ describe('toEquipmentLines', () => {
     });
   });
 
+  it('lists the costumes under their own heading after the equipment, by name or by id', () => {
+    const { rows } = reconcile(SHEET, null, new Set());
+    const list = missingEquipment(rows, catalog);
+
+    const lines = toEquipmentLines({
+      ...list,
+      costumes: [
+        { id: 40100001, name: 'Red Dress', neededBy: [1, 2] },
+        { id: 40100002, name: '', neededBy: [2] },
+      ],
+    });
+
+    const at = lines.findIndex((line) => line.key === 'kind-costumes');
+    expect(lines[at]).toEqual({ kind: 'heading', key: 'kind-costumes', text: 'Costumes' });
+    expect(lines.slice(at + 1)).toEqual([
+      {
+        kind: 'item',
+        key: 'costume-40100001',
+        itemId: 40100001,
+        text: 'Red Dress',
+        detail: 'helps 2 collections',
+      },
+      {
+        kind: 'item',
+        key: 'costume-40100002',
+        itemId: 40100002,
+        text: '40100002',
+        detail: 'helps 1 collection',
+      },
+    ]);
+    // After every kind of equipment, not between them.
+    expect(lines.slice(0, at).every((line) => !line.key.startsWith('costume-'))).toBe(true);
+  });
+
   it('words the row of a collection with the names the catalog has, and ids for the rest', () => {
     const { rows } = reconcile(SHEET, null, new Set());
 

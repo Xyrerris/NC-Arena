@@ -71,7 +71,9 @@ export const collectionStrings = {
   noSkill: 'no skill',
   helps: (count: number) => `helps ${count} ${count === 1 ? 'collection' : 'collections'}`,
   unlistedNote: (slots: number) =>
-    `${slots} costume and material ${slots === 1 ? 'slot is' : 'slots are'} not in this list yet.`,
+    `${slots} other ${slots === 1 ? 'slot is' : 'slots are'} not in this list yet.`,
+  /** The group of costumes in the Items list (CHECKPOINT_6_DECISIONS, decision 8). */
+  costumesHeading: 'Costumes',
 
   marketButton: 'Find on market',
   marketButtonA11y: (id: number) => `Find the pieces of collection ${id} on the market`,
