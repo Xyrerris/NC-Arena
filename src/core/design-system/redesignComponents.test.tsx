@@ -1060,6 +1060,15 @@ describe('StatLine', () => {
     expect(styleOf('stat').flexDirection).toBe(direction);
     expect(screen.getByTestId('stat').props.accessibilityLabel).toBe('ATK, 2.418.904.113');
   });
+
+  it('gives the name a minimum width that never shrinks, so "CRIT" cannot wrap near 1.45x', async () => {
+    atFontScale(1.45);
+    await render(<StatLine testID="stat" label="CRIT" exact="113,0000 %" short="113,0%" />);
+    const label = ReactNative.StyleSheet.flatten(screen.getByText('CRIT').props.style);
+    expect(label.width).toBeUndefined();
+    expect(label.minWidth).toBeGreaterThan(0);
+    expect(label.flexShrink).toBe(0);
+  });
 });
 
 describe('CompareLine', () => {

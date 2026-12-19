@@ -37,7 +37,9 @@ export function StatLine({ label, exact, short, testID }: StatLineProps) {
       <ThemedText
         variant="label"
         tone="muted"
-        style={stacked ? undefined : { width: LABEL_COLUMN * fontScale }}
+        // A minimum, not a width: the name is about as wide as the column near 1.45x, and a
+        // fixed width broke "CRIT" into "CRI" and "T" there. Never shrinks, so it never wraps.
+        style={stacked ? undefined : { minWidth: LABEL_COLUMN * fontScale, flexShrink: 0 }}
       >
         {label}
       </ThemedText>

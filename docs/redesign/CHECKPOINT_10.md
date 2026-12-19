@@ -451,5 +451,14 @@ picker's failure (it needs a failing read). Both are covered by tests.
 Checked: `npm run verify`; on the emulator the detail screen at 1× and at 360 dp / 2×, for Valkros (3,08 M) and for the
 widest value on this device, Xyrerris (12.345,68 M over 12.345.678.901): both whole, the exact one under the rounded.
 Not seen: the tone changes on
-screen, except the ochre caveat seen earlier. Found on the way, not fixed: at 360 dp / 2× the stat label "CRIT" breaks
-into "CRI" and "T".
+screen, except the ochre caveat seen earlier. Found on the way: the stat label "CRIT" broken into "CRI" and "T".
+
+## Fixed after that: the "CRIT" label
+
+Not reproduced: on a fresh start the label is one line at 1×, 1,3×, 1,4×, 1,45× and 2× (360 dp). Changing the text size
+while the app is open does not re-lay the screen out at all (W6), so the break seen that way was most likely that.
+There is a real margin to remove, though: near 1,45× the name is as wide as its fixed column (279 px against 278 px
+at 360 dp), so a hair of difference in the font would wrap it. `StatLine` now gives the name a minimum width that
+never shrinks, instead of a fixed width; the columns still line up, and a name can no longer wrap. A test pins it.
+Checked: `npm run verify`, and the five sizes above on the emulator. The break itself was never seen again, so the
+fix is on the evidence of the measurement, not of a before and after.
