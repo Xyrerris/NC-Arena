@@ -101,8 +101,8 @@ ADR-0033 and ADR-0038 are amended and ADR-0051 is written: that part of the "ADR
 ### Known, not fixed
 
 - W3 tabs scroll away with the header at 200 % (an observation: no decision asks for fixed tabs there); W6 a text size
-  changed while the app is open leaves text clipped until a relaunch (cause not traced; `src` has no module-scope read
-  of the font scale or the window, so it is not a size computed once).
+  changed while the app is open leaves text clipped until a relaunch (cause not traced, a lead is in "Closing"; `src`
+  has no module-scope read of the font scale or the window, so it is not a size computed once).
 - Cinzel's accented capitals clipped at large sizes: only the player's name on the detail screen carries user text in
   Cinzel, and there is no accented name on the paired emulator to see it with, so `displayName`'s leading is not retuned
   blind.
@@ -132,7 +132,7 @@ a cutout or landscape; live loading on a slow network; the gate's secrets screen
 CP9 step 5.
 
 On the Upgrade alternate: the captured screen has "Ceilings and bargains · default" and "Changing grade 7 clears what
-has been read". The parts that show only after a read were not seen today.
+has been read". The parts that show after a read were seen later (see "Decided by the owner").
 
 ## Parere dell'advisor, primo giro (Opus 5.5)
 
@@ -453,12 +453,48 @@ widest value on this device, Xyrerris (12.345,68 M over 12.345.678.901): both wh
 Not seen: the tone changes on
 screen, except the ochre caveat seen earlier. Found on the way: the stat label "CRIT" broken into "CRI" and "T".
 
-## Fixed after that: the "CRIT" label
+### Fixed after that: the "CRIT" label
 
-Not reproduced: on a fresh start the label is one line at 1×, 1,3×, 1,4×, 1,45× and 2× (360 dp). Changing the text size
-while the app is open does not re-lay the screen out at all (W6), so the break seen that way was most likely that.
-There is a real margin to remove, though: near 1,45× the name is as wide as its fixed column (279 px against 278 px
-at 360 dp), so a hair of difference in the font would wrap it. `StatLine` now gives the name a minimum width that
-never shrinks, instead of a fixed width; the columns still line up, and a name can no longer wrap. A test pins it.
-Checked: `npm run verify`, and the five sizes above on the emulator. The break itself was never seen again, so the
-fix is on the evidence of the measurement, not of a before and after.
+Not reproduced: on a fresh start the label was one line at 1×, 1,3×, 1,4×, 1,45× and 2× (360 dp), measured before the
+change. The likely cause is W6: after a change of text size with the app open, the layout keeps the old scale while the
+text is drawn at the new one. A name column sized at a small scale is then too narrow for the four-letter label only,
+which fits the sighting. (The widths measured, 192 to 279 px, are the fixed column itself, not the text, so they say
+nothing about the margin.) `StatLine` now gives the name a minimum width that never shrinks, instead of a fixed width,
+so a name can no longer wrap; the columns still line up. A test pins the style. The fix is **consistent with the
+sighting, not reproduced**, and the changed row has not been seen on a screen.
+
+Checked: `npm run verify`.
+
+## Closing (2026-12-20)
+
+**Closed with carried items**, not all green. The owner asked for a last review by the advisor (Fable 5.2 according to
+the `/advisor` setting) and to close on its OK; it gave it after the corrections to this report. That review read the
+report and the session, not the app. **The score of record is 7/10, of 2026-12-17**, given before nearly all the fixes;
+no new score was asked for.
+
+**Carried, with the owner:**
+
+- **R6** lower-case fragments and **R7** "you lead" on 0 against 0: both need new wording.
+- Merge or pull request of `feature/application-design-restyle` to `main`, and a run on a physical phone.
+
+**Carried, known and not fixed:** W3, W6 (below), Cinzel's accented capitals, the faint light skeletons.
+
+**Closed without a change:** R5 is the cost of decision 6 (the prose stays inline).
+
+**W6, a lead not followed:** the CRIT evidence above (layout at the old scale, text at the new one). `ListRow`'s
+`leadingWidth` is a fixed `width` computed from the same scale, so the rank column is open to the same clipping.
+
+**Never seen on a screen** (tests only, or not at all):
+
+- The per-piece mark in the batch sheet at 200 % and a batch over its limit at 200 % (N20).
+- The card without a keystore or a limit, and the planner's total at 200 % (N11, N14); 200 % for N12, N15 and N16.
+- The text changes of N10 and N18; the batch row while it works (N21); N22 and N23; N8's sentences about the network.
+- "Vs you" in grey (N7), Upgrade's idle text (N4), the larger glyphs (N9).
+- The spoken limit buttons with TalkBack (R8); "↑ Top" in Upgrade (W8); the Offers toast and a toast over a selection
+  bar (R1); the Items view's costume shown by id and the new note (R2).
+- The tone changes of N2, except the ochre caveat; R3 and R4 in the dark theme and at 200 %.
+- The card after an unknown outcome, the picker's "Try again", an interrupted Upgrade read.
+- The `StatLine` change.
+- A real purchase, the refusals, a wrong passphrase and a piece already sold.
+
+The app of this redesign has never run on a physical phone.

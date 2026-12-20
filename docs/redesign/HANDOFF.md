@@ -1,8 +1,9 @@
-# Handoff — UI/UX redesign, tests and regressions (Checkpoint 9)
+# Handoff — UI/UX redesign
 
-**As of 2026-12-17.** Checkpoint 9 is closed; the Checkpoint 10 report is written
-([CHECKPOINT_10.md](CHECKPOINT_10.md)) and **waits for the owner**. Its ledger of open items replaces the list further
-down where they differ. The paragraph below is the state at the close of Checkpoint 8.
+**As of 2026-12-20. Checkpoint 10 is closed, with carried items, and with it the last checkpoint of the redesign.** The
+ledger is the "Closing" section of [CHECKPOINT_10.md](CHECKPOINT_10.md): what is carried, what was never seen on a
+screen, and the score of record (7/10, given before most fixes). Branch `feature/application-design-restyle`, not
+merged into `main`. `npm run verify` is green. The paragraphs further down are history.
 
 **As of 2026-12-15.** Branch `feature/application-design-restyle`, pushed. **Checkpoint 8, the implementation, is closed**
 (steps 1–19, with the gaps declared in the "Closing" section of `CHECKPOINT_8.md`). This file is the map for a new
@@ -48,11 +49,11 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 
 ## What comes next
 
-Nothing is waiting on the owner: every decision in `CHECKPOINT_10.md` is made and every finding N1–N24, R1–R4, R8 and W8 is
-fixed or closed with its reason (R3, R4 and N6 differ from the approved mockups on purpose). Fable 5.2 ran it on 2026-12-17 in three passes (7/10 overall), the second on filled Offers and
-Upgrade results, the planner and the purchase sheets. The third pass saw the dry runs, single and batch. N19, N20 and N24 are fixed since. The list below is as of 2026-12-15.
+With the owner: the wording for R6 and R7, the merge or pull request to `main`, and a run on a physical phone. Every
+finding N1–N24, R1–R4, R8 and W8 is fixed or closed with its reason (R3, R4 and N6 differ from the approved mockups on
+purpose); R5 is closed as the cost of decision 6. Fable 5.2 reviewed on 2026-12-17 in three passes (7/10 overall).
 
-### As of 2026-12-15
+### History: as of 2026-12-15
 
 1. **Checkpoint 9, the test phase** — the checklist, what is already known and what cannot be run here are in
    `CHECKPOINT_9.md`. Do not declare a check passed unless it was really run (master prompt §13).
@@ -72,8 +73,8 @@ Upgrade results, the planner and the purchase sheets. The third pass saw the dry
   usually attached: **do not run anything on it unasked**).
 - **Decided 2026-12-18 (`CHECKPOINT_10.md`):** the picker's failure has "Try again"; "Record vs you" is not added (the
   "Head to head" heading already names the record); `expo-sqlite` stays built from source.
-- **A change of text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch. Not
-  investigated. (The roster's name break at 360 dp and 1.45× is fixed, `CHECKPOINT_10.md`.)
+- **A change of text size while the app is open** (1.3× → 1.45×) left text clipped everywhere until the next launch.
+  Cause not traced; a lead is in `CHECKPOINT_10.md`, "Closing". (The roster's name break at 360 dp and 1.45× is fixed.)
 - **At 360 dp and 200 %:** the rounded combat power breaks before its "M" (step 5; fixed, `CHECKPOINT_9.md` W1). Cinzel's accented capitals are
   clipped (earlier step). Light skeletons are faint (step 8).
 - **`useUpgradeMarket.ts`:** fixed 2026-12-18 (`CHECKPOINT_10.md`): an interrupted read ends as Stop does.
@@ -81,7 +82,7 @@ Upgrade results, the planner and the purchase sheets. The third pass saw the dry
   emulator**). Nothing names the picker's or the hub's controls.
 - **ADR notes the redesign owed:** `CHECKPOINT_6_DECISIONS.md` decision 12 (ADR-0033, ADR-0038 and ADR-0018 are amended,
   ADR-0051 is written).
-- Not checked anywhere yet: TalkBack, a physical device. The light theme was seen on the emulator for most screens (see the step 19 log and the closing of `CHECKPOINT_8.md` for what was not).
+- Not checked anywhere yet: a physical device; TalkBack ran on six surfaces only (`CHECKPOINT_9.md`, step 5). The light theme was seen on the emulator for most screens (see the step 19 log and the closing of `CHECKPOINT_8.md` for what was not).
 
 ## Decisions already made (do not reopen without the owner)
 
