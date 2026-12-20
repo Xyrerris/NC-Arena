@@ -32,7 +32,7 @@ export const playerStrings = {
     'Once the roster knows which player is yours, this tab compares the two of you stat by stat.',
 
   headToHead: 'Head to head',
-  neverFought: 'never fought',
+  neverFought: 'Never fought',
   wonOf: (wins: number, matches: number) => `you won ${wins} of ${matches} matches`,
   verdict: (ahead: number, total: number) =>
     `you lead in ${ahead} of ${total} stats · delta shown from your values`,

@@ -870,7 +870,7 @@ describe('RecordText', () => {
       </>,
     );
     expect(screen.getByLabelText('you won 8 of 10 matches against this player')).toBeTruthy();
-    expect(screen.getByLabelText('never fought')).toBeTruthy();
+    expect(screen.getByLabelText('Never fought')).toBeTruthy();
     expect(colorOf('3L')).toBe(colorSchemes.dark.negative);
     expect(colorOf('2L')).toBe(colorSchemes.dark.text.muted);
   });
@@ -1090,6 +1090,21 @@ describe('CompareLine', () => {
     expect(screen.getByTestId('compare').props.accessibilityLabel).toBe(
       `ATK. You 10, them 20. ${verdict}, +100,0%.`,
     );
+  });
+
+  it('says "even" when the two values are equal', async () => {
+    await render(
+      <CompareLine
+        label="ATK"
+        mine={{ exact: '0', short: '0', fraction: 0 }}
+        theirs={{ exact: '0', short: '0', fraction: 0 }}
+        delta="—"
+        opponentAhead={false}
+        tied
+      />,
+    );
+    expect(screen.getByText('even')).toBeTruthy();
+    expect(screen.queryByText('you lead')).toBeNull();
   });
 });
 

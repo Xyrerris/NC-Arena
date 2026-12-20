@@ -474,8 +474,14 @@ no new score was asked for.
 
 **Carried, with the owner:**
 
-- **R6** lower-case fragments and **R7** "you lead" on 0 against 0: both need new wording.
 - Merge or pull request of `feature/application-design-restyle` to `main`, and a run on a physical phone.
+
+**Fixed after closing, with the owner's wording:**
+
+- **R6:** the folded filter bar reads "Filters: any" / "Filters: Open" (Collection and Upgrade); "Never fought" where it
+  stands alone; "you lead" unchanged.
+- **R7:** a row of "Vs you" with equal values says "even". The count above ("you lead in N of M stats") still takes a
+  tie as yours (ADR-0019), so it can exceed the rows that say "you lead"; the delta keeps its accent tone.
 
 **Carried, known and not fixed:** W3, W6 (below), Cinzel's accented capitals, the faint light skeletons.
 
@@ -495,6 +501,7 @@ no new score was asked for.
 - The tone changes of N2, except the ochre caveat; R3 and R4 in the dark theme and at 200 %.
 - The card after an unknown outcome, the picker's "Try again", an interrupted Upgrade read.
 - The `StatLine` change.
+- The R6 and R7 wording.
 - A real purchase, the refusals, a wrong passphrase and a piece already sold.
 
 The app of this redesign has never run on a physical phone.

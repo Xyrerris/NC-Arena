@@ -49,8 +49,8 @@ Each step has a log commit after it with its hash in the heading (`CHECKPOINT_8.
 
 ## What comes next
 
-With the owner: the wording for R6 and R7, the merge or pull request to `main`, and a run on a physical phone. Every
-finding N1–N24, R1–R4, R8 and W8 is fixed or closed with its reason (R3, R4 and N6 differ from the approved mockups on
+With the owner: the merge or pull request to `main`, and a run on a physical phone. Every
+finding N1–N24, R1–R4, R6–R8 and W8 is fixed or closed with its reason (R3, R4 and N6 differ from the approved mockups on
 purpose); R5 is closed as the cost of decision 6. Fable 5.2 reviewed on 2026-12-17 in three passes (7/10 overall).
 
 ### History: as of 2026-12-15

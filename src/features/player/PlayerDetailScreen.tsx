@@ -315,6 +315,7 @@ function VersusTab({ versus, recordError, onAdjust }: VersusTabProps) {
           theirs={row.theirs}
           delta={row.delta}
           opponentAhead={row.opponentAhead}
+          tied={row.tied}
           testID={`compare-${row.key}`}
         />
       ))}

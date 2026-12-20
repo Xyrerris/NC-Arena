@@ -23,6 +23,8 @@ export const collectionStrings = {
   statsLabel: 'Rewards — all of the ones selected',
 
   filtersTitle: 'Filters',
+  /** The folded bar: the name, then what is in use. */
+  filtersBar: 'Filters:',
   filtersToggleA11y: (open: boolean) => (open ? 'Hide the filters' : 'Show the filters'),
   sectionStatus: 'Status',
   sectionCategory: 'Category',

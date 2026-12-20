@@ -401,7 +401,7 @@ function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeB
             testID="upgrade-filters-toggle"
           >
             <ThemedText variant="label" tone="primary">
-              {words.filters}
+              {words.filtersBar}
             </ThemedText>
             <ThemedText variant="bodySmall" tone="muted" style={styles.foldTitle}>
               {filtersSummary}

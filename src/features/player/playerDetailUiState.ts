@@ -54,6 +54,8 @@ export interface CompareRowUi {
   /** `"+104,2%"`, or `"—"` where your value is zero and the ratio is undefined. */
   delta: string;
   opponentAhead: boolean;
+  /** The two values are equal. The row says so; `toVerdict` still counts it as yours. */
+  tied: boolean;
 }
 
 export interface HeadToHeadUi {
@@ -233,6 +235,7 @@ export const toCompareRows = (viewer: Player, opponent: Player, unit: ShortUnit)
       // A tie is NOT the opponent being ahead — see `toVerdict`, which is where that
       // choice actually shows.
       opponentAhead: theirs > mine,
+      tied: theirs === mine,
     };
   });
 

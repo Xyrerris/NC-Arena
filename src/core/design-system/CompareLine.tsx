@@ -23,6 +23,8 @@ export interface CompareLineProps {
   delta: string;
   /** True when the opponent is stronger on this stat. */
   opponentAhead: boolean;
+  /** True when the two values are equal: nobody leads. */
+  tied?: boolean;
   testID?: string;
 }
 
@@ -32,11 +34,12 @@ export function CompareLine({
   theirs,
   delta,
   opponentAhead,
+  tied = false,
   testID,
 }: CompareLineProps) {
   const { color } = useTheme();
   const words = designStrings.compareBar;
-  const verdict = opponentAhead ? words.theyLead : words.youLead;
+  const verdict = tied ? words.even : opponentAhead ? words.theyLead : words.youLead;
 
   return (
     <View

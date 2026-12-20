@@ -44,6 +44,8 @@ export const upgradeStrings = {
   thresholdsEdit: 'Edit',
   /** The same fold and words as the Collection's filters. */
   filters: 'Filters',
+  /** The folded bar: the name, then what is in use. */
+  filtersBar: 'Filters:',
   filtersNone: 'any',
   filtersToggleA11y: (open: boolean) => (open ? 'Hide the filters' : 'Show the filters'),
   thresholdsA11y: (title: string, open: boolean) =>

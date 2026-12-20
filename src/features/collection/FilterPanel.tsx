@@ -96,7 +96,7 @@ export function FilterPanel({
           testID="collection-filters-toggle"
         >
           <ThemedText variant="label" tone="primary">
-            {words.filtersTitle}
+            {words.filtersBar}
           </ThemedText>
           <ThemedText
             variant="bodySmall"
