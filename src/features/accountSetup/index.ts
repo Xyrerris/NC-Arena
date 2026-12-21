@@ -4,10 +4,9 @@
  *
  * Rendered by `src/app/_layout.tsx` in front of the app on a first launch. After the user
  * skipped it (ADR-0038) it is also reachable from the "You" screen, through
- * `AccountConnectPrompt` and the `/account` route.
+ * `YouAccountRow` and the `/account` route.
  */
 
-export { AccountConnectPrompt, type AccountConnectPromptProps } from './AccountConnectPrompt';
 export { AccountSetupScreen, type AccountSetupScreenProps } from './AccountSetupScreen';
 export {
   API_KEY_LABEL,
@@ -29,3 +28,4 @@ export {
   type AccountSetupUiState,
 } from './accountSetupUiState';
 export { useAccountSetup, type AccountSetupController } from './useAccountSetup';
+export { YouAccountRow } from './YouAccountRow';

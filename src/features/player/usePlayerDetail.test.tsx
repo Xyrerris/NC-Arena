@@ -158,7 +158,7 @@ describe('usePlayerDetail', () => {
       expect(result.current.state).toMatchObject({
         header: {
           name: 'Valkros',
-          rankLabel: 'RANK #01',
+          rankLabel: 'Rank #01',
           combatPowerExact: '3.084.221',
           combatPowerShort: '3,08 M',
         },
@@ -174,6 +174,7 @@ describe('usePlayerDetail', () => {
       expect(rowOf(result.current.state, 'ATK')).toMatchObject({
         delta: '+104,2%',
         opponentAhead: true,
+        tied: false,
       });
     });
 
@@ -198,6 +199,7 @@ describe('usePlayerDetail', () => {
       const { result } = await mount(TWIN);
       const rows = versusOf(result.current.state)?.rows ?? [];
       expect(rows.every((row) => row.opponentAhead)).toBe(false);
+      expect(rows.every((row) => row.tied)).toBe(true);
       // Inherited behaviour, kept deliberately (ADR-0019). Changing it should break this
       // line, which is the point of asserting it rather than leaving it implicit.
       expect(versusOf(result.current.state)?.verdict).toBe(
@@ -235,7 +237,7 @@ describe('usePlayerDetail', () => {
       const { result } = await mount(TWIN);
       expect(versusOf(result.current.state)?.headToHead).toEqual({
         record: null,
-        note: 'never fought',
+        note: 'Never fought',
         // The stepper is offered — this is where a first match gets recorded — but neither
         // minus has anything to take back yet.
         canAdjust: true,

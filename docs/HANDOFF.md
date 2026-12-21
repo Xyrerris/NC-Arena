@@ -1,5 +1,8 @@
 # Handoff — Phase 5, mid-flight
 
+> **The UI/UX redesign is a separate line of work on `feature/application-design-restyle`:** its state and
+> what comes next are in [redesign/HANDOFF.md](redesign/HANDOFF.md). This file is about Phase 5 and the backend.
+
 **As of 2026-09-27.** The backend was built on `claude/backend-data-management-w98hph`, which is
 still the branch Coolify deploys from. Since 2026-10-14 work is no longer confined to it (see
 CLAUDE.md).

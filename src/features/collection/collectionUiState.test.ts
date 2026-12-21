@@ -74,8 +74,8 @@ describe('toRowUi', () => {
     const all = rows([2]);
 
     expect(all[0]?.action).toBeNull(); // 1: unlocked on the chain
-    expect(all[1]?.action).toMatchObject({ tick: false, label: 'DROP MY MARK' }); // 2: disputed
-    expect(all[2]?.action).toMatchObject({ tick: true, label: 'I HAVE THIS' }); // 3: missing
+    expect(all[1]?.action).toMatchObject({ tick: false, label: 'Drop my mark' }); // 2: disputed
+    expect(all[2]?.action).toMatchObject({ tick: true, label: 'I have this' }); // 3: missing
   });
 
   it('words the states and tones a dispute as a problem', () => {
@@ -114,14 +114,14 @@ describe('toHeaderUi', () => {
     });
   });
 
-  it('says how old the read is and where it came from', () => {
+  it('says how old the read is, not where it came from', () => {
     const read = { ...chain([1, 2]), source: 'mimir', blockIndex: 100 };
 
     const header = toHeaderUi(reconcile(SHEET, read, new Set()), read, NOW);
 
     expect(header.progressLabel).toBe('2 of 6 unlocked');
     expect(header.progressA11y).toBe('2 of 6 collections unlocked');
-    expect(header.readLabel).toBe('Updated 10 min ago · mimir');
+    expect(header.readLabel).toBe('Updated 10 min ago');
   });
 
   it('owns up to what the list does not know', () => {
@@ -155,6 +155,40 @@ describe('toEquipmentLines', () => {
       text: 'Long Sword +0 · Normal · with skill',
       detail: 'helps 3 collections',
     });
+  });
+
+  it('lists the costumes under their own heading after the equipment, by name or by id', () => {
+    const { rows } = reconcile(SHEET, null, new Set());
+    const list = missingEquipment(rows, catalog);
+
+    const lines = toEquipmentLines({
+      ...list,
+      costumes: [
+        { id: 40100001, name: 'Red Dress', neededBy: [1, 2] },
+        { id: 40100002, name: '', neededBy: [2] },
+      ],
+    });
+
+    const at = lines.findIndex((line) => line.key === 'kind-costumes');
+    expect(lines[at]).toEqual({ kind: 'heading', key: 'kind-costumes', text: 'Costumes' });
+    expect(lines.slice(at + 1)).toEqual([
+      {
+        kind: 'item',
+        key: 'costume-40100001',
+        itemId: 40100001,
+        text: 'Red Dress',
+        detail: 'helps 2 collections',
+      },
+      {
+        kind: 'item',
+        key: 'costume-40100002',
+        itemId: 40100002,
+        text: '40100002',
+        detail: 'helps 1 collection',
+      },
+    ]);
+    // After every kind of equipment, not between them.
+    expect(lines.slice(0, at).every((line) => !line.key.startsWith('costume-'))).toBe(true);
   });
 
   it('words the row of a collection with the names the catalog has, and ids for the rest', () => {
@@ -225,7 +259,7 @@ describe('ownership marks', () => {
 
     const ui = toRowUi(rows[0]!, catalog, new Map(), bag);
 
-    expect(ui.items.map((item) => item.ownedText)).toEqual(['IN BAG', 'IN BAG ×3', 'TO FIND']);
+    expect(ui.items.map((item) => item.ownedText)).toEqual(['In bag', 'In bag ×3', 'To find']);
     expect(ui.items.map((item) => item.owned)).toEqual([true, true, false]);
     expect(ui.items[0]?.a11y).toBe('Long Sword +0 · Normal, needs a skill, in bag');
     expect(ui.ownedSummary).toBe('2 of 3 already in your bag');

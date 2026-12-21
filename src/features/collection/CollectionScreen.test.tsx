@@ -18,6 +18,7 @@ import {
   waitFor,
 } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import type * as ReactNative from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SAMPLE_SHEET_CSV, parseCollectionSheet } from '@/core/collection';
@@ -105,6 +106,17 @@ const unlocked = (ids: number[]): UnlockedCollections => ({
   source: 'mimir',
   blockIndex: 100,
 });
+
+// The module react-native's getter reads: spying on the index export does not reach components.
+const atOneX = () =>
+  jest
+    .spyOn(
+      jest.requireActual<{ default: typeof ReactNative.useWindowDimensions }>(
+        'react-native/Libraries/Utilities/useWindowDimensions',
+      ),
+      'default',
+    )
+    .mockReturnValue({ width: 360, height: 740, scale: 3, fontScale: 1 });
 
 describe('CollectionScreen', () => {
   let handle: TestDatabase;
@@ -230,7 +242,10 @@ describe('CollectionScreen', () => {
     expect(readUnlocked).not.toHaveBeenCalled();
 
     await press('collection-open-viewer');
-    expect(mockPush).toHaveBeenCalledWith('/me');
+    expect(mockPush).toHaveBeenCalledWith('/you/avatar');
+
+    await press('collection-you');
+    expect(mockPush).toHaveBeenCalledWith('/you');
   });
 
   it('offers no market button when the sheet comes without names to say what is equipment', async () => {
@@ -248,13 +263,13 @@ describe('CollectionScreen', () => {
     expect(text('collection-sample-note')).toBe(words.sampleNote);
   });
 
-  it('reads the chain on opening and shows the progress with its source', async () => {
+  it('reads the chain on opening and shows the progress and how old the read is', async () => {
     makeViewerWithAvatar();
     await mount();
 
     expect(readUnlocked).toHaveBeenCalledWith(AVATAR);
     expect(text('collection-progress')).toBe('1 of 6 unlocked');
-    expect(text('collection-read-label')).toBe('Updated just now · mimir');
+    expect(text('collection-read-label')).toBe('Updated just now');
   });
 
   it('lists the open collections, the ones that need the fewest items first', async () => {
@@ -271,16 +286,33 @@ describe('CollectionScreen', () => {
 
     // The filters start folded, with a line saying what narrows the list.
     expect(screen.queryByTestId('collection-filter-UNLOCKED')).toBeNull();
-    expect(text('collection-filters-summary')).toBe('OPEN');
+    expect(text('collection-filters-summary')).toBe('Open');
 
     await press('collection-filters-toggle');
     await press('collection-filter-UNLOCKED');
     expect(listedIds()).toEqual([1]);
-    expect(text('collection-filters-summary')).toBe('UNLOCKED');
+    expect(text('collection-filters-summary')).toBe('Unlocked');
 
     await press('collection-filter-DISPUTED');
     expect(listedIds()).toEqual([]);
     expect(screen.getByTestId('collection-empty')).toBeTruthy();
+  });
+
+  it('keeps the filter panel as it was across a change of view', async () => {
+    makeViewerWithAvatar();
+    await mount();
+    await press('collection-filters-toggle');
+    await press('collection-section-stats');
+
+    await act(async () => {
+      fireEvent.press(screen.getByText(words.viewItems));
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByText(words.viewCollections));
+    });
+
+    // The panel is part of each view's list header; what is unfolded belongs to the screen.
+    expect(screen.getByTestId('collection-stat-ATK')).toBeTruthy();
   });
 
   it('filters by the stats a collection rewards, all of them at once', async () => {
@@ -291,7 +323,7 @@ describe('CollectionScreen', () => {
     await press('collection-section-stats');
     await press('collection-stat-ATK');
     expect(listedIds()).toEqual([2, 3]);
-    expect(text('collection-filters-summary')).toBe('OPEN · ATK');
+    expect(text('collection-filters-summary')).toBe('Open · ATK');
 
     // 1 gives ATK and DEF but is unlocked, so the open list holds nothing with both.
     await press('collection-stat-DEF');
@@ -581,8 +613,8 @@ describe('CollectionScreen', () => {
 
       await press('collection-market-3');
 
-      expect(screen.getByText('Long Sword +0 · Normal · skill · 2')).toBeTruthy();
-      expect(screen.getByText('Plate Armor +0 · Fire · skill · 0')).toBeTruthy();
+      expect(screen.getByText('Long Sword +0 · Normal · with skill · 2')).toBeTruthy();
+      expect(screen.getByText('Plate Armor +0 · Fire · with skill · 0')).toBeTruthy();
       expect(text('market-summary')).toBe('2 listings · from 3 NCG');
 
       await press('market-piece-1');
@@ -636,7 +668,9 @@ describe('CollectionScreen', () => {
         expect(screen.getByText('Long Sword +0 · Normal · needs 2')).toBeTruthy();
         // The armor has nothing on sale: no offer, and the line says so.
         expect(screen.queryByText(/Plate Armor/)).toBeNull();
-        expect(text('offers-status')).toBe(words.offersDone(1, 1));
+        expect(screen.getByTestId('offers-toast')).toBeTruthy();
+        expect(screen.getByText(words.offersDone(1, 1))).toBeTruthy();
+        expect(screen.queryByTestId('offers-status')).toBeNull();
       });
 
       it('shows a progress bar while the market is read, and takes it away at the end', async () => {
@@ -655,6 +689,42 @@ describe('CollectionScreen', () => {
 
         await press('offers-stop');
         expect(screen.queryByTestId('offers-progress')).toBeNull();
+      });
+
+      // Collection 5 alone rewards SPD, and the sheets do not name its item: another set of pieces.
+      it('takes a change of filter after a read, and has the offers again when it is undone', async () => {
+        makeViewerWithAvatar();
+        market = fakeMarket((itemId) => scanned(itemId === 10110000 ? SWORDS : [])).library;
+        await mountGated(jest.fn(() => Promise.resolve(ok(GAME_SHEETS))));
+        await openOffers();
+        await press('offers-find');
+        await act(async () => {});
+
+        await press('collection-filters-toggle');
+        await press('collection-section-stats');
+        await press('collection-stat-SPD');
+        expect(screen.queryByTestId(SWORD_ROW)).toBeNull();
+
+        await press('collection-stat-SPD');
+        expect(screen.getByTestId(SWORD_ROW)).toBeTruthy();
+      });
+
+      it('ends a read that a change of filter interrupts', async () => {
+        makeViewerWithAvatar();
+        const scan = jest.fn(() => new Promise<never>(() => {}));
+        market = { scan } as unknown as MarketLibrary;
+        await mountGated(jest.fn(() => Promise.resolve(ok(GAME_SHEETS))));
+        await openOffers();
+        await press('offers-find');
+
+        await press('collection-filters-toggle');
+        await press('collection-section-stats');
+        await press('collection-stat-SPD');
+        await press('collection-stat-SPD');
+
+        expect(screen.queryByTestId('offers-stop')).toBeNull();
+        expect(screen.queryByTestId('offers-progress')).toBeNull();
+        expect(screen.getByTestId('offers-find')).toBeTruthy();
       });
 
       it('offers a sort by saving and a filter to what is under the standard price', async () => {
@@ -769,12 +839,37 @@ describe('CollectionScreen', () => {
           await act(async () => {});
 
           expect(text('offers-bar-title')).toBe(words.offersBarTitle(1, '8'));
-          expect(text('offers-bar-units')).toBe(words.offersBarUnits('2'));
-          expect(text('offers-bar-balance')).toBe('You hold 10 NCG');
-          expect(text('offers-bar-after')).toBe('Would leave 2 NCG');
+          // At 2x the bar is the title and its two actions; the rest is in the batch sheet.
+          expect(screen.queryByTestId('offers-bar-balance')).toBeNull();
+          expect(screen.queryByTestId('offers-bar-note')).toBeNull();
           expect(screen.getByTestId(SELECT).props.accessibilityState).toMatchObject({
             selected: true,
           });
+
+          await press('offers-buy');
+
+          expect(text('offers-bar-units')).toBe(words.offersBarUnits('2'));
+          expect(text('offers-bar-note')).toBe(words.offersBarNote);
+          expect(text('offers-bar-balance')).toBe('You hold 10 NCG');
+          expect(text('offers-bar-after')).toBe('Would leave 2 NCG');
+        });
+
+        it('keeps every line in the bar at 1x, and does not repeat them in the sheet', async () => {
+          const window = atOneX();
+          withAccount(10);
+          await found();
+          await press(SELECT);
+          await act(async () => {});
+
+          expect(text('offers-bar-balance')).toBe('You hold 10 NCG');
+          expect(text('offers-bar-note')).toBe(words.offersBarNote);
+
+          await press('offers-buy');
+
+          // One of each: the bar's, and none from the sheet over it.
+          expect(screen.getAllByTestId('offers-bar-balance')).toHaveLength(1);
+          expect(screen.getAllByTestId('offers-bar-note')).toHaveLength(1);
+          window.mockRestore();
         });
 
         it('says how much is short when the account cannot pay it, and clears on request', async () => {
@@ -783,7 +878,9 @@ describe('CollectionScreen', () => {
           await press(SELECT);
           await act(async () => {});
 
+          await press('offers-buy');
           expect(text('offers-bar-after')).toBe('3 NCG short of the price');
+          await press('batch-close');
 
           await press('offers-clear');
           expect(screen.queryByTestId('offers-bar')).toBeNull();
@@ -821,6 +918,7 @@ describe('CollectionScreen', () => {
           await found();
           await press(SELECT);
           await act(async () => {});
+          await press('offers-buy');
 
           expect(text('offers-bar-balance')).toBe(words.purchaseBalanceNoAvatar);
           expect(screen.queryByTestId('offers-bar-after')).toBeNull();
@@ -871,7 +969,7 @@ describe('CollectionScreen', () => {
       // Another category widens the list rather than narrowing it.
       await press('collection-category-GRIMOIRE');
       expect([...listedIds()].sort()).toEqual([4, 5, 6]);
-      expect(text('collection-filters-summary')).toBe('OPEN · GRIMOIRE · COSTUME');
+      expect(text('collection-filters-summary')).toBe('Open · Grimoire · Costume');
 
       await press('collection-category-COSTUME');
       await press('collection-category-GRIMOIRE');
@@ -882,12 +980,12 @@ describe('CollectionScreen', () => {
       expect([...listedIds()].sort()).toEqual([2, 3]);
       await press('collection-equipment-Armor');
       expect(listedIds()).toEqual([3]);
-      expect(text('collection-filters-summary')).toBe('OPEN · EQUIPMENT (Armor)');
+      expect(text('collection-filters-summary')).toBe('Open · Equipment (Armor)');
 
       // Reset puts everything back, and the line goes back to saying only the status.
       await press('collection-filters-reset');
       expect([...listedIds()].sort()).toEqual([2, 3, 4, 5, 6]);
-      expect(text('collection-filters-summary')).toBe('OPEN');
+      expect(text('collection-filters-summary')).toBe('Open');
       expect(screen.queryByTestId('collection-filters-reset')).toBeNull();
     });
 
@@ -935,7 +1033,8 @@ describe('CollectionScreen', () => {
         expect(text('purchase-price')).toBe('3 NCG');
         expect(text('purchase-balance')).toBe('You hold 10 NCG');
         expect(text('purchase-after')).toBe('Would leave 7 NCG');
-        expect(text('purchase-not-built')).toBe(words.purchaseNotBuilt);
+        // The stale "not available yet" note is gone for good (owner, 2026-12-02).
+        expect(screen.queryByTestId('purchase-not-built')).toBeNull();
 
         await press('purchase-back');
         expect(screen.queryByTestId('purchase-card')).toBeNull();
@@ -982,7 +1081,7 @@ describe('CollectionScreen', () => {
           expect(screen.getByTestId('purchase-passphrase').props.secureTextEntry).toBe(true);
           expect(screen.getByTestId('purchase-try-button')).toBeTruthy();
           expect(text('purchase-dry-note')).toContain('nothing is sent');
-          expect(text('purchase-not-built')).toBe(words.purchaseNotBuilt);
+          expect(screen.queryByTestId('purchase-not-built')).toBeNull();
         });
 
         it('says to import a keystore first when there is none, and offers no button', async () => {
@@ -990,6 +1089,9 @@ describe('CollectionScreen', () => {
 
           expect(text('purchase-no-keystore')).toContain('Import your keystore');
           expect(screen.queryByTestId('purchase-try-button')).toBeNull();
+
+          await press('purchase-open-you');
+          expect(mockPush).toHaveBeenCalledWith('/you/wallet');
         });
 
         it('opens the keystore, checks the offer, signs, records it and sends nothing', async () => {
@@ -1016,8 +1118,10 @@ describe('CollectionScreen', () => {
             status: 'dry-run',
             note: 'signed, not sent',
           });
-          // The passphrase is not left in the field.
-          expect(screen.getByTestId('purchase-passphrase').props.value).toBe('');
+          // A finished dry run leaves no field and no button, as in the batch sheet, so no
+          // passphrase stays on screen either.
+          expect(screen.queryByTestId('purchase-passphrase')).toBeNull();
+          expect(screen.queryByTestId('purchase-try-button')).toBeNull();
         });
 
         it('says a wrong passphrase is wrong, asks the node nothing and writes nothing', async () => {
@@ -1033,25 +1137,42 @@ describe('CollectionScreen', () => {
           expect(purchaseLog).toBeNull();
         });
 
-        it('refuses without a limit, with the reason, before the node is asked or anything written', async () => {
-          await open({ limit: null });
-
-          await tryWith(PASSPHRASE);
-          await waitFor(() => expect(screen.getByTestId('purchase-attempt-done')).toBeTruthy());
-
-          expect(String(text('purchase-attempt-done'))).toContain('Set a limit per purchase');
+        const nothingIsOffered = () => {
+          expect(screen.queryByTestId('purchase-passphrase')).toBeNull();
+          expect(screen.queryByTestId('purchase-try-button')).toBeNull();
+          expect(screen.getByTestId('purchase-back')).toBeTruthy();
           expect(node.calls).toEqual([]);
           expect(purchaseLog).toBeNull();
+        };
+
+        it('says there is no limit, and asks for no passphrase', async () => {
+          await open({ limit: null });
+
+          expect(String(text('purchase-limit'))).toContain('Set a limit per purchase');
+          nothingIsOffered();
+
+          // It leads to where a limit is set, and the sheet closes behind it.
+          await press('purchase-open-you');
+          expect(mockPush).toHaveBeenCalledWith('/you/wallet');
         });
 
-        it('refuses a price above the limit', async () => {
+        it('says a price is above the limit before anything is typed', async () => {
           await open({ limit: 2 });
 
-          await tryWith(PASSPHRASE);
-          await waitFor(() => expect(screen.getByTestId('purchase-attempt-done')).toBeTruthy());
+          expect(String(text('purchase-limit'))).toContain('more than your limit of 2 NCG');
+          nothingIsOffered();
+          // Raising a limit is not what a refusal over it invites.
+          expect(screen.queryByTestId('purchase-open-you')).toBeNull();
+        });
 
-          expect(String(text('purchase-attempt-done'))).toContain('more than your limit of 2 NCG');
-          expect(node.calls).toEqual([]);
+        it('offers a price equal to the limit', async () => {
+          await open({ limit: 3 });
+
+          expect(screen.queryByTestId('purchase-limit')).toBeNull();
+          expect(screen.getByTestId('purchase-try-button')).toBeTruthy();
+          // The item is named once, strongly; the price follows, with no sentence saying both again.
+          expect(screen.getByTestId('purchase-name')).toBeTruthy();
+          expect(screen.queryByTestId('purchase-sentence')).toBeNull();
         });
 
         it('opens a keystore of another account and then refuses it, saying so', async () => {

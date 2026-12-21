@@ -51,9 +51,9 @@ const CASES = [
     name: 'features/roster may reach the design system and the repository',
     file: 'src/features/roster/__boundary_probe.ts',
     source:
-      "import { ArenaText } from '@/core/design-system';\n" +
+      "import { ThemedText } from '@/core/design-system';\n" +
       "import { createRosterRepository } from '@/core/data';\n" +
-      'export const probe = [ArenaText, createRosterRepository];\n',
+      'export const probe = [ThemedText, createRosterRepository];\n',
     expect: 'allow',
   },
   {

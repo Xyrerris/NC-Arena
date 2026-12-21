@@ -80,6 +80,7 @@ describe('BatchSheet, dry run', () => {
   let limit: number | null;
   let batchLimit: number | null;
   let held: number;
+  const openYou = jest.fn();
 
   const keystore: KeystoreStore = {
     get: () => keystoreText,
@@ -169,9 +170,10 @@ describe('BatchSheet, dry run', () => {
   });
 
   const mount = async (plan: BatchPlan): Promise<void> => {
-    await render(<BatchSheet planet="heimdall" plan={plan} onClose={() => {}} />, {
-      wrapper: wrapper(),
-    });
+    await render(
+      <BatchSheet planet="heimdall" plan={plan} onClose={() => {}} onOpenYou={openYou} />,
+      { wrapper: wrapper() },
+    );
   };
   const press = async (testID: string): Promise<void> => {
     await act(async () => {
@@ -195,6 +197,9 @@ describe('BatchSheet, dry run', () => {
     expect(screen.getByTestId(`batch-line-${B.productId}`)).toBeTruthy();
     expect(text('batch-mode-note')).toContain('nothing is sent');
     expect(screen.queryByTestId('batch-buy-button')).toBeNull();
+    // Nothing is pinned in the dry run: the header carries Close.
+    expect(screen.queryByTestId('batch-sheet-footer')).toBeNull();
+    expect(screen.getByTestId('batch-close')).toBeTruthy();
   });
 
   it('checks and signs every piece, writes a record for each, and sends nothing', async () => {
@@ -203,7 +208,9 @@ describe('BatchSheet, dry run', () => {
     await tryWith(PASSPHRASE);
     await waitFor(() => expect(screen.getByTestId('batch-result')).toBeTruthy());
 
-    expect(text('batch-result')).toBe(words.batchAllDry(2));
+    expect(text('batch-result')).toMatch(
+      /^2 pieces checked and signed\. Nothing was sent \(.+\)\.$/,
+    );
     const records = parsePurchaseLog(purchaseLog).records;
     expect(records.map((r) => [r.productId, r.mode, r.status])).toEqual([
       [A.productId, 'dry-run', 'dry-run'],
@@ -216,28 +223,73 @@ describe('BatchSheet, dry run', () => {
     expect(screen.queryByTestId('batch-try-button')).toBeNull();
   });
 
-  it('refuses before writing anything when no limit is set for a batch', async () => {
+  const nothingIsOffered = () => {
+    expect(screen.queryByTestId('batch-passphrase')).toBeNull();
+    expect(screen.queryByTestId('batch-try-button')).toBeNull();
+    expect(node.calls).toEqual([]);
+    expect(purchaseLog).toBeNull();
+  };
+
+  it('asks for no passphrase when no batch limit is set', async () => {
     batchLimit = null;
     await mount(planOf(A, B));
+
     expect(String(text('batch-limit'))).toContain('No batch limit is set');
-
-    await tryWith(PASSPHRASE);
-    await waitFor(() => expect(screen.getByTestId('batch-refused')).toBeTruthy());
-
-    expect(String(text('batch-refused'))).toContain('Set a limit for a whole batch');
-    expect(purchaseLog).toBeNull();
-    expect(node.calls).toEqual([]);
+    nothingIsOffered();
   });
 
-  it('refuses a batch that costs more than its limit, even when the account could pay', async () => {
+  it('says a batch is over its limit before anything is typed, and offers nothing', async () => {
     batchLimit = 5;
     await mount(planOf(A, B));
 
-    await tryWith(PASSPHRASE);
-    await waitFor(() => expect(screen.getByTestId('batch-refused')).toBeTruthy());
+    expect(String(text('batch-over-limit'))).toContain('more than your batch limit of 5 NCG');
+    nothingIsOffered();
+  });
 
-    expect(String(text('batch-refused'))).toContain('more than your batch limit of 5 NCG');
-    expect(purchaseLog).toBeNull();
+  it('marks a piece over the limit per purchase before anything is typed, and still offers the rest', async () => {
+    limit = 3.5;
+    await mount(planOf(A, B));
+
+    expect(screen.queryByTestId(`batch-skip-${A.productId}`)).toBeNull();
+    expect(String(text(`batch-skip-${B.productId}`))).toBe(
+      words.batchSkipped('This costs more than your limit of 3.5 NCG.'),
+    );
+    expect(screen.getByTestId('batch-try-button')).toBeTruthy();
+  });
+
+  it('asks for no passphrase when no limit per purchase is set', async () => {
+    limit = null;
+    await mount(planOf(A, B));
+
+    expect(String(text('batch-no-limit'))).toContain('Set a limit per purchase');
+    nothingIsOffered();
+  });
+
+  it('leads to You when a limit is missing, and not when a price is merely over it', async () => {
+    limit = null;
+    await mount(planOf(A, B));
+    await press('batch-open-you');
+    expect(openYou).toHaveBeenCalledTimes(1);
+  });
+
+  it('leads to You when there is no batch limit', async () => {
+    batchLimit = null;
+    await mount(planOf(A, B));
+    expect(screen.getByTestId('batch-open-you')).toBeTruthy();
+  });
+
+  it('does not lead to You when the batch is over its limit', async () => {
+    batchLimit = 5;
+    await mount(planOf(A, B));
+    expect(screen.queryByTestId('batch-open-you')).toBeNull();
+  });
+
+  it('offers a batch that costs exactly its limit', async () => {
+    batchLimit = 7;
+    await mount(planOf(A, B));
+
+    expect(screen.queryByTestId('batch-over-limit')).toBeNull();
+    expect(screen.getByTestId('batch-try-button')).toBeTruthy();
   });
 
   it('refuses a batch the balance cannot cover', async () => {
@@ -260,7 +312,9 @@ describe('BatchSheet, dry run', () => {
 
     expect(String(text(`batch-row-${A.productId}`))).toContain('Skipped, nothing moved');
     expect(String(text(`batch-row-${B.productId}`))).toContain('Checked and signed');
-    expect(text('batch-result')).toBe(words.batchAllDry(1));
+    expect(text('batch-result')).toMatch(
+      /^1 piece checked and signed\. Nothing was sent \(.+\)\.$/,
+    );
     // The skipped piece moved no money and left no record.
     expect(parsePurchaseLog(purchaseLog).records.map((r) => r.productId)).toEqual([B.productId]);
   });
@@ -284,11 +338,12 @@ describe('BatchSheet, dry run', () => {
     expect(screen.queryByTestId('batch-try-button')).toBeNull();
   });
 
-  it('points at the You tab when there is no keystore', async () => {
+  it('points at the You screen when there is no keystore', async () => {
     keystoreText = null;
     await mount(planOf(A));
 
     expect(screen.getByTestId('batch-no-keystore')).toBeTruthy();
+    expect(screen.getByTestId('batch-open-you')).toBeTruthy();
     expect(screen.queryByTestId('batch-try-button')).toBeNull();
   });
 });

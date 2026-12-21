@@ -12,13 +12,7 @@ import {
 } from '@/core/collection';
 import type { MarketListing } from '@/core/common';
 
-import {
-  canSearchMarket,
-  cheapestLabel,
-  marketPieces,
-  shortSeller,
-  toListingUi,
-} from './marketUiState';
+import { canSearchMarket, cheapestLabel, marketPieces, toListingUi } from './marketUiState';
 
 const SHEET = parseCollectionSheet(SAMPLE_SHEET_CSV);
 const collection = (id: number): Collection => {
@@ -155,17 +149,6 @@ describe('marketPieces with costumes and materials', () => {
     });
 
     expect(marketPieces(collection(5), catalog, unnamed).pieces[0]?.label).toBe('40100001');
-  });
-});
-
-describe('shortSeller', () => {
-  it('keeps the ends of an address, with or without its prefix', () => {
-    expect(shortSeller('ebb88102b3C561168aF72f71fdB9eA1469FDAA63')).toBe('0xebb8…AA63');
-    expect(shortSeller('0xebb88102b3C561168aF72f71fdB9eA1469FDAA63')).toBe('0xebb8…AA63');
-  });
-
-  it('leaves a short value whole', () => {
-    expect(shortSeller('abcd')).toBe('0xabcd');
   });
 });
 

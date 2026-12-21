@@ -37,6 +37,12 @@ export const OFFER_FLUSH_MS = 1000;
 
 const NO_OFFERS: BestOffers = { offers: [], overpriced: [], withoutOffer: [] };
 
+/**
+ * One object for "nothing read": the ranking is memoised on it and handed to state during render, so
+ * a fresh one on each render ranks anew every time and never stops rendering.
+ */
+const NOTHING_READ: Readonly<Record<string, Outcome>> = {};
+
 export type OffersPhase = 'idle' | 'running' | 'done' | 'stopped';
 
 type Outcome =
@@ -98,13 +104,20 @@ export const useBestOffers = (
 
   // The answers of another set of pieces are not this set's.
   const current: Reading =
-    reading.signature === signature ? reading : { signature, phase: 'idle', outcomes: {} };
+    reading.signature === signature
+      ? reading
+      : { signature, phase: 'idle', outcomes: NOTHING_READ };
 
-  // Leaving, or asking about other pieces, stops whatever is still being read.
+  // Leaving, or asking about other pieces, ends whatever is still being read, as STOP does: coming
+  // back to those pieces finds what was read, not a read that would never finish.
   useEffect(
     () => () => {
-      run.current?.abort();
+      flushNow.current?.();
       flushNow.current = null;
+      run.current?.abort();
+      setReading((now) =>
+        now.signature === signature && now.phase === 'running' ? { ...now, phase: 'stopped' } : now,
+      );
     },
     [signature],
   );

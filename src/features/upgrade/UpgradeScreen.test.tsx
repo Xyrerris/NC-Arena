@@ -4,8 +4,9 @@
  * The sheets and the market are fakes the test controls.
  */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import type * as ReactNative from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import {
@@ -89,6 +90,20 @@ const SWORD: HeldEquipment = {
   equipped: false,
 };
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
+// The module react-native's getter reads: spying on the index export does not reach components.
+const atOneX = () =>
+  jest
+    .spyOn(
+      jest.requireActual<{ default: typeof ReactNative.useWindowDimensions }>(
+        'react-native/Libraries/Utilities/useWindowDimensions',
+      ),
+      'default',
+    )
+    .mockReturnValue({ width: 360, height: 740, scale: 3, fontScale: 1 });
+
 describe('UpgradeScreen', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;
@@ -167,6 +182,15 @@ describe('UpgradeScreen', () => {
     jest.useRealTimers();
   });
 
+  it('opens "You" from its bar, before the sheets are in and after', async () => {
+    await render(<UpgradeScreen />, { wrapper: wrapper() });
+    await press('upgrade-you');
+    await act(async () => {});
+    await press('upgrade-you');
+
+    expect(mockPush.mock.calls).toEqual([['/you'], ['/you']]);
+  });
+
   it('reads nothing until asked, then lists what is in range, best share of the ceiling first', async () => {
     await mount();
 
@@ -177,17 +201,106 @@ describe('UpgradeScreen', () => {
 
     // Grades 7, 8 and 9: grade 7 starts switched on, and every level is shown.
     expect(scan.mock.calls.map((call) => call[2]).sort()).toEqual([10171000, 10181000, 10191000]);
-    expect(text('upgrade-status')).toBe(words.status(3, 3, false));
+    // A finished read is told once, in a toast, and leaves no green line behind.
+    expect(screen.getByTestId('upgrade-toast')).toBeTruthy();
+    expect(screen.getByText(words.status(3, 3, false))).toBeTruthy();
+    expect(screen.queryByTestId('upgrade-status')).toBeNull();
     const ids = screen
       .queryAllByTestId(/^upgrade-row-/)
       .map((node) => String(node.props.testID).replace('upgrade-row-', ''));
     expect(ids).toEqual(['raised', 'ult']);
   });
 
-  it('hides +0 pieces when ONLY RAISED is on and says how many qualify', async () => {
+  it('holds only what scopes a read until one exists, and the view filters after it', async () => {
+    const chips = ['upgrade-grade-all', 'upgrade-slot-all', 'upgrade-only-raised'];
+    const filters = ['upgrade-filters-toggle', 'upgrade-plan', ...chips];
     await mount();
-    await press('upgrade-only-raised');
+
+    expect(screen.getByTestId('upgrade-valkyrie')).toBeTruthy();
+    expect(screen.getByTestId('upgrade-thresholds-toggle')).toBeTruthy();
+    expect(screen.getByText(words.grade7Note)).toBeTruthy();
+    for (const id of filters) expect(screen.queryByTestId(id)).toBeNull();
+
     await press('upgrade-find');
+
+    // The filters are folded to one line, saying what narrows the list; the chips come when asked.
+    expect(screen.getByTestId('upgrade-filters-toggle')).toBeTruthy();
+    expect(screen.getByTestId('upgrade-plan')).toBeTruthy();
+    for (const id of chips) expect(screen.queryByTestId(id)).toBeNull();
+
+    await press('upgrade-filters-toggle');
+
+    for (const id of chips) expect(screen.getByTestId(id)).toBeTruthy();
+  });
+
+  it('brings a filter back, still on, after grade 7 clears the read', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-filters-toggle');
+    await press('upgrade-only-raised');
+
+    await press('upgrade-valkyrie');
+
+    expect(screen.queryByTestId('upgrade-only-raised')).toBeNull();
+    expect(screen.queryByTestId('upgrade-row-raised')).toBeNull();
+    expect(text('upgrade-idle')).toBe(words.nothingYet);
+
+    await press('upgrade-find');
+
+    expect(screen.getByTestId('upgrade-only-raised').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+  });
+
+  it('ends a read that grade 7 interrupts, instead of leaving it running', async () => {
+    // A scan that never answers: the read is still running when the pieces change.
+    scan.mockImplementation(() => new Promise<never>(() => {}));
+    await mount();
+    await press('upgrade-find');
+    expect(screen.getByTestId('upgrade-stop')).toBeTruthy();
+
+    await press('upgrade-valkyrie');
+    await press('upgrade-valkyrie');
+
+    expect(screen.queryByTestId('upgrade-stop')).toBeNull();
+    expect(screen.getByTestId('upgrade-find')).toBeTruthy();
+  });
+
+  it('goes back to every grade when grade 7 is switched off while filtered on it', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-filters-toggle');
+    await press('upgrade-grade-7');
+
+    await press('upgrade-valkyrie');
+    await press('upgrade-find');
+
+    expect(screen.queryByTestId('upgrade-grade-7')).toBeNull();
+    expect(screen.getByTestId('upgrade-grade-all').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    expect(screen.getByTestId('upgrade-row-raised')).toBeTruthy();
+  });
+
+  it('keeps another grade filter when grade 7 is switched off', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-filters-toggle');
+    await press('upgrade-grade-8');
+
+    await press('upgrade-valkyrie');
+    await press('upgrade-find');
+
+    expect(screen.getByTestId('upgrade-grade-8').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+  });
+
+  it('hides +0 pieces when Only raised is on and says how many qualify', async () => {
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-filters-toggle');
+    await press('upgrade-only-raised');
 
     expect(screen.queryByTestId('upgrade-row-ult')).toBeNull();
     expect(screen.getByTestId('upgrade-row-raised')).toBeTruthy();
@@ -197,7 +310,7 @@ describe('UpgradeScreen', () => {
   it('counts what is over a ceiling set by the owner, without listing it', async () => {
     await mount();
     await press('upgrade-find');
-    await press('upgrade-ceilings-toggle');
+    await press('upgrade-thresholds-toggle');
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('upgrade-ceiling-8'), '4');
     });
@@ -206,16 +319,17 @@ describe('UpgradeScreen', () => {
     expect(text('upgrade-over')).toBe(words.overCeiling(1));
   });
 
-  it('shows the default ceiling and bargain threshold of each grade as the placeholder', async () => {
+  it('says the default ceiling and bargain threshold of each grade once, in the hint', async () => {
     await mount();
-    await press('upgrade-find');
-    await press('upgrade-ceilings-toggle');
-    await press('upgrade-bargains-toggle');
+    // Available before any read: they scope what the read will rank.
+    await press('upgrade-thresholds-toggle');
 
-    expect(screen.getByTestId('upgrade-ceiling-8').props.placeholder).toBe('6');
-    expect(screen.getByTestId('upgrade-ceiling-7').props.placeholder).toBe('5');
-    expect(screen.getByTestId('upgrade-bargain-8').props.placeholder).toBe('0,8');
-    expect(screen.getByTestId('upgrade-bargain-7').props.placeholder).toBe('4');
+    expect(screen.getByText(words.ceilingHint('6'))).toBeTruthy();
+    expect(screen.getByText(words.ceilingHint('5'))).toBeTruthy();
+    expect(screen.getByText(words.bargainHint('0,8'))).toBeTruthy();
+    expect(screen.getByText(words.bargainHint('4'))).toBeTruthy();
+    // Not again in the empty field.
+    expect(screen.getByTestId('upgrade-ceiling-8').props.placeholder).toBeUndefined();
   });
 
   it('calls an offer a bargain at the threshold the owner sets', async () => {
@@ -224,13 +338,16 @@ describe('UpgradeScreen', () => {
 
     expect(screen.queryByText(words.bandOptimum)).toBeNull();
 
-    await press('upgrade-bargains-toggle');
+    await press('upgrade-thresholds-toggle');
     await act(async () => {
       fireEvent.changeText(screen.getByTestId('upgrade-bargain-8'), '5');
     });
 
     expect(screen.getByText(words.bandOptimum)).toBeTruthy(); // the grade 8 +1 at 4.7 /G
     expect(screen.getByTestId('upgrade-add-bargains')).toBeTruthy();
+    // With a value of the owner's own, the line no longer says "default".
+    expect(screen.queryByText(words.thresholdsDefault)).toBeNull();
+    expect(screen.getByText(words.thresholds)).toBeTruthy();
   });
 
   it('offers to buy a selection with its total', async () => {
@@ -240,10 +357,28 @@ describe('UpgradeScreen', () => {
 
     expect(text('upgrade-bar-title')).toBe('1 piece selected · 6 NCG');
     expect(screen.getByTestId('upgrade-buy')).toBeTruthy();
+    // At 2x the note waits for the batch sheet.
+    expect(screen.queryByTestId('upgrade-bar-note')).toBeNull();
+    await press('upgrade-buy');
+    expect(text('upgrade-bar-note')).toBe(words.barNote);
+    await press('batch-close');
 
     await press('upgrade-clear');
 
     expect(screen.queryByTestId('upgrade-bar')).toBeNull();
+  });
+
+  it('keeps the note in the bar at 1x, and does not repeat it in the sheet', async () => {
+    const window = atOneX();
+    await mount();
+    await press('upgrade-find');
+    await press('upgrade-select-raised');
+
+    expect(text('upgrade-bar-note')).toBe(words.barNote);
+    await press('upgrade-buy');
+
+    expect(screen.getAllByTestId('upgrade-bar-note')).toHaveLength(1);
+    window.mockRestore();
   });
 
   it('says why the sheets failed and tries again', async () => {
@@ -303,7 +438,7 @@ describe('UpgradeScreen', () => {
     it('is out of reach until the market has been read', async () => {
       await mount();
 
-      expect(screen.getByTestId('upgrade-plan').props.accessibilityState?.disabled).toBe(true);
+      expect(screen.queryByTestId('upgrade-plan')).toBeNull();
     });
 
     it('plans the cheapest material for a piece of the bag and selects it for the cart', async () => {
@@ -326,7 +461,7 @@ describe('UpgradeScreen', () => {
       expect(text('upgrade-bar-title')).toBe('1 piece selected · 6 NCG');
     });
 
-    it('folds the list once a piece is chosen, and CHANGE opens it again', async () => {
+    it('folds the list once a piece is chosen, and Change opens it again', async () => {
       withAvatar();
       inventory = bag([SWORD, { ...SWORD, tradableId: 'other', hasSkill: true }]);
       await mount();
@@ -342,6 +477,38 @@ describe('UpgradeScreen', () => {
       await press('planner-change');
 
       expect(screen.getByTestId('planner-piece-other')).toBeTruthy();
+    });
+
+    it('pins the select action with Close beside it once there is a plan, and not before', async () => {
+      withAvatar();
+      inventory = bag([SWORD]);
+      await mount();
+      await press('upgrade-find');
+      await press('upgrade-plan');
+      await act(async () => {});
+
+      // Choosing a piece: no footer, the header carries Close.
+      expect(screen.queryByTestId('planner-sheet-footer')).toBeNull();
+      expect(screen.getAllByTestId('planner-close')).toHaveLength(1);
+
+      await press('planner-piece-my-sword');
+
+      const footer = within(screen.getByTestId('planner-sheet-footer'));
+      expect(footer.getByTestId('planner-select')).toBeTruthy();
+      expect(footer.getByTestId('planner-close')).toBeTruthy();
+      expect(screen.getAllByTestId('planner-close')).toHaveLength(1);
+      // The lowest target is the piece's level + 1: the minus is disabled there.
+      expect(screen.getByTestId('planner-lower').props.accessibilityState.disabled).toBe(true);
+    });
+
+    it('has no footer when the bag cannot be read', async () => {
+      await mount();
+      await press('upgrade-find');
+      await press('upgrade-plan');
+      await act(async () => {});
+
+      expect(screen.queryByTestId('planner-sheet-footer')).toBeNull();
+      expect(screen.getByTestId('planner-close')).toBeTruthy();
     });
 
     it('filters the pieces by slot', async () => {

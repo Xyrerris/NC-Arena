@@ -6,10 +6,13 @@
  * fontScale 2, so every render here is also a 200 % font-scale render.
  */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+
+import type { AccountGateway } from '@/core/common';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { colorSchemes } from '@/core/design-system';
 import { err, ok, type AvatarSource } from '@/core/common';
 import { ArenaDataProvider, type RosterRepository } from '@/core/data';
 import type { PlayerDraft } from '@/core/model';
@@ -21,8 +24,10 @@ import {
 } from '@/core/testing';
 
 import { ViewerAvatarSection } from './ViewerAvatarSection';
+import { YouAvatarRow } from './YouAvatarRow';
 import {
   ADDRESS_ERROR,
+  SAVED_LOCAL_NOTE,
   SAVED_NOTE,
   notFoundMessage,
   uncheckedMessage,
@@ -63,6 +68,12 @@ const wrapWith = (repository: RosterRepository, avatarSource?: AvatarSource) =>
     );
   };
 
+// Never called: its presence is what says this build has a backend.
+const GATEWAY = {
+  createAccount: jest.fn(),
+  linkDevice: jest.fn(),
+} as unknown as AccountGateway;
+
 describe('ViewerAvatarSection', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;
@@ -95,14 +106,39 @@ describe('ViewerAvatarSection', () => {
     });
   };
 
-  it('renders nothing while nobody is "you"', async () => {
-    await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository) });
-    expect(screen.queryByTestId('viewer-avatar')).toBeNull();
+  it('says why there is nothing to set while nobody is "you", and offers the choice', async () => {
+    const onChooseViewer = jest.fn();
+    await render(<ViewerAvatarSection onChooseViewer={onChooseViewer} />, {
+      wrapper: wrapWith(repository),
+    });
+
+    expect(screen.queryByTestId('viewer-avatar-address')).toBeNull();
+    expect(screen.getByText('Choose who you are first.')).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: 'Choose who you are' }));
+    expect(onChooseViewer).toHaveBeenCalled();
+  });
+
+  it('summarises on "You" what is stored, or why nothing can be', async () => {
+    await render(<YouAvatarRow onPress={jest.fn()} />, { wrapper: wrapWith(repository) });
+    expect(screen.getByText('Choose who you are first')).toBeTruthy();
+
+    await act(async () => makeViewer());
+    expect(screen.getByText('No avatar saved')).toBeTruthy();
+
+    await act(async () => {
+      repository.setViewerAvatar({ planet: 'odin', address: ADDRESS });
+    });
+    expect(screen.getByText(/^Odin · 0x1023/)).toBeTruthy();
   });
 
   it('stores the planet and a lower-cased address, and says it will sync later', async () => {
+    const paired = createTestRepository(handle.db, undefined, GATEWAY);
+    paired.preferences.setApiKey('test-key');
+    repository = paired.repository;
     makeViewer();
-    await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository) });
+    await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+      wrapper: wrapWith(repository),
+    });
 
     await act(async () => {
       fireEvent.press(screen.getByTestId('viewer-avatar-planet-odin'));
@@ -117,9 +153,27 @@ describe('ViewerAvatarSection', () => {
     expect(screen.getByTestId('viewer-avatar-current').props.children).toContain('Odin');
   });
 
+  it.each([
+    ['a device that never paired', GATEWAY],
+    ['a build with no backend', undefined],
+  ])('promises no account on %s', async (_, gateway) => {
+    repository = createTestRepository(handle.db, undefined, gateway).repository;
+    makeViewer();
+    await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+      wrapper: wrapWith(repository),
+    });
+
+    await enter(ADDRESS);
+    await save();
+
+    expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_LOCAL_NOTE);
+  });
+
   it('refuses an address that cannot be one, and stores nothing', async () => {
     makeViewer();
-    await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository) });
+    await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+      wrapper: wrapWith(repository),
+    });
 
     await enter('0x1023');
     await save();
@@ -130,7 +184,9 @@ describe('ViewerAvatarSection', () => {
 
   it('clears the complaint as soon as the address is edited', async () => {
     makeViewer();
-    await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository) });
+    await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+      wrapper: wrapWith(repository),
+    });
     await enter('nope');
     await save();
     expect(screen.queryByTestId('viewer-avatar-address-error')).not.toBeNull();
@@ -154,7 +210,9 @@ describe('ViewerAvatarSection', () => {
     it('shows the name behind the address and stores nothing until it is confirmed', async () => {
       makeViewer();
       const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
-      await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository, source) });
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
 
       await enter(CHECKSUM);
       await save();
@@ -168,13 +226,73 @@ describe('ViewerAvatarSection', () => {
       await press('viewer-avatar-confirm-yes');
 
       expect(repository.getViewerAvatar()).toEqual({ planet: 'heimdall', address: ADDRESS });
-      expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_NOTE);
+      expect(screen.getByTestId('viewer-avatar-note').props.children).toBe(SAVED_LOCAL_NOTE);
+    });
+
+    it('asks in a sheet whose one filled button is Yes, this is me, with Change as text', async () => {
+      makeViewer();
+      const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
+      await enter(ADDRESS);
+      await save();
+
+      const footer = within(screen.getByTestId('viewer-avatar-confirm-footer'));
+      const filled = ['Yes, this is me', 'Change'].filter((label) => {
+        const style = Object.assign(
+          {},
+          ...[footer.getByText(label).props.style].flat(Infinity).filter(Boolean),
+        );
+        return style.color === colorSchemes.dark.onAccent;
+      });
+      expect(filled).toEqual(['Yes, this is me']);
+      // With a footer pinned the sheet has no header Close.
+      expect(screen.queryByTestId('viewer-avatar-sheet-close')).toBeNull();
+    });
+
+    it('stores nothing when the sheet is dismissed from its scrim', async () => {
+      makeViewer();
+      const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
+      await enter(ADDRESS);
+      await save();
+
+      await act(async () => {
+        fireEvent.press(
+          screen.getByTestId('viewer-avatar-confirm-scrim', { includeHiddenElements: true }),
+        );
+      });
+
+      expect(screen.queryByTestId('viewer-avatar-confirm')).toBeNull();
+      expect(repository.getViewerAvatar()).toBeNull();
+    });
+
+    it('shows no footer for a failed check, only Close, which drops it', async () => {
+      makeViewer();
+      const source = sourceAnswering(Promise.resolve(ok(null)));
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
+      await enter(ADDRESS);
+      await save();
+
+      expect(screen.queryByTestId('viewer-avatar-sheet-footer')).toBeNull();
+
+      await press('viewer-avatar-sheet-close');
+
+      expect(screen.queryByTestId('viewer-avatar-sheet')).toBeNull();
+      expect(repository.getViewerAvatar()).toBeNull();
     });
 
     it('stores nothing when the user says it is not them', async () => {
       makeViewer();
       const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
-      await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository, source) });
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
       await enter(ADDRESS);
       await save();
 
@@ -187,7 +305,9 @@ describe('ViewerAvatarSection', () => {
     it('says so when the chain has nobody there, and stores nothing', async () => {
       makeViewer();
       const source = sourceAnswering(Promise.resolve(ok(null)));
-      await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository, source) });
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
       await enter(ADDRESS);
       await save();
 
@@ -203,7 +323,9 @@ describe('ViewerAvatarSection', () => {
       const source = sourceAnswering(
         Promise.resolve(err({ reason: 'OFFLINE' as const, message: 'down' })),
       );
-      await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository, source) });
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
       await enter(ADDRESS);
       await save();
 
@@ -220,7 +342,9 @@ describe('ViewerAvatarSection', () => {
     it('does not look anything up for an address that cannot be one', async () => {
       makeViewer();
       const source = sourceAnswering(Promise.resolve(ok(IDENTITY)));
-      await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository, source) });
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
       await enter('0x1023');
       await save();
 
@@ -235,7 +359,9 @@ describe('ViewerAvatarSection', () => {
         answer = resolve;
       });
       const source = sourceAnswering(slow as ReturnType<AvatarSource['readAvatar']>);
-      await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository, source) });
+      await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+        wrapper: wrapWith(repository, source),
+      });
       await enter(ADDRESS);
       await save();
       expect(screen.queryByTestId('viewer-avatar-checking')).not.toBeNull();
@@ -256,7 +382,9 @@ describe('ViewerAvatarSection', () => {
     makeViewer();
     repository.setViewerAvatar({ planet: 'heimdall', address: ADDRESS });
 
-    await render(<ViewerAvatarSection />, { wrapper: wrapWith(repository) });
+    await render(<ViewerAvatarSection onChooseViewer={jest.fn()} />, {
+      wrapper: wrapWith(repository),
+    });
 
     expect(screen.getByTestId('viewer-avatar-address').props.value).toBe(ADDRESS);
     expect(screen.getByTestId('viewer-avatar-current').props.children).toContain('Heimdall');

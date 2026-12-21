@@ -5,7 +5,7 @@ import { AccountSetupScreen } from '@/features/accountSetup';
 
 /**
  * Pairing a device later, after the first launch skipped it (ADR-0038). The same screen the
- * gate shows, reached from the "You" screen's `AccountConnectPrompt` instead of standing in
+ * gate shows, reached from the account row of the "You" screen instead of standing in
  * front of the app.
  *
  * Every way out goes back to where the user came from: linked, created and acknowledged, or

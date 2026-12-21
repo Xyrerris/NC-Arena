@@ -12,16 +12,23 @@
  */
 
 import { FlashList } from '@shopify/flash-list';
-import { memo, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { memo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  ArenaButton,
-  ArenaText,
-  ScreenScaffold,
-  color,
+  AppBar,
+  EmptyState,
+  ErrorState,
+  Icon,
+  ListRow,
+  LoadingState,
+  Notice,
+  PushedScreen,
+  PushedScroll,
+  ThemedButton,
+  ThemedText,
   layout,
-  radius,
   space,
 } from '@/core/design-system';
 import type { PlayerId } from '@/core/model';
@@ -40,120 +47,129 @@ export interface ViewerChoiceScreenProps {
   /** Leaves without choosing. Absent when there is no viewer to fall back to. */
   onCancel?: () => void;
   onAddPlayer: () => void;
-  /**
-   * Rendered at the end of every state this screen has. It carries the roster backup
-   * controls (ADR-0033), and the state that needs them most is `empty`: a phone with nothing
-   * to pick from is a phone that has just been wiped.
-   */
-  footer?: ReactNode;
 }
 
-export function ViewerChoiceScreen({
-  onChosen,
-  onCancel,
-  onAddPlayer,
-  footer,
-}: ViewerChoiceScreenProps) {
-  const { state, onChoose } = useViewerChoice({ onChosen });
+export function ViewerChoiceScreen({ onChosen, onCancel, onAddPlayer }: ViewerChoiceScreenProps) {
+  const { state, onChoose, onRetry } = useViewerChoice({ onChosen });
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
-      <View style={styles.header}>
-        {onCancel === undefined ? null : (
-          <View style={styles.backRow}>
-            <ArenaButton
+    <PushedScreen>
+      <AppBar
+        leading={
+          onCancel === undefined ? undefined : (
+            <ThemedButton
               label={playerFormStrings.cancel}
-              variant="secondary"
+              variant="quiet"
               onPress={onCancel}
               accessibilityLabel={playerFormStrings.cancelChoiceA11y}
               testID="viewer-choice-cancel"
             />
-          </View>
-        )}
+          )
+        }
+      />
 
-        <ArenaText variant="displaySmall" tone="primary" accessibilityRole="header">
-          {playerFormStrings.whoAreYou}
-        </ArenaText>
-        <ArenaText variant="bodySmall" tone="subtle">
-          {playerFormStrings.whoAreYouBody}
-        </ArenaText>
-      </View>
+      <ChoiceBody state={state} onChoose={onChoose} onRetry={onRetry} onAddPlayer={onAddPlayer} />
+    </PushedScreen>
+  );
+}
 
-      <ChoiceBody state={state} onChoose={onChoose} onAddPlayer={onAddPlayer} footer={footer} />
-    </ScreenScaffold>
+/** The question and what answering it does. It scrolls away with what is under it. */
+function Intro() {
+  return (
+    <View style={styles.intro}>
+      <ThemedText variant="displaySmall" tone="primary" accessibilityRole="header">
+        {playerFormStrings.whoAreYou}
+      </ThemedText>
+      <ThemedText variant="bodyMessage" tone="body">
+        {playerFormStrings.whoAreYouBody}
+      </ThemedText>
+    </View>
   );
 }
 
 interface ChoiceBodyProps {
   state: ViewerChoiceUiState;
   onChoose: (id: PlayerId) => void;
+  onRetry: () => void;
   onAddPlayer: () => void;
-  footer?: ReactNode;
 }
 
-function ChoiceBody({ state, onChoose, onAddPlayer, footer }: ChoiceBodyProps) {
+function ChoiceBody({ state, onChoose, onRetry, onAddPlayer }: ChoiceBodyProps) {
+  const insets = useSafeAreaInsets();
+
   switch (state.kind) {
     case 'loading':
       return (
-        <View style={styles.centred} testID="viewer-choice-loading">
-          <ActivityIndicator color={color.accent} />
-          <ArenaText variant="bodySmall" tone="subtle">
+        <PushedScroll testID="viewer-choice-loading">
+          <Intro />
+          <LoadingState accessibilityLabel={playerFormStrings.choiceLoading} />
+          {/* The skeleton already says this to a screen reader; the words are for the eye. */}
+          <ThemedText
+            variant="bodySmall"
+            tone="muted"
+            align="center"
+            style={styles.caption}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
             {playerFormStrings.choiceLoading}
-          </ArenaText>
-          {footer}
-        </View>
+          </ThemedText>
+        </PushedScroll>
       );
 
     case 'error':
       return (
-        <View style={styles.centred} testID="viewer-choice-error">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {playerFormStrings.choiceErrorTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="negative" align="center">
-            {state.message}
-          </ArenaText>
-          {footer}
-        </View>
+        <PushedScroll testID="viewer-choice-error">
+          <Intro />
+          <ErrorState
+            inline
+            title={playerFormStrings.choiceErrorTitle}
+            message={state.message}
+            retry={{
+              label: playerFormStrings.choiceRetry,
+              onPress: onRetry,
+              testID: 'viewer-choice-retry',
+            }}
+          />
+        </PushedScroll>
       );
 
     case 'empty':
       return (
-        <View style={styles.centred} testID="viewer-choice-empty">
-          <ArenaText variant="titleMedium" tone="primary" align="center">
-            {playerFormStrings.nobodyTitle}
-          </ArenaText>
-          <ArenaText variant="bodySmall" tone="subtle" align="center">
-            {playerFormStrings.nobodyBody}
-          </ArenaText>
-          <ArenaButton
-            label={playerFormStrings.addPlayerButton}
-            onPress={onAddPlayer}
-            accessibilityLabel={playerFormStrings.addPlayerA11y}
-            testID="viewer-choice-add-player"
+        <PushedScroll testID="viewer-choice-empty">
+          <Intro />
+          <EmptyState
+            inline
+            icon="users"
+            title={playerFormStrings.nobodyTitle}
+            message={playerFormStrings.nobodyBody}
+            action={{
+              label: playerFormStrings.addPlayerButton,
+              icon: 'plus',
+              primary: true,
+              onPress: onAddPlayer,
+              accessibilityLabel: playerFormStrings.addPlayerA11y,
+              testID: 'viewer-choice-add-player',
+            }}
           />
-          {footer}
-        </View>
+        </PushedScroll>
       );
 
     case 'ready':
       return (
         <>
+          {/* Over the list rather than in it: the refused row may be a long way down. */}
           {state.message === null ? null : (
-            <View style={styles.banner} testID="viewer-choice-message">
-              <ArenaText variant="bodySmall" tone="negative">
-                {state.message}
-              </ArenaText>
+            <View style={styles.message}>
+              <Notice text={state.message} tone="negative" live testID="viewer-choice-message" />
             </View>
           )}
           <FlashList
             data={state.candidates}
             keyExtractor={(candidate) => candidate.id}
             renderItem={({ item }) => <CandidateRow candidate={item} onPress={onChoose} />}
-            contentContainerStyle={styles.list}
-            // The list owns the remaining height, so the block goes inside it rather than
-            // under it — under it, the two would compete for the same space at 200 % scale.
-            ListFooterComponent={footer === undefined ? undefined : <>{footer}</>}
+            contentContainerStyle={{ paddingBottom: space[40] + insets.bottom }}
+            ListHeaderComponent={<Intro />}
             testID="viewer-choice-list"
           />
         </>
@@ -169,73 +185,45 @@ const CandidateRow = memo(function CandidateRow({
   onPress: (id: PlayerId) => void;
 }) {
   return (
-    <Pressable
+    <ListRow
       accessibilityLabel={candidateLabel(candidate)}
-      accessibilityRole="button"
-      // The current choice is a selected control, not merely a tinted one — the tint is
-      // invisible to a screen reader and to anyone who cannot separate the two greens.
-      accessibilityState={{ selected: candidate.isCurrent }}
       onPress={() => onPress(candidate.id)}
-      style={[styles.row, candidate.isCurrent && styles.currentRow]}
+      // A selected control, not merely a tinted one: the row says so to a screen reader too.
+      selected={candidate.isCurrent}
       testID={`viewer-choice-row-${candidate.id}`}
-    >
-      <ArenaText variant="numericMedium" tone="accent" style={styles.rank}>
-        {candidate.rankLabel}
-      </ArenaText>
-
-      <View style={styles.identity}>
-        <ArenaText variant="titleMedium" tone="primary">
-          {candidate.name}
-        </ArenaText>
-        <ArenaText variant="numericSmall" tone="subtle">
+      title={candidate.name}
+      leading={
+        <ThemedText variant="displayRank" tone="accent">
+          {candidate.rankLabel}
+        </ThemedText>
+      }
+      subtitle={
+        <ThemedText variant="numericSmall" tone="muted">
           {playerFormStrings.combatPower(candidate.combatPowerExact)}
-        </ArenaText>
-      </View>
-
-      {candidate.isCurrent ? (
-        <ArenaText variant="labelNano" tone="accent">
-          {playerFormStrings.thisIsYou}
-        </ArenaText>
-      ) : null}
-    </Pressable>
+        </ThemedText>
+      }
+      trailing={
+        candidate.isCurrent ? (
+          <View style={styles.tag}>
+            <Icon name="check" tone="accent" size={space[16]} />
+            <ThemedText variant="labelSmall" tone="primary">
+              {playerFormStrings.thisIsYou}
+            </ThemedText>
+          </View>
+        ) : undefined
+      }
+    />
   );
 });
 
 const styles = StyleSheet.create({
-  header: {
+  intro: {
     paddingHorizontal: layout.screenGutter,
-    paddingTop: space[6],
+    paddingTop: space[2],
+    paddingBottom: space[10],
     gap: space[8],
   },
-  backRow: { alignItems: 'flex-start' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[14],
-    paddingVertical: space[16],
-    paddingHorizontal: layout.screenGutter,
-    borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
-    minHeight: layout.minTouchTarget,
-  },
-  currentRow: { backgroundColor: color.decorative.accentWashFaint },
-  rank: { minWidth: space[28] },
-  identity: { flex: 1, gap: space[4] },
-  list: { paddingBottom: space[40] },
-  banner: {
-    marginHorizontal: layout.screenGutter,
-    marginTop: space[12],
-    padding: space[12],
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.negative,
-    backgroundColor: color.decorative.fill,
-  },
-  centred: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: layout.screenGutter,
-    gap: space[12],
-  },
+  message: { paddingHorizontal: layout.screenGutter, paddingVertical: space[8] },
+  caption: { paddingHorizontal: layout.screenGutter, paddingVertical: space[12] },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
 });

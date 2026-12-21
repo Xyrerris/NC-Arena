@@ -65,6 +65,19 @@ const EQUIPMENT_BY_SUB_TYPE: Readonly<Record<number, EquipmentType>> = {
   10: 'Ring',
 };
 
+/**
+ * Whether the per-purchase limit alone already refuses this price. The card asks this before it
+ * offers a passphrase field; the flow asks it again on the fresh listing.
+ */
+export const limitRefusal = (price: number, limitNcg: number | null) => {
+  if (limitNcg === null) {
+    return refuse('NO_LIMIT', 'Set a limit per purchase first: with none, nothing can be bought.');
+  }
+  return price > limitNcg
+    ? refuse('OVER_LIMIT', `This costs more than your limit of ${limitNcg} NCG.`)
+    : null;
+};
+
 /** What the purchase action names of a listing, or null when it is not equipment this layout covers. */
 export function toPurchaseOffer(listing: MarketListing): PurchaseOffer | null {
   const equipmentType = EQUIPMENT_BY_SUB_TYPE[listing.itemSubType];
@@ -175,12 +188,8 @@ export function checkPurchase(input: PolicyInput): Refusal | null {
   if (!sameAddress(input.avatarAgent, input.keyAddress)) {
     return refuse('WRONG_ACCOUNT', 'This keystore is not the account of your avatar.');
   }
-  if (input.limitNcg === null) {
-    return refuse('NO_LIMIT', 'Set a limit per purchase first: with none, nothing can be bought.');
-  }
-  if (fresh.price > input.limitNcg) {
-    return refuse('OVER_LIMIT', `This costs more than your limit of ${input.limitNcg} NCG.`);
-  }
+  const overLimit = limitRefusal(fresh.price, input.limitNcg);
+  if (overLimit !== null) return overLimit;
   if (input.balanceNcg === null) {
     return refuse('NO_BALANCE', 'Your balance could not be read, so it is not known to be enough.');
   }

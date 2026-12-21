@@ -30,6 +30,9 @@ interface Reading {
   readonly outcomes: Readonly<Record<number, MaterialOutcome>>;
 }
 
+/** One object for "nothing read": a fresh one on each render would not be the same answer twice. */
+const NOTHING_READ: Readonly<Record<number, MaterialOutcome>> = {};
+
 export interface UpgradeMarket {
   readonly phase: MarketPhase;
   readonly total: number;
@@ -59,7 +62,11 @@ export const useUpgradeMarket = (
   const avatar = useViewerAvatar();
   const signature = candidates.map((candidate) => candidate.itemId).join(',');
 
-  const [reading, setReading] = useState<Reading>({ signature, phase: 'idle', outcomes: {} });
+  const [reading, setReading] = useState<Reading>({
+    signature,
+    phase: 'idle',
+    outcomes: NOTHING_READ,
+  });
   const [ownAgent, setOwnAgent] = useState<string | null>(null);
   const [sold, setSold] = useState<ReadonlySet<string>>(new Set());
   const markSold = useCallback((productId: string) => {
@@ -68,12 +75,18 @@ export const useUpgradeMarket = (
   const run = useRef<AbortController | null>(null);
 
   const current: Reading =
-    reading.signature === signature ? reading : { signature, phase: 'idle', outcomes: {} };
+    reading.signature === signature
+      ? reading
+      : { signature, phase: 'idle', outcomes: NOTHING_READ };
 
-  // Leaving, or asking about other candidates, stops whatever is still being read.
+  // Leaving, or asking about other candidates, ends whatever is still being read, as STOP does:
+  // coming back to those candidates finds what was read, not a read that would never finish.
   useEffect(
     () => () => {
       run.current?.abort();
+      setReading((now) =>
+        now.signature === signature && now.phase === 'running' ? { ...now, phase: 'stopped' } : now,
+      );
     },
     [signature],
   );

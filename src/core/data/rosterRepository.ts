@@ -902,6 +902,9 @@ export const createRosterRepository = ({
      */
     canLinkAccount: (): boolean => gateway !== undefined && preferences.getApiKey() === null,
 
+    /** Whether there is an account for a change to reach: a backend and a stored key. */
+    isPaired: (): boolean => gateway !== undefined && preferences.getApiKey() !== null,
+
     /**
      * Keeps this ladder offline and lets the gate close without an account (ADR-0038). For a
      * server that cannot be reached at first launch as much as for a user who never wants

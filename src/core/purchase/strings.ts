@@ -6,23 +6,26 @@
  */
 
 export const purchaseStrings = {
-  batchTry: 'TRY BUYING THE SELECTION (DRY RUN)',
+  listingCp: (cp: string) => `CP ${cp}`,
+  listingSeller: (seller: string) => `seller ${seller}`,
+  batchTry: 'Try buying the selection (dry run)',
   batchTryA11y: 'Check and sign every selected piece, sending nothing',
-  batchBuy: (total: string) => `BUY THE SELECTION FOR REAL (${total} NCG)`,
+  batchBuy: (total: string) => `Buy the selection for real (${total} NCG)`,
   batchBuyA11y: 'Open the confirmation to pay for every selected piece',
-  batchConfirm: (total: string) => `CONFIRM AND PAY ${total} NCG`,
-  batchCancel: 'CANCEL',
+  batchConfirm: (total: string) => `Confirm and pay ${total} NCG`,
   batchWarning: (count: number, total: string) =>
     `You are about to pay ${total} NCG for ${count} ${count === 1 ? 'piece' : 'pieces'}, in groups of ` +
     'up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.',
   batchTitle: 'Buy the selection',
-  batchClose: 'CLOSE',
+  /** Where the limits and the keystore are set: the wallet page under You. */
+  openYou: 'Open You',
+  batchClose: 'Close',
   batchCloseA11y: 'Close the batch',
   batchTotalLine: (count: number, total: string) =>
     `${count} ${count === 1 ? 'piece' : 'pieces'} · ${total} NCG in all`,
   batchLimitLine: (limit: string | null) =>
     limit === null
-      ? 'No batch limit is set, so no selection can be bought. Set one on the You tab.'
+      ? 'No batch limit is set, so no selection can be bought. Set one on the You screen.'
       : `Batch limit: ${limit} NCG`,
   batchExcluded: (count: number) =>
     `${count} selected ${count === 1 ? 'offer' : 'offers'} left out: only single pieces of ` +
@@ -33,17 +36,20 @@ export const purchaseStrings = {
     'payment that is settled before the next. If a piece was sold meanwhile, the group is split to find it.',
   batchRowWaiting: 'waiting',
   batchRowWorking: 'checking, signing, waiting for the chain…',
+  /** A dry run sends nothing, so there is no chain to wait for. */
+  batchRowWorkingDry: 'checking and signing…',
   batchRowNotAttempted: 'not attempted',
   batchSkipped: (why: string) => `Skipped, nothing moved: ${why}`,
-  batchSigned: (id: string) => `Checked and signed, nothing sent (${id}).`,
+  /** The row says it once; the closing line says nothing was sent and gives the group's one id. */
+  batchSigned: 'Checked and signed.',
   batchBought: (id: string) => `Bought (${id}).`,
   batchChainFailed: (reason: string) => `The chain refused it, nothing was bought: ${reason}`,
   batchUnknown: (message: string, id: string) =>
     `${message} Do not buy this piece again until you have looked at your inventory and your balance (${id}).`,
   batchNotAccepted: (message: string) =>
-    `The node did not accept it, so nothing was bought: ${message}`,
-  batchAllDry: (count: number) =>
-    `${count} ${count === 1 ? 'piece' : 'pieces'} checked and signed. Nothing was sent.`,
+    `The network did not accept it, so nothing was bought: ${message}`,
+  batchAllDry: (count: number, id: string | null) =>
+    `${count} ${count === 1 ? 'piece' : 'pieces'} checked and signed. Nothing was sent${id === null ? '' : ` (${id})`}.`,
   batchAllBought: (count: number, spent: string) =>
     `All ${count} ${count === 1 ? 'piece' : 'pieces'} bought for ${spent} NCG.`,
   batchStopped: (label: string, left: number) =>

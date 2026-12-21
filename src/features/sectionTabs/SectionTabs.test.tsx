@@ -1,12 +1,12 @@
 /**
- * The Arena | Collection switcher: it says which section is current, goes to the other with
- * `replace` (the two are siblings, so no history is built), and does nothing when the current
- * one is pressed again.
+ * The section bar: it says which section is current, goes to another with `replace` (the sections
+ * are siblings, so no history is built), and does nothing when the current one is pressed again.
  */
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
-import { SectionTabs } from './SectionTabs';
+import { SectionFrame, SectionTabs } from './SectionTabs';
 
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
@@ -38,7 +38,7 @@ describe('SectionTabs', () => {
   it('goes to the collection from the arena by replacing the route', async () => {
     await render(<SectionTabs current="arena" />);
 
-    await press('COLLECTION');
+    await press('Collection');
 
     expect(mockReplace).toHaveBeenCalledWith('/collection');
   });
@@ -46,7 +46,7 @@ describe('SectionTabs', () => {
   it('goes back to the arena from the collection', async () => {
     await render(<SectionTabs current="collection" />);
 
-    await press('ARENA');
+    await press('Arena');
 
     expect(mockReplace).toHaveBeenCalledWith('/');
   });
@@ -54,7 +54,7 @@ describe('SectionTabs', () => {
   it('goes to the upgrade section by replacing the route', async () => {
     await render(<SectionTabs current="collection" />);
 
-    await press('UPGRADE');
+    await press('Upgrade');
 
     expect(mockReplace).toHaveBeenCalledWith('/upgrade');
   });
@@ -62,8 +62,19 @@ describe('SectionTabs', () => {
   it('does nothing when the current section is pressed again', async () => {
     await render(<SectionTabs current="arena" />);
 
-    await press('ARENA');
+    await press('Arena');
 
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('puts the screen and the bar together', async () => {
+    await render(
+      <SectionFrame current="arena">
+        <Text>the screen</Text>
+      </SectionFrame>,
+    );
+
+    expect(screen.getByText('the screen')).toBeTruthy();
+    expect(screen.getByTestId('section-tabs')).toBeTruthy();
   });
 });

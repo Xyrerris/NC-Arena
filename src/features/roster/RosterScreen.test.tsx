@@ -12,8 +12,17 @@
  */
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import type { ScaledSize } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { err, ok, type RosterSnapshot, type RosterSource } from '@/core/common';
@@ -192,7 +201,7 @@ describe('RosterScreen', () => {
 
     it('labels the season from the snapshot rather than from a literal', async () => {
       await renderRoster(repository);
-      expect(screen.getByTestId('roster-season')).toHaveTextContent('SEASON 41');
+      expect(screen.getByTestId('roster-season')).toHaveTextContent('Season 41');
     });
 
     it('counts the registered players, not the rows a search left behind', async () => {
@@ -203,12 +212,39 @@ describe('RosterScreen', () => {
       expect(screen.getByTestId('roster-count')).toHaveTextContent('4 registered players');
     });
 
-    it('shows the viewer once as a hero card and once as a row (ADR-0008)', async () => {
+    it('shows the viewer once on top and once in the ladder (ADR-0008)', async () => {
       await renderRoster(repository);
       expect(screen.getByTestId('viewer-card')).toBeTruthy();
-      expect(screen.getByText('1.000.000')).toBeTruthy();
+      const mine = within(screen.getByTestId('viewer-card'));
+      expect(mine.getByText('CP 1.000.000')).toBeTruthy();
       expect(screen.getByText('1,00 M')).toBeTruthy();
       expect(renderedNames().filter((name) => name === 'Aurel')).toHaveLength(1);
+    });
+
+    it('gives your row its padded rank and score, and says all of it in one label', async () => {
+      await renderRoster(repository);
+      const mine = within(screen.getByTestId('viewer-card'));
+      expect(mine.getByText('01')).toBeTruthy();
+      expect(mine.getByText('999 pts')).toBeTruthy();
+      // Both figures shrink rather than break in two at large text.
+      for (const figure of ['1,00 M', 'CP 1.000.000']) {
+        expect(mine.getByText(figure).props).toMatchObject({
+          numberOfLines: 1,
+          adjustsFontSizeToFit: true,
+        });
+      }
+      expect(screen.getByTestId('viewer-card').props.accessibilityLabel).toBe(
+        'Your avatar, Aurel, rank 1, CP 1.000.000, 1,00 M, 999 pts',
+      );
+    });
+
+    it('opens your own page from your row', async () => {
+      await renderRoster(repository);
+      fireEvent.press(screen.getByTestId('viewer-card'));
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: '/player/[id]',
+        params: { id: 'p-a' },
+      });
     });
 
     it('renders the exact combat power, grouped, in every row', async () => {
@@ -263,7 +299,7 @@ describe('RosterScreen', () => {
       await renderRoster(repository);
       await type('zzz');
       await waitFor(() => expect(screen.getByTestId('roster-empty')).toBeTruthy());
-      // The search field, the chips and the viewer card are not part of the list, so an
+      // The search field, the chips and your row are not among the rows, so an
       // empty result must not take them down with it. That is defect 5's real shape.
       expect(screen.getByTestId('roster-search')).toBeTruthy();
       expect(screen.getByTestId('viewer-card')).toBeTruthy();
@@ -344,7 +380,7 @@ describe('RosterScreen', () => {
       await renderRoster(repository, createStubLiveData({ error: boom }));
       await waitFor(() => expect(screen.getByTestId('roster-error')).toBeTruthy());
       expect(screen.getByText('the ladder is unreachable')).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'TRY AGAIN' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
     });
 
     it('re-runs the source when the retry is pressed', async () => {
@@ -360,7 +396,7 @@ describe('RosterScreen', () => {
       await renderRoster(repo, createStubLiveData({ error: new Error('gone') }));
       await waitFor(() => expect(screen.getByTestId('roster-error')).toBeTruthy());
 
-      fireEvent.press(screen.getByRole('button', { name: 'TRY AGAIN' }));
+      fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
       await waitFor(() => expect(attempts).toBe(1));
     });
 
@@ -381,9 +417,9 @@ describe('RosterScreen', () => {
 });
 
 /**
- * ADR-0020: the roster is where a new player is started from. The control is a sibling of
- * the list rather than a floating button, so it has to survive the states the list does —
- * including the empty one, which is exactly when it matters most.
+ * ADR-0020: the roster is where a new player is started from. The control sits in the app bar
+ * rather than floating over the list, and it has to be there when the list is empty, which is
+ * exactly when it matters most.
  */
 describe('RosterScreen — starting a new player', () => {
   let handle: TestDatabase;
@@ -415,7 +451,7 @@ describe('RosterScreen — starting a new player', () => {
     await renderRoster(repository);
     await type('Zzz');
 
-    // The header is a sibling of the list precisely so it does not go down with it
+    // The control is in the bar, so it cannot go down with the rows
     // (defect 5, ADR-0018). That has to stay true now that it carries an action.
     await waitFor(() => expect(screen.getByTestId('roster-empty')).toBeTruthy());
     expect(screen.getByTestId('roster-add-player')).toBeTruthy();
@@ -450,6 +486,42 @@ describe('RosterScreen — starting a new player', () => {
  * the way to fix them lives — and, before an avatar has been chosen at all, where the
  * question gets asked.
  */
+/**
+ * The way to "You" is in the bar in every state: over an empty roster it is how a wiped phone
+ * reaches its backup (ADR-0033).
+ */
+describe('RosterScreen — reaching "You"', () => {
+  let handle: TestDatabase;
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    jest.clearAllMocks();
+    handle = createTestDatabase();
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    handle.close();
+  });
+
+  it('opens it from an empty roster', async () => {
+    const { repository } = createTestRepository(handle.db);
+    await renderRoster(repository);
+    await waitFor(() => expect(screen.getByTestId('roster-empty')).toBeTruthy());
+
+    fireEvent.press(screen.getByRole('button', { name: 'You' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/you');
+  });
+
+  it('is already there while the roster is being read', async () => {
+    const { repository } = createTestRepository(handle.db);
+    await renderRoster(repository, createStubLiveData({ loaded: false }));
+
+    expect(screen.getByTestId('roster-you')).toBeTruthy();
+  });
+});
+
 describe('RosterScreen — reaching your own stats', () => {
   let handle: TestDatabase;
   let repository: RosterRepository;
@@ -466,7 +538,7 @@ describe('RosterScreen — reaching your own stats', () => {
     handle.close();
   });
 
-  it('asks who you are while there is no avatar, and offers no hero card to go with it', async () => {
+  it('asks who you are while there is no avatar, and offers no row of your own to go with it', async () => {
     await renderRoster(repository);
 
     expect(screen.queryByTestId('viewer-card')).toBeNull();
@@ -768,5 +840,54 @@ describe('RosterScreen — syncing, and saying so', () => {
     await waitFor(() =>
       expect(screen.getByTestId('roster-sync-status')).toHaveTextContent('Updated just now'),
     );
+  });
+});
+
+/** jest-expo runs at fontScale 2, so the layout of an ordinary phone setting has to be asked for. */
+describe('RosterScreen — at the default font scale', () => {
+  let handle: TestDatabase;
+  let wired: TestRepository;
+
+  beforeEach(async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    jest
+      .spyOn(
+        jest.requireActual<{ default: () => ScaledSize }>(
+          'react-native/Libraries/Utilities/useWindowDimensions',
+        ),
+        'default',
+      )
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
+    handle = createTestDatabase();
+    wired = createTestRepository(handle.db, sourceOf(FIXTURE));
+    expect((await wired.repository.refresh()).ok).toBe(true);
+  });
+
+  afterEach(async () => {
+    await cleanup();
+    handle.close();
+    jest.restoreAllMocks();
+  });
+
+  it('says the season once, in the bar', async () => {
+    await renderRoster(wired.repository);
+
+    expect(screen.getAllByTestId('roster-season')).toHaveLength(1);
+    expect(screen.getByTestId('roster-season')).toHaveTextContent('Season 41');
+  });
+
+  it('keeps a failed sync on screen with its retry', async () => {
+    const failing: RosterSource = {
+      name: 'failing',
+      fetchRoster: async () => err(new Error('airplane mode')),
+    };
+    await renderRoster(wired.restart(failing));
+
+    await act(async () => {
+      fireEvent(screen.getByTestId('roster-list'), 'refresh');
+    });
+
+    await waitFor(() => expect(screen.getByTestId('roster-sync-error')).toBeTruthy());
+    expect(screen.getByTestId('roster-sync-retry')).toBeTruthy();
   });
 });

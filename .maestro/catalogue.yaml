@@ -9,6 +9,18 @@
 appId: com.ncarena.arenascout
 ---
 - launchApp
+# A fresh install opens on the setup gate (ADR-0038). "Continue offline" keeps everything on the
+# device; this flow must never press "Create an account", which mints a real one.
+- runFlow:
+    when:
+      visible: 'This ladder needs an account'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: 'account-setup-skip'
+          direction: DOWN
+      - tapOn:
+          id: 'account-setup-skip'
 # Wait for the roster to paint before deep-linking. A VIEW intent that arrives while the
 # bundle is still loading finds no router listening and is dropped — there is no retry, so
 # the app simply stays on "/" and the flow spends its whole timeout photographing the roster.
@@ -17,31 +29,93 @@ appId: com.ncarena.arenascout
 - openLink: arenascout://catalogue
 # The deep link returns as soon as the intent is delivered, and this screen is the whole
 # design system mounted at once — the default assertion timeout expires while the roster is
-# still on screen, which is how this read as "VIEWERCARD is not visible" on the first run
-# against a device. The wait is on the assertion rather than a blind pause so the flow still
+# still on screen. The wait is on the assertion rather than a blind pause so the flow still
 # fails fast if the catalogue never arrives.
 - extendedWaitUntil:
-    visible: 'VIEWERCARD'
+    visible: 'THEMEDTEXT.*'
     timeout: 20000
-- takeScreenshot: catalogue-01-viewer
-
 # The widest value the formatter takes. If this assertion passes but the screenshot shows an ellipsis,
 # the promise the product is built on is broken and only the image says so.
-- scrollUntilVisible:
-    element:
-      text: 'STATROW.*'
-    direction: DOWN
 - assertVisible: '2\.418\.904\.113'
-- takeScreenshot: catalogue-02-stat-row
+- takeScreenshot: catalogue-01-numerics
 
+# The redesign's components, which close the screen: first in the dark scheme, then in the light
+# one, which can be seen nowhere else while it is switched off. The block is longer than a screen,
+# so it is photographed at several anchors, each centred; the anchor texts appear only in it.
 - scrollUntilVisible:
     element:
-      text: 'COMPAREBAR'
+      text: 'Collections'
     direction: DOWN
-- takeScreenshot: catalogue-03-compare-bar
-
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-05-tabs-dark
 - scrollUntilVisible:
     element:
-      text: 'ARENATEXT.*'
+      text: 'Grade 9 ceiling.*'
     direction: DOWN
-- takeScreenshot: catalogue-04-numerics
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-06-fields-dark
+- scrollUntilVisible:
+    element:
+      text: '3 items could not be read\.'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-07-notices-dark
+- scrollUntilVisible:
+    element:
+      text: '9\.007\.199\.254\.740\.991'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-13-stat-rows-dark
+- scrollUntilVisible:
+    element:
+      text: '12 offers selected.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-08-selection-dark
+- scrollUntilVisible:
+    element:
+      id: 'catalogue-scheme'
+    direction: UP
+    timeout: 60000
+- tapOn:
+    id: 'catalogue-scheme'
+- scrollUntilVisible:
+    element:
+      text: 'Collections'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-09-tabs-light
+- scrollUntilVisible:
+    element:
+      text: 'Grade 9 ceiling.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-10-fields-light
+- scrollUntilVisible:
+    element:
+      text: '3 items could not be read\.'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-11-notices-light
+- scrollUntilVisible:
+    element:
+      text: '9\.007\.199\.254\.740\.991'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-14-stat-rows-light
+- scrollUntilVisible:
+    element:
+      text: '12 offers selected.*'
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- takeScreenshot: catalogue-12-selection-light

@@ -94,7 +94,7 @@ describe('toMaterialRow', () => {
     const cheap = toMaterialRow(scored(listing('a', { price: 1 })), CATALOG);
     const unknown = toMaterialRow(scored(listing('a')), new Map());
 
-    expect(cheap.band).toBe('bargain');
+    expect(cheap.band).toBe('Bargain');
     expect(unknown.label).toBe('10181000 +1');
   });
 });

@@ -1,7 +1,14 @@
-import { Link, Stack } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { ArenaText, ScreenScaffold, layout, space } from '@/core/design-system';
+import {
+  AppBar,
+  PushedScreen,
+  ThemedButton,
+  ThemedText,
+  layout,
+  space,
+} from '@/core/design-system';
 
 // Constants here rather than in a `strings.ts`: every file under `src/app` is a route, so a
 // sibling strings module would become a screen.
@@ -17,22 +24,24 @@ const BACK_LABEL = 'Back to the roster';
  * unknown player id — is a separate concern and a Phase 4 exit criterion.
  */
 export default function NotFoundRoute() {
+  const router = useRouter();
   return (
-    <>
-      <Stack.Screen options={{ title: SCREEN_TITLE }} />
-      <ScreenScaffold>
-        <View style={styles.body}>
-          <ArenaText variant="displaySmall" tone="primary">
-            {MESSAGE}
-          </ArenaText>
-          <Link href="/" style={styles.link}>
-            <ArenaText variant="titleSmall" tone="accent">
-              {BACK_LABEL}
-            </ArenaText>
-          </Link>
+    <PushedScreen>
+      <AppBar title={SCREEN_TITLE} />
+      <View style={styles.body}>
+        <ThemedText variant="displaySmall" tone="primary">
+          {MESSAGE}
+        </ThemedText>
+        <View style={styles.link}>
+          <ThemedButton
+            label={BACK_LABEL}
+            variant="quiet"
+            onPress={() => router.navigate('/')}
+            testID="not-found-back"
+          />
         </View>
-      </ScreenScaffold>
-    </>
+      </View>
+    </PushedScreen>
   );
 }
 
@@ -43,5 +52,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenGutter,
     gap: space[12],
   },
-  link: { paddingVertical: space[4] },
+  // Hugs its label, at the start, as the figure draws it.
+  link: { alignItems: 'flex-start' },
 });

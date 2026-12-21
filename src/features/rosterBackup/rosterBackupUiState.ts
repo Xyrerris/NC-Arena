@@ -15,8 +15,6 @@ export const IMPORT_LABEL = 'Import roster';
 export const EXPORT_A11Y = 'Export roster — save it to a file you can keep';
 export const IMPORT_A11Y = 'Import roster — replace this roster with one from a file';
 
-export const SECTION_TITLE = 'This roster lives only here';
-
 /**
  * The state of one attempt. `busy` covers both directions rather than naming them, because
  * the two cannot overlap — each opens a system sheet that owns the screen until it closes —
@@ -63,3 +61,8 @@ export const IMPORT_CONFIRM_KEEP = 'Keep';
 export const IMPORT_CONFIRM_REPLACE = 'Replace';
 
 export type RosterBackupEvent = { type: 'export' } | { type: 'import' };
+
+export const PAGE_TITLE = 'Roster backup';
+
+export const rowSummary = (players: number): string =>
+  players === 0 ? 'No players yet' : `${plural(players, 'player')}, kept only on this device`;

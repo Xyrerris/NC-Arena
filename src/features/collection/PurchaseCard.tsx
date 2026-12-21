@@ -1,18 +1,21 @@
 /**
- * The card a listing opens before anyone could buy it (ADR-0044, "Next: buying", step A).
+ * The card a listing opens before anyone buys it (ADR-0044, "Next: buying", step A).
  *
- * It re-reads the offer, shows the price, the balance and what the buy would leave, and says plainly
- * that nothing is bought: there is no button to press because there is nothing behind one yet. The
- * view-model (`purchaseCardState`) decides every sentence; this only lays them out.
+ * It re-reads the offer, shows the price, the balance and what the buy would leave. The sheet that
+ * holds it is titled "Before buying"; what to press, and in live mode the pinned action, belong to
+ * `PurchaseTry`. The view-model (`purchaseCardState`) decides every sentence; this only lays them out.
  */
 
 import { StyleSheet, View } from 'react-native';
 
 import type { MarketListing } from '@/core/common';
+import { limitRefusal } from '@/core/common/purchasePolicy';
+import { useArenaData } from '@/core/data';
 import type { Planet } from '@/core/model';
-import { ArenaButton, ArenaText, space } from '@/core/design-system';
+import { StatusLine, ThemedButton, ThemedText, space } from '@/core/design-system';
 
-import { shortSeller, type MarketPiece } from './marketUiState';
+import { listingFacts, purchaseStrings } from '@/core/purchase';
+import type { MarketPiece } from './marketUiState';
 import { toPurchaseCardUi } from './purchaseCardState';
 import { PurchaseTry } from './PurchaseTry';
 import { collectionStrings as words } from './strings';
@@ -23,95 +26,127 @@ export interface PurchaseCardProps {
   piece: MarketPiece;
   listing: MarketListing;
   onBack: () => void;
+  /** Said under the offer: what the level it is sold at means for the piece (a raised offer). */
+  note?: string;
+  /** Leaves for the page where the limits and the keystore are set; given by whoever holds the sheet. */
+  onOpenYou?: () => void;
   /** Told once when the chain has confirmed the purchase of this listing. */
   onBought?: (productId: string) => void;
 }
 
-export function PurchaseCard({ planet, piece, listing, onBack, onBought }: PurchaseCardProps) {
+export function PurchaseCard({
+  planet,
+  piece,
+  listing,
+  onBack,
+  note,
+  onOpenYou,
+  onBought,
+}: PurchaseCardProps) {
   const check = usePurchaseCheck(planet, listing);
   const ui = toPurchaseCardUi(check, piece);
+  const { purchases } = useArenaData();
+  // Said, and nothing offered, before a passphrase is asked for a purchase that would be refused.
+  const overLimit =
+    check.kind === 'ready' && purchases !== undefined
+      ? limitRefusal(check.listing.price, purchases.getLimit())
+      : null;
 
   return (
     <View style={styles.card} testID="purchase-card">
-      <ArenaText variant="titleMedium" tone="primary" accessibilityRole="header">
-        {words.purchaseTitle}
-      </ArenaText>
-      <ArenaText variant="bodyMedium" tone="body">
+      <ThemedText variant="titleMedium" tone="primary" testID="purchase-name">
         {piece.label}
-      </ArenaText>
+      </ThemedText>
+
+      {note === undefined ? null : (
+        <ThemedText variant="bodySmall" tone="muted" testID="purchase-note">
+          {note}
+        </ThemedText>
+      )}
 
       {ui.message === null ? null : (
-        <ArenaText
-          variant="bodySmall"
-          tone={ui.status === 'checking' ? 'accent' : 'negative'}
-          accessibilityLiveRegion="polite"
+        <StatusLine
+          kind={ui.status === 'checking' ? 'neutral' : 'negative'}
+          live
           testID={`purchase-${ui.status}`}
         >
           {ui.message}
-        </ArenaText>
+        </StatusLine>
       )}
 
       {ui.offer === null ? null : (
         <View style={styles.block}>
-          <ArenaText variant="titleMedium" tone="primary" testID="purchase-price">
+          <ThemedText variant="titleMedium" tone="primary" testID="purchase-price">
             {ui.offer.price}
-          </ArenaText>
+          </ThemedText>
           {ui.offer.detail === null ? null : (
-            <ArenaText variant="bodyCaption" tone="subtle" testID="purchase-lot">
+            <ThemedText variant="bodySmall" tone="muted" testID="purchase-lot">
               {ui.offer.detail}
-            </ArenaText>
+            </ThemedText>
           )}
-          <ArenaText variant="bodyCaption" tone="subtle">
-            {words.listingSeller(shortSeller(listing.sellerAvatarAddress))}
-          </ArenaText>
+          <ThemedText variant="bodySmall" tone="muted">
+            {listingFacts(listing)}
+          </ThemedText>
           {ui.offer.countNote === null ? null : (
-            <ArenaText variant="bodySmall" tone="body" testID="purchase-count">
+            <ThemedText variant="bodyMedium" tone="body" testID="purchase-count">
               {ui.offer.countNote}
-            </ArenaText>
+            </ThemedText>
           )}
-          <ArenaText variant="bodySmall" tone="body" testID="purchase-sentence">
-            {ui.offer.sentence}
-          </ArenaText>
         </View>
       )}
 
       {ui.balanceLine === null ? null : (
         <View style={styles.block}>
-          <ArenaText variant="bodySmall" tone="body" testID="purchase-balance">
+          <ThemedText variant="bodyMedium" tone="body" testID="purchase-balance">
             {ui.balanceLine}
-          </ArenaText>
-          {ui.afterLine === null ? null : (
-            <ArenaText
-              variant="bodySmall"
-              tone={ui.enough === 'short' ? 'negative' : 'subtle'}
-              testID="purchase-after"
-            >
+          </ThemedText>
+          {ui.afterLine === null ? null : ui.enough === 'short' ? (
+            <StatusLine kind="negative" testID="purchase-after">
               {ui.afterLine}
-            </ArenaText>
+            </StatusLine>
+          ) : (
+            <ThemedText variant="bodySmall" tone="muted" testID="purchase-after">
+              {ui.afterLine}
+            </ThemedText>
           )}
         </View>
       )}
 
-      {check.kind === 'ready' ? (
+      {overLimit === null ? null : (
+        <StatusLine kind="negative" live testID="purchase-limit">
+          {overLimit.message}
+        </StatusLine>
+      )}
+
+      {check.kind === 'ready' && overLimit === null ? (
         <PurchaseTry
           planet={planet}
           shown={listing}
           label={piece.label}
           check={check}
+          onBack={onBack}
+          onOpenYou={onOpenYou}
           onBought={onBought}
         />
-      ) : null}
-
-      <ArenaText variant="bodyCaption" tone="subtle" testID="purchase-not-built">
-        {words.purchaseNotBuilt}
-      </ArenaText>
-      <ArenaButton
-        label={words.purchaseBack}
-        accessibilityLabel={words.purchaseBackA11y}
-        variant="secondary"
-        onPress={onBack}
-        testID="purchase-back"
-      />
+      ) : (
+        <View style={styles.row}>
+          <ThemedButton
+            label={words.purchaseBack}
+            accessibilityLabel={words.purchaseBackA11y}
+            variant="quiet"
+            onPress={onBack}
+            testID="purchase-back"
+          />
+          {overLimit?.code === 'NO_LIMIT' && onOpenYou !== undefined ? (
+            <ThemedButton
+              label={purchaseStrings.openYou}
+              variant="secondary"
+              onPress={onOpenYou}
+              testID="purchase-open-you"
+            />
+          ) : null}
+        </View>
+      )}
     </View>
   );
 }
@@ -119,4 +154,5 @@ export function PurchaseCard({ planet, piece, listing, onBack, onBought }: Purch
 const styles = StyleSheet.create({
   card: { gap: space[8] },
   block: { gap: space[2] },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
 });

@@ -13,7 +13,7 @@
 
 import { report, runProbes } from './lint-probe.mjs';
 
-const RULES = ['no-restricted-syntax'];
+const RULES = ['no-restricted-syntax', 'no-restricted-imports'];
 
 const CASES = [
   {
@@ -62,12 +62,39 @@ const CASES = [
     name: 'token values are legal',
     file: 'src/features/roster/__token_probe.ts',
     source:
-      "import { color, radius, space } from '@/core/design-system';\n" +
+      "import { radius, space, useTheme } from '@/core/design-system';\n" +
       'export const probe = {\n' +
       '  padding: space[16],\n' +
       '  borderRadius: radius.md,\n' +
-      '  backgroundColor: color.surface,\n' +
+      '  theme: useTheme,\n' +
       '};\n',
+    expect: 'allow',
+  },
+  {
+    name: 'the static color from the barrel is rejected in a feature',
+    file: 'src/features/roster/__token_probe.ts',
+    source: "import { color } from '@/core/design-system';\nexport const probe = color;\n",
+    expect: 'reject',
+  },
+  {
+    name: 'the static color from ./tokens is rejected inside the design system',
+    file: 'src/core/design-system/__token_probe.ts',
+    source: "import { color } from './tokens';\nexport const probe = color;\n",
+    expect: 'reject',
+  },
+  {
+    name: 'the static color is rejected in a route, and in a test',
+    file: 'src/app/__token_probe.test.ts',
+    source:
+      "import { color, space } from '@/core/design-system';\nexport const probe = [color, space];\n",
+    expect: 'reject',
+  },
+  {
+    name: 'a themed colour field named color is not the static export',
+    file: 'src/features/roster/__token_probe.ts',
+    source:
+      "import { useTheme } from '@/core/design-system';\n" +
+      'export const probe = () => useTheme().color.text.primary;\n',
     expect: 'allow',
   },
   {

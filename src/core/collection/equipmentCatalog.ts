@@ -7,11 +7,12 @@
  * the id — `10111000` is the Fire Long Sword, `10112000` the Water one — which is why a collection
  * that wants "a Fire Long Sword +4" is an id plus a level and needs no element column of its own.
  *
- * Costumes and materials are in other sheets and are not read here (ADR-0044, "Next step"): a slot
- * whose item is not in the catalog is counted as `unlistedSlots`, not dropped, so the screen can
- * say how much of the hunt the list does not cover.
+ * Costumes are in another sheet (`otherItems`) and are listed apart, as `costumes`. A slot that is
+ * neither equipment nor a costume (a material, a food, an id in no sheet) is counted as
+ * `unlistedSlots`, not dropped, so the screen can say how much of the hunt the list does not cover.
  */
 
+import type { OtherItemCatalog } from './otherItems';
 import type { CollectionRow } from './reconciliation';
 
 export interface EquipmentInfo {
@@ -71,9 +72,19 @@ export interface MissingEquipment extends EquipmentInfo {
   readonly neededBy: readonly number[];
 }
 
+/** A costume still to find: costumes have no level or skill, so it is the id and who asks for it. */
+export interface MissingCostume {
+  readonly id: number;
+  /** The sheet's name; empty or Korean for some, and the screen then falls back to the id. */
+  readonly name: string;
+  readonly neededBy: readonly number[];
+}
+
 export interface MissingEquipmentList {
   readonly entries: readonly MissingEquipment[];
-  /** Requirement slots of open collections that are not equipment (costumes, materials). */
+  /** Costumes of open collections, most asked-for first; empty without the costume sheet. */
+  readonly costumes: readonly MissingCostume[];
+  /** Requirement slots of open collections that are neither equipment nor a costume. */
   readonly unlistedSlots: number;
 }
 
@@ -95,8 +106,10 @@ interface Piece {
 export function missingEquipment(
   rows: readonly CollectionRow[],
   catalog: EquipmentCatalog,
+  others: OtherItemCatalog = new Map(),
 ): MissingEquipmentList {
   const byPiece = new Map<string, Piece>();
+  const byCostume = new Map<number, { name: string; neededBy: number[] }>();
   let unlistedSlots = 0;
 
   for (const { collection, status } of rows) {
@@ -104,7 +117,14 @@ export function missingEquipment(
     for (const { itemId, level, skillContains } of collection.requirements) {
       const info = catalog.get(itemId);
       if (info === undefined) {
-        unlistedSlots += 1;
+        const other = others.get(itemId);
+        if (other?.kind === 'costume') {
+          const costume = byCostume.get(itemId) ?? { name: other.name, neededBy: [] };
+          if (!costume.neededBy.includes(collection.id)) costume.neededBy.push(collection.id);
+          byCostume.set(itemId, costume);
+        } else {
+          unlistedSlots += 1;
+        }
         continue;
       }
       const key = `${itemId}|${level}|${skillContains}`;
@@ -123,5 +143,8 @@ export function missingEquipment(
         a.level - b.level ||
         a.id - b.id,
     );
-  return { entries, unlistedSlots };
+  const costumes = [...byCostume.entries()]
+    .map(([id, costume]) => ({ id, ...costume }))
+    .sort((a, b) => b.neededBy.length - a.neededBy.length || a.id - b.id);
+  return { entries, costumes, unlistedSlots };
 }

@@ -25,7 +25,7 @@ import {
 } from '@/core/collection';
 import { timeSince, type AvatarInventory, type Holdings } from '@/core/common';
 import type { StoredChainRead } from '@/core/data';
-import type { Tone } from '@/core/design-system';
+import type { ThemeTone } from '@/core/design-system';
 
 import { canSearchMarket, marketPieces } from './marketUiState';
 import { collectionStrings as words } from './strings';
@@ -93,7 +93,7 @@ export const filterSummary = (selection: {
   return parts.join(' · ');
 };
 
-const STATUS: Record<CollectionStatus, { label: string; tone: Tone }> = {
+const STATUS: Record<CollectionStatus, { label: string; tone: ThemeTone }> = {
   UNLOCKED: { label: words.statusUnlocked, tone: 'accent' },
   CLAIMED: { label: words.statusClaimed, tone: 'subtle' },
   DISPUTED: { label: words.statusDisputed, tone: 'negative' },
@@ -113,7 +113,7 @@ export interface CollectionRowUi {
   readonly collectionId: number;
   readonly title: string;
   readonly statusLabel: string;
-  readonly statusTone: Tone;
+  readonly statusTone: ThemeTone;
   readonly itemCountLabel: string;
   /** One line per piece the collection asks for, in the sheet's order. */
   readonly items: readonly RequirementUi[];
@@ -262,8 +262,7 @@ export const toHeaderUi = (
     open: reconciliation.total - unlocked,
     progressLabel: words.progress(unlocked, reconciliation.total),
     progressA11y: words.progressA11y(unlocked, reconciliation.total),
-    readLabel:
-      read === null ? words.neverRead : words.updated(timeSince(read.readAt, now), read.source),
+    readLabel: read === null ? words.neverRead : words.updated(timeSince(read.readAt, now)),
     unknownNote: unknown === 0 ? null : words.unknownNote(unknown),
   };
 };
@@ -292,33 +291,51 @@ export const toEquipmentLines = (
   const kinds: string[] = [];
   for (const piece of list.entries) if (!kinds.includes(piece.subType)) kinds.push(piece.subType);
 
-  return kinds.flatMap((kind) => [
-    { kind: 'heading' as const, key: `kind-${kind}`, text: kind },
-    ...list.entries
-      .filter((piece) => piece.subType === kind)
-      .map((piece) => ({
-        kind: 'item' as const,
-        key: `piece-${piece.id}-${piece.level}-${piece.skillContains}`,
-        itemId: piece.id,
-        text: `${words.piece(piece.name, piece.level, piece.element)} · ${
-          piece.skillContains ? words.withSkill : words.noSkill
-        }`,
-        detail:
-          holdings === null
-            ? words.helps(piece.neededBy.length)
-            : `${words.helps(piece.neededBy.length)} · ${words.itemYouHave(
-                ownedCount(
-                  {
-                    itemId: piece.id,
-                    count: 1,
-                    level: piece.level,
-                    skillContains: piece.skillContains,
-                  },
-                  holdings,
-                ),
-              )}`,
-      })),
-  ]);
+  const costumes: readonly ItemLineUi[] =
+    list.costumes.length === 0
+      ? []
+      : [
+          { kind: 'heading' as const, key: 'kind-costumes', text: words.costumesHeading },
+          ...list.costumes.map((costume) => ({
+            kind: 'item' as const,
+            key: `costume-${costume.id}`,
+            itemId: costume.id,
+            // Some costumes are in no sheet, or only in Korean: an id is then all there is.
+            text: costume.name === '' ? String(costume.id) : costume.name,
+            detail: words.helps(costume.neededBy.length),
+          })),
+        ];
+
+  return [
+    ...kinds.flatMap((kind) => [
+      { kind: 'heading' as const, key: `kind-${kind}`, text: kind },
+      ...list.entries
+        .filter((piece) => piece.subType === kind)
+        .map((piece) => ({
+          kind: 'item' as const,
+          key: `piece-${piece.id}-${piece.level}-${piece.skillContains}`,
+          itemId: piece.id,
+          text: `${words.piece(piece.name, piece.level, piece.element)} · ${
+            piece.skillContains ? words.withSkill : words.noSkill
+          }`,
+          detail:
+            holdings === null
+              ? words.helps(piece.neededBy.length)
+              : `${words.helps(piece.neededBy.length)} · ${words.itemYouHave(
+                  ownedCount(
+                    {
+                      itemId: piece.id,
+                      count: 1,
+                      level: piece.level,
+                      skillContains: piece.skillContains,
+                    },
+                    holdings,
+                  ),
+                )}`,
+        })),
+    ]),
+    ...costumes,
+  ];
 };
 
 export const toItemLines = (groups: readonly ItemGroup[]): readonly ItemLineUi[] =>
@@ -349,10 +366,10 @@ export const inventoryNote = (
     case 'idle':
       return null;
     case 'running':
-      return { text: words.inventoryReading, tone: 'accent' };
+      return { text: words.inventoryReading, tone: 'subtle' };
     case 'ready':
       return {
-        text: words.inventoryUpdated(timeSince(read.inventory.readAt, now), read.inventory.source),
+        text: words.inventoryUpdated(timeSince(read.inventory.readAt, now)),
         tone: 'subtle',
       };
     case 'none':

@@ -17,7 +17,7 @@ import {
 } from '@/core/collection';
 import { statFormatter, type MarketListing } from '@/core/common';
 
-import { formatNcg } from '@/core/purchase';
+import { formatNcg, listingFacts } from '@/core/purchase';
 
 import { collectionStrings as words } from './strings';
 
@@ -123,11 +123,6 @@ export const canSearchMarket = (offered: MarketPieces): boolean =>
   offered.pieces.some((piece) => piece.route.kind === 'route');
 
 /** `0xebb8…AA63`: enough to tell sellers apart, short enough to share a line with the price. */
-export const shortSeller = (address: string): string => {
-  const bare = address.replace(/^0x/i, '');
-  return bare.length <= 8 ? `0x${bare}` : `0x${bare.slice(0, 4)}…${bare.slice(-4)}`;
-};
-
 export interface ListingUi {
   readonly key: string;
   readonly price: string;
@@ -154,10 +149,7 @@ export const toListingUi = (listing: MarketListing): ListingUi => {
   if (listing.quantity > 1) {
     parts.push(words.listingLot(statFormatter.exact(listing.quantity), formatNcg(listing.price)));
   }
-  // Combat point is the equipment and costume's; a material has none and "CP 0" would be noise.
-  if (listing.combatPoint > 0)
-    parts.push(words.listingCp(statFormatter.exact(listing.combatPoint)));
-  parts.push(words.listingSeller(shortSeller(listing.sellerAvatarAddress)));
+  parts.push(listingFacts(listing));
   const detail = parts.join(' · ');
   return { key: listing.productId, price, detail, a11y: `${price}, ${detail}` };
 };

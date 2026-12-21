@@ -152,7 +152,7 @@ layout that survives.
 | Language         | TypeScript, `strict: true`, `noUncheckedIndexedAccess`                               |                                                                                                                                                                                                                                                                                                          |
 | Navigation       | **Expo Router** (file-based, typed routes)                                           | Two routes — `index` and `player/[id]`. Sits on React Navigation native-stack, so deep links and Android predictive back come from the platform                                                                                                                                                          |
 | Lists            | **FlashList**                                                                        | The roster is the one perf-sensitive surface; see the 1 000-row check in the roadmap                                                                                                                                                                                                                     |
-| Styling          | **`StyleSheet` + a typed token module**, no styling framework                        | The design is bespoke, dark-only, and two screens. NativeWind/Tamagui/Unistyles each pay a setup and build-integration cost for theming and variants this app does not need. Revisit if a light theme lands (§9)                                                                                         |
+| Styling          | **`StyleSheet` + a typed token module**, no styling framework                        | The design is bespoke, and two screens. NativeWind/Tamagui/Unistyles each pay a setup and build-integration cost for theming and variants this app does not need. Revisit if a light theme lands (§9)                                                                                                    |
 | Local store      | **SQLite (`expo-sqlite`) + Drizzle ORM**                                             | Single source of truth. `drizzle-orm/expo-sqlite`'s `useLiveQuery` gives the reactive-query behaviour Room's `Flow` DAOs provided; `drizzle-kit` gives versioned migrations                                                                                                                              |
 | Sort/filter      | **SQL**, via the Drizzle query builder                                               | Not in the render path — see §7                                                                                                                                                                                                                                                                          |
 | Server state     | **TanStack Query** for the _fetch and sync_, never as the UI's data source           | Query owns retry, backoff and in-flight state for the network call; SQLite owns what the UI reads                                                                                                                                                                                                        |
@@ -195,15 +195,16 @@ src/
   app/                      Expo Router routes — thin. Screens live in features/
     _layout.tsx             Providers: theme, QueryClient, SQLite + migrations, fonts
     index.tsx               -> features/roster
-    me.tsx                  -> features/playerForm + features/rosterBackup
+    me.tsx                  -> features/playerForm
+    you/index.tsx           -> a row from five features
     player/[id].tsx         -> features/player
     +not-found.tsx          Unmatched deep links
 
   core/model/               Pure TS. Player, PlayerId, StatKey, HeadToHead, RosterSort.
                             No React, no SQLite, no fetch — testable in plain Node.
   core/common/              statFormatter, half-up rounding, Result type.
-  core/design-system/       tokens (colour/type/spacing/radii), ArenaText, StatRow,
-                            CompareBar, SortChip, RecordBadge, ScreenScaffold.
+  core/design-system/       tokens (colour/type/spacing/radii), ThemedText, StatLine,
+                            CompareLine, FilterChip, RecordText.
   core/db/                  Drizzle schema, migrations, queries, the single writer.
   core/data/                Repositories, sync orchestration. The only place that knows
                             both the database and the network exist. Also the backup
@@ -488,8 +489,8 @@ Rules:
   otherwise, and the roster is the surface where that shows.
 - **The `empty` state carries the header.** The union above is the shape as first sketched; the
   implemented one gives `ready` and `empty` a shared `header` (the viewer card, the registered
-  count, the season label and the active sort), because the header is a sibling of the list rather
-  than part of it. A search that matches nothing must not take the search field down with it —
+  count, the season label and the active sort), because the header stays whatever the rows do: since
+  the redesign it scrolls as the list's header, above the rows or the empty message. A search that matches nothing must not take the search field down with it —
   that is defect 5 again, one level up. See ADR-0018.
 
 The prototype has no loading, empty, or error state — searching for a non-existent player yields a

@@ -1,0 +1,2413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arena — screen mockups (Checkpoint 6)</title>
+    <style>
+      /* The bundled files, not system fonts: a silent fallback would invalidate every typographic judgement. */
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 400;
+        src: url('../../../assets/fonts/Barlow-Regular.ttf');
+      }
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 500;
+        src: url('../../../assets/fonts/Barlow-Medium.ttf');
+      }
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 600;
+        src: url('../../../assets/fonts/Barlow-SemiBold.ttf');
+      }
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 700;
+        src: url('../../../assets/fonts/Barlow-Bold.ttf');
+      }
+      @font-face {
+        font-family: 'Cinzel';
+        font-weight: 500;
+        src: url('../../../assets/fonts/Cinzel-Medium.ttf');
+      }
+      @font-face {
+        font-family: 'Cinzel';
+        font-weight: 700;
+        src: url('../../../assets/fonts/Cinzel-Bold.ttf');
+      }
+      @font-face {
+        font-family: 'JetBrainsMono';
+        font-weight: 400;
+        src: url('../../../assets/fonts/JetBrainsMono-Regular.ttf');
+      }
+      @font-face {
+        font-family: 'JetBrainsMono';
+        font-weight: 500;
+        src: url('../../../assets/fonts/JetBrainsMono-Medium.ttf');
+      }
+
+      /* ===== Tokens: CHECKPOINT_5 §1, name for name. Nothing below this block writes a colour. ===== */
+      :root {
+        --fs: 1;
+        --gutter: 22px;
+        --body-font: 'Barlow', sans-serif;
+        --display-font: 'Cinzel', serif;
+        --num-font: 'JetBrainsMono', monospace;
+      }
+      [data-theme='dark'] {
+        --background: #07100d;
+        --surface: #0e1a16;
+        --raised: #14241e;
+        --text-primary: #ece6d8;
+        --text-strong: #c3bfb3;
+        --text-body: #a59f90;
+        --text-muted: #9a998f;
+        --text-subtle: #8c8c83;
+        --accent: #5fd6a2;
+        --accent-bright: #8ce6c1;
+        --on-accent: #07100d;
+        --negative: #e0705f;
+        --warning: #e6b450;
+        --info: #7fb6e8;
+        --divider: rgba(236, 230, 216, 0.14);
+        --border: rgba(236, 230, 216, 0.4);
+        --fill: rgba(236, 230, 216, 0.07);
+        --accent-wash: rgba(95, 214, 162, 0.16);
+        --accent-wash-faint: rgba(95, 214, 162, 0.06);
+        --scrim: rgba(0, 0, 0, 0.52);
+      }
+      [data-theme='light'] {
+        --background: #f1eee6;
+        --surface: #faf8f2;
+        --raised: #ffffff;
+        --text-primary: #14201b;
+        --text-strong: #3c4540;
+        --text-body: #5c6259;
+        --text-muted: #646a64;
+        --text-subtle: #646a64;
+        --accent: #0f7a54;
+        --accent-bright: #0b6141;
+        --on-accent: #faf8f2;
+        --negative: #b53d2c;
+        --warning: #8a5a00;
+        --info: #1f5f9e;
+        --divider: rgba(20, 32, 27, 0.16);
+        --border: rgba(20, 32, 27, 0.5);
+        --fill: rgba(20, 32, 27, 0.07);
+        --accent-wash: rgba(15, 122, 84, 0.16);
+        --accent-wash-faint: rgba(15, 122, 84, 0.06);
+        --scrim: rgba(0, 0, 0, 0.52);
+      }
+
+      /* ===== Page chrome (not part of the app) ===== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        font:
+          14px system-ui,
+          sans-serif;
+        background: #cfd3d1;
+        color: #111;
+        padding: 20px;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        align-items: center;
+        background: #cfd3d1;
+        padding: 8px 0 12px;
+      }
+      .toolbar .grp {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .toolbar b {
+        font-size: 12px;
+        margin-right: 4px;
+      }
+      .toolbar button {
+        font: 600 13px system-ui;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #777;
+        background: #fff;
+        cursor: pointer;
+      }
+      .toolbar button.on {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+      }
+      #fontcheck {
+        font: 12px system-ui;
+      }
+      h2.group {
+        font: 700 16px system-ui;
+        margin: 22px 0 10px;
+      }
+      .screens {
+        display: flex;
+        gap: 26px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      figure {
+        width: var(--w, 360px);
+      }
+      figcaption {
+        font: 13px/1.4 system-ui;
+        margin-top: 8px;
+        color: #222;
+        max-width: var(--w, 360px);
+      }
+      figcaption b {
+        display: block;
+      }
+
+      /* ===== The phone: width is the dp width; text scales with --fs, spacing never does ===== */
+      .phone {
+        width: var(--w, 360px);
+        height: 740px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 28px;
+        border: 6px solid #000;
+        background: var(--background);
+        color: var(--text-primary);
+        font-family: var(--body-font);
+        display: flex;
+        flex-direction: column;
+      }
+      .status {
+        height: 28px;
+        padding: 6px 18px 0;
+        display: flex;
+        justify-content: space-between;
+        font: 600 12px system-ui;
+        color: var(--text-body);
+        flex: none;
+      }
+      .scroll {
+        flex: 1;
+        overflow-y: auto;
+        scrollbar-width: none;
+        position: relative;
+      }
+      .barwrap {
+        flex: none;
+      }
+
+      /* Type roles (CHECKPOINT_5 §2). Sizes are multiplied by --fs; leading is unitless. */
+      .t-display {
+        font: 700 calc(32px * var(--fs)) / 1.05 var(--display-font);
+        color: var(--text-primary);
+      }
+      .t-heading {
+        font: 700 calc(20px * var(--fs)) / 1.1 var(--display-font);
+      }
+      .t-rank {
+        font: 500 calc(20px * var(--fs)) / 1 var(--display-font);
+        color: var(--accent);
+      }
+      .t-sub {
+        font: 600 calc(16px * var(--fs)) / 1.25 var(--body-font);
+      }
+      .t-body {
+        font: 400 calc(14px * var(--fs)) / 1.65 var(--body-font);
+        color: var(--text-body);
+      }
+      .t-caption {
+        font: 400 calc(12px * var(--fs)) / 1.4 var(--body-font);
+        color: var(--text-muted);
+      }
+      .t-label {
+        font: 600 calc(12px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .t-labelsm {
+        font: 600 calc(11px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .t-btn {
+        font: 600 calc(15px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .t-num-hero {
+        font: 500 calc(22px * var(--fs)) / 1.1 var(--num-font);
+      }
+      .t-num {
+        font: 500 calc(13px * var(--fs)) / 1.2 var(--num-font);
+      }
+      .t-num-sm {
+        font: 400 calc(11.5px * var(--fs)) / 1.6 var(--num-font);
+        color: var(--text-muted);
+      }
+      .accent {
+        color: var(--accent);
+      }
+      .neg {
+        color: var(--negative);
+      }
+      .muted {
+        color: var(--text-muted);
+      }
+      .ico {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+
+      /* ===== Components ===== */
+      .gutter {
+        padding-left: var(--gutter);
+        padding-right: var(--gutter);
+      }
+      .titlerow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 8px;
+      }
+      .season {
+        font: 500 calc(11.5px * var(--fs)) / 1.2 var(--num-font);
+        letter-spacing: 0.12em;
+        color: var(--accent);
+      }
+      .sync {
+        padding-top: 6px;
+      }
+      .sync.live {
+        color: var(--accent);
+      }
+      .countrow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 8px;
+        padding-top: 10px;
+      }
+      .btn-quiet {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        color: var(--accent);
+        font: 600 calc(15px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .btn-quiet .ico {
+        width: 20px;
+        height: 20px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 22px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: 600 calc(15px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        color: var(--text-primary);
+        font: 600 calc(15px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font: 400 calc(14px * var(--fs)) / 1.2 var(--body-font);
+        margin-top: 4px;
+      }
+      .chips {
+        display: flex;
+        gap: 0;
+        overflow: hidden;
+        padding-top: 2px;
+      }
+      /* A chip is a 48 dp pressable with the pill drawn inside it. */
+      .chipbox {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding-right: 8px;
+        flex: none;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 0 14px;
+        border-radius: 9999px;
+        background: var(--fill);
+        color: var(--text-strong);
+        font: 600 calc(12px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .chip.on {
+        background: var(--accent-wash);
+        color: var(--text-primary);
+      }
+      .chip.on .ico {
+        color: var(--accent);
+        width: 14px;
+        height: 14px;
+        stroke-width: 2.4;
+      }
+
+      .list {
+        border-top: 1px solid var(--divider);
+        margin-top: 4px;
+      }
+      /* Rank column is three digits' worth of the live text size: React Native has no em. */
+      .row {
+        display: grid;
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr auto;
+        column-gap: 10px;
+        align-items: center;
+        min-height: 56px;
+        padding: 14px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+      }
+      .row .rk {
+        text-align: right;
+      }
+      .row .meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .row .trail {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+      .row.me {
+        background: var(--accent-wash-faint);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      /* Past 1.5x the row stacks: name, exact CP, then the trailing facts on their own line. */
+      [data-stack='1'] .row {
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr;
+        row-gap: 6px;
+      }
+      [data-stack='1'] .row .trail {
+        grid-column: 2;
+        align-items: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+      }
+      .rec {
+        font: 500 calc(11.5px * var(--fs)) / 1.2 var(--num-font);
+        white-space: nowrap;
+      }
+      .rec .w {
+        color: var(--accent);
+      }
+      .rec .l {
+        color: var(--negative);
+      }
+      .viewer {
+        display: grid;
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr auto;
+        column-gap: 10px;
+        align-items: center;
+        padding: 12px var(--gutter);
+        background: var(--accent-wash-faint);
+        box-shadow: inset 3px 0 0 var(--accent);
+        margin-top: 10px;
+        border-top: 1px solid var(--divider);
+      }
+      [data-stack='1'] .viewer {
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr;
+        row-gap: 6px;
+      }
+      [data-stack='1'] .viewer .trail {
+        grid-column: 2;
+        align-items: flex-start;
+      }
+      .viewer .trail {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .viewer-act {
+        padding: 0 var(--gutter);
+        border-bottom: 1px solid var(--divider);
+        background: var(--accent-wash-faint);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+
+      .banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 8px;
+        padding: 6px var(--gutter);
+      }
+      .banner .t {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        flex: 1 1 60%;
+        color: var(--negative);
+      }
+      .center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 var(--gutter);
+        text-align: center;
+      }
+      .center .glyph {
+        width: 48px;
+        height: 48px;
+        color: var(--text-muted);
+        stroke-width: 1.5;
+      }
+      .skel {
+        height: 14px;
+        border-radius: 4px;
+        background: var(--fill);
+      }
+
+      /* Bottom bar, Option 1: docked, no transition, divider on the top edge. */
+      .bottombar {
+        display: flex;
+        border-top: 1px solid var(--divider);
+        background: var(--surface);
+        min-height: 56px;
+      }
+      .bottombar .tab {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 0;
+        color: var(--text-muted);
+      }
+      .bottombar .tab.on .ico {
+        color: var(--accent);
+      }
+      .pill-on {
+        display: inline-flex;
+        padding: 3px 16px;
+        border-radius: 9999px;
+      }
+      .tab.on .pill-on {
+        background: var(--accent-wash);
+      }
+      .tab.on .t-labelsm {
+        color: var(--text-primary);
+      }
+      .navbar-gap {
+        height: 10px;
+        flex: none;
+        background: var(--surface);
+      }
+
+      /* ===== Pushed screens: top bar, no bottom bar ===== */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 56px;
+        padding: 0 8px 0 4px;
+        flex: none;
+      }
+      .iconbtn {
+        width: 48px;
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-primary);
+      }
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--divider);
+        margin-top: 8px;
+      }
+      .tabs .tb {
+        flex: 1;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        font: 600 calc(12px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .tabs .tb.on {
+        color: var(--text-primary);
+        border-bottom-color: var(--accent);
+      }
+      .stat {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+        min-height: 48px;
+      }
+      .stat .nm {
+        flex: 0 0 calc(48px * var(--fs));
+      }
+      .stat .ex {
+        flex: 1;
+        text-align: right;
+      }
+      .stat .sh {
+        flex: 0 0 auto;
+        text-align: right;
+        min-width: calc(56px * var(--fs));
+      }
+      [data-stack='1'] .stat {
+        flex-wrap: wrap;
+      }
+      .h2h {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+      }
+      .step {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 var(--gutter);
+        min-height: 56px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .step .ctl {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .step .ctl .n {
+        min-width: 32px;
+        text-align: center;
+      }
+      .step .iconbtn.off {
+        color: var(--text-subtle);
+        opacity: 0.55;
+      }
+      .cmp {
+        padding: 12px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .cmp .hd {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .cmp .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--fill);
+        overflow: hidden;
+      }
+      .cmp .bar i {
+        display: block;
+        height: 100%;
+      }
+      .cmp .vals {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .ffield {
+        padding: 0 var(--gutter);
+        margin-top: 12px;
+      }
+      .ffield .lbl {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--text-strong);
+      }
+      .ffield .box {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font: 400 calc(14px * var(--fs)) / 1.2 var(--body-font);
+        color: var(--text-primary);
+      }
+      .ffield .box.num {
+        font-family: var(--num-font);
+      }
+      .ffield .box.ph {
+        color: var(--text-muted);
+      }
+      .ffield .box.focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      .ffield .box.err {
+        border-color: var(--negative);
+      }
+      .ffield .help {
+        display: flex;
+        gap: 6px;
+        margin-top: 4px;
+        align-items: flex-start;
+      }
+      .ffield .help.err {
+        color: var(--negative);
+      }
+      .sec {
+        padding: 22px var(--gutter) 0;
+        color: var(--text-strong);
+      }
+      .actions {
+        padding: 22px var(--gutter) 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .actions .btn-primary {
+        width: 100%;
+      }
+      .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        color: var(--negative);
+        font: 600 calc(15px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .stickybar {
+        flex: none;
+        padding: 10px var(--gutter);
+        border-top: 1px solid var(--divider);
+        background: var(--raised);
+      }
+      .stickybar .btn-primary {
+        width: 100%;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--scrim);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 24px;
+      }
+      .dialog {
+        width: 100%;
+        max-width: 560px;
+        background: var(--raised);
+        border: 1px solid var(--divider);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .dialog .acts {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        margin-top: 6px;
+      }
+      .btn-textc {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 12px;
+        font: 600 calc(15px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .cand {
+        display: grid;
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr auto;
+        column-gap: 10px;
+        align-items: center;
+        min-height: 56px;
+        padding: 14px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+      }
+      .cand.cur {
+        background: var(--accent-wash-faint);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      /* From 1.5x the "This is you" tag drops under the name instead of overflowing the row. */
+      [data-stack='1'] .cand {
+        grid-template-columns: calc(2.1 * 20px * var(--fs)) 1fr;
+      }
+      [data-stack='1'] .cand .tag {
+        grid-column: 2;
+        margin-top: 2px;
+      }
+      /* Detail hero only: the exact CP stops growing at 1.5x (maxFontSizeMultiplier) so it never clips. OWNER QUESTION in CHECKPOINT_7. */
+      [data-stack='1'] .dhero {
+        font-size: calc(22px * 1.5);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--text-primary);
+      }
+      .tag .ico {
+        color: var(--accent);
+        width: 16px;
+        height: 16px;
+        stroke-width: 2.4;
+      }
+
+      /* ===== Fixed app bar (owner decision, 2026-11-20): title, season (below 1.5x), add ===== */
+      .appbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+        padding: 0 4px 0 var(--gutter);
+        flex: none;
+        border-bottom: 1px solid var(--divider);
+      }
+      .appbar .iconbtn {
+        margin-left: auto;
+        color: var(--accent);
+      }
+      [data-stack='1'] .appbar .season {
+        display: none;
+      }
+      .season-list {
+        display: none;
+        padding-top: 10px;
+      }
+      [data-stack='1'] .season-list {
+        display: block;
+      }
+      /* Only while there is something to say: syncing, or a failed sync with its retry. */
+      .syncstrip {
+        flex: none;
+        padding: 6px var(--gutter);
+        background: var(--surface);
+        border-bottom: 1px solid var(--divider);
+        color: var(--accent);
+      }
+      .syncstrip.errs {
+        padding: 0 var(--gutter) 0 var(--gutter);
+        color: var(--negative);
+      }
+      .listmeta {
+        padding-top: 10px;
+      }
+
+      /* ===== Section screens (Collection, Upgrade) ===== */
+      .progress {
+        padding: 10px var(--gutter) 0;
+      }
+      .pbar {
+        display: flex;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--fill);
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .pbar i {
+        background: var(--accent);
+      }
+      .chiprow {
+        display: flex;
+        overflow: hidden;
+        padding: 0 var(--gutter);
+        mask-image: linear-gradient(to right, #000 88%, transparent);
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+      }
+      .block {
+        padding: 14px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .block .line {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .itemline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+      }
+      .itemline .nm {
+        flex: 1;
+        min-width: 0;
+      }
+      .skill {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid var(--text-body);
+        flex: none;
+      }
+      .skill.on {
+        background: var(--text-body);
+      }
+      .tagtxt {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font: 600 calc(11px * var(--fs)) / 1.2 var(--body-font);
+        white-space: nowrap;
+      }
+      .tagtxt .ico {
+        width: 14px;
+        height: 14px;
+        stroke-width: 2.4;
+        color: var(--accent);
+      }
+      .filterhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 var(--gutter);
+        border-bottom: 1px solid var(--divider);
+      }
+      .fpanel {
+        padding: 6px var(--gutter) 10px;
+        border-bottom: 1px solid var(--divider);
+        background: var(--surface);
+      }
+      .fpanel .sec {
+        padding: 12px 0 0;
+      }
+      .fpanel .chips {
+        flex-wrap: wrap;
+        padding-top: 2px;
+      }
+      .selbar {
+        flex: none;
+        background: var(--raised);
+        border-top: 1px solid var(--divider);
+        padding: 10px var(--gutter) 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .selbar .acts {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .selbar .btn-primary {
+        flex: 1 1 auto;
+      }
+      .select {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        padding: 0 4px;
+        color: var(--accent);
+        font: 600 calc(13px * var(--fs)) / 1.2 var(--body-font);
+      }
+      .select.on {
+        color: var(--text-primary);
+      }
+      .select .ico {
+        width: 18px;
+        height: 18px;
+        color: var(--accent);
+      }
+      .offer {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        column-gap: 10px;
+        align-items: center;
+        padding: 10px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+      }
+      .offer.sel {
+        background: var(--accent-wash-faint);
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      [data-stack='1'] .offer {
+        grid-template-columns: 1fr;
+      }
+
+      /* Option B (owner, 2026-11-20): from 1.5x the purchase bar keeps title + Buy; the rest moves to the review sheet. */
+      [data-stack='1'] .selbar .extra {
+        display: none;
+      }
+      .cfg {
+        border-bottom: 1px solid var(--divider);
+      }
+      .lvl {
+        padding: 12px var(--gutter) 0;
+        color: var(--text-strong);
+      }
+      .alt {
+        display: inline-block;
+        margin-bottom: 4px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: #ffe9a8;
+        color: #3a2a00;
+        font: 700 11px system-ui;
+      }
+
+      /* Bottom sheets (stage 4): scrim + raised surface, header with a text Close, body scrolls. */
+      .sheetwrap {
+        position: absolute;
+        inset: 0;
+        background: var(--scrim);
+        display: flex;
+        align-items: flex-end;
+      }
+      .sheet {
+        width: 100%;
+        max-height: 90%;
+        display: flex;
+        flex-direction: column;
+        background: var(--raised);
+        border-top: 1px solid var(--divider);
+        border-radius: 16px 16px 0 0;
+      }
+      .sheet .hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        padding: 8px var(--gutter) 0;
+        color: var(--text-primary);
+      }
+      .sheet .bd {
+        overflow-y: auto;
+        scrollbar-width: none;
+        padding: 6px var(--gutter) 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .sheet .bd > * {
+        flex-shrink: 0;
+      }
+      .sheet .lrow {
+        padding: 8px 0;
+        min-height: 48px;
+        border-bottom: 1px solid var(--divider);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+      }
+      .sheet .lrow.on {
+        border-bottom-color: var(--accent);
+      }
+      .sheet .ffield {
+        padding: 0;
+      }
+      /* The one filled action of a sheet sits outside the scrolling body, so it is always on screen.
+         At 1x it reads as the end of the content; from 1.5x it gets its own hairline and surface. */
+      .sheet .pin {
+        flex: none;
+        padding: 10px var(--gutter) 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background: var(--raised);
+      }
+      .sheet .bd:has(+ .pin) {
+        padding-bottom: 6px;
+      }
+      .sheet .pin .btnrow {
+        align-self: stretch;
+      }
+      [data-stack='1'] .sheet .pin {
+        border-top: 1px solid var(--divider);
+      }
+      [data-stack='1'] .sheet .pin > .btn-primary,
+      [data-stack='1'] .sheet .pin .btnrow .btn-primary,
+      [data-stack='1'] .sheet .pin .btnrow .btn-danger {
+        width: 100%;
+      }
+      /* A sheet is not a screen: its title is Barlow at every scale, capped at 1.3x. */
+      .sheet .hd .t-heading {
+        font: 700 calc(20px * min(var(--fs), 1.3)) / 1.2 var(--body-font);
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .errinline {
+        display: none;
+      }
+      [data-stack='1'] .errinline {
+        display: block;
+      }
+      [data-stack='1'] .errfixed {
+        display: none;
+      }
+
+      /* /me sections (stage 5): hairline-separated blocks instead of boxed cards. */
+      .msec {
+        padding: 20px var(--gutter) 6px;
+        border-top: 1px solid var(--divider);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .msec > * {
+        flex-shrink: 0;
+      }
+      .msec .ffield {
+        padding: 0;
+        margin-top: 0;
+      }
+      .msec .btn-primary,
+      .msec .btn-secondary,
+      .msec .btn-quiet,
+      .msec .btn-danger {
+        align-self: flex-start;
+      }
+      .secretbox {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-family: var(--num-font);
+        font-size: calc(14px * var(--fs));
+        line-height: 1.5;
+        color: var(--text-primary);
+        word-break: break-all;
+        background: var(--surface);
+      }
+      .noticeline {
+        border-left: 3px solid var(--accent);
+        padding: 2px 0 2px 10px;
+      }
+      .btnrow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 4px 16px;
+      }
+
+      /* Group 10: You as a settings hub (approved). */
+      .srow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 8px var(--gutter);
+        border-bottom: 1px solid var(--divider);
+      }
+      .srow .l {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .srow.dis {
+        opacity: 0.6;
+      }
+      .srow .ico {
+        flex: none;
+        color: var(--text-muted);
+      }
+      figure.flowfig {
+        width: min(780px, 100%);
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .flow .col {
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font: 400 13px/1.45 var(--body-font);
+        color: var(--text-body);
+      }
+      .flow .col b {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+      .flow .node {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 8px;
+        color: var(--text-primary);
+      }
+      .flow .node.new {
+        border-color: var(--accent);
+      }
+      .flow .arrow {
+        color: var(--text-muted);
+        padding-left: 12px;
+      }
+
+      .appbar .iconbtn + .iconbtn {
+        margin-left: 0;
+      }
+      .bottombar.eq .tab {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .bottombar.eq .t-labelsm {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body data-theme="dark" id="root">
+    <div class="toolbar">
+      <div class="grp">
+        <b>Theme</b><button data-k="theme" data-v="dark" class="on">Dark</button
+        ><button data-k="theme" data-v="light">Light</button>
+      </div>
+      <div class="grp">
+        <b>Font scale</b><button data-k="fs" data-v="1" class="on">1×</button
+        ><button data-k="fs" data-v="1.3">1.3×</button><button data-k="fs" data-v="1.5">1.5×</button
+        ><button data-k="fs" data-v="2">2×</button>
+      </div>
+      <div class="grp">
+        <b>Width</b><button data-k="w" data-v="360" class="on">360 dp</button
+        ><button data-k="w" data-v="412">412 dp</button>
+      </div>
+      <span id="fontcheck"></span>
+    </div>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24">
+          <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4.2-4.2" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24">
+          <path
+            d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 14v4M8.5 20h7"
+          />
+        </symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="6.5" height="6.5" rx="1.2" />
+          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" />
+          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" />
+          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" />
+        </symbol>
+        <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 11.5 12 5.5l6 6" /></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5v5.5M12 16.4v.1" />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24">
+          <circle cx="9" cy="9" r="3.2" />
+          <path
+            d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.2a3.2 3.2 0 0 1 0 5.6M17 14a5.5 5.5 0 0 1 3.5 5"
+          />
+        </symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+        <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></symbol>
+        <symbol id="i-person" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="3.6" />
+          <path d="M5 20a7 7 0 0 1 14 0" />
+        </symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24">
+          <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+        </symbol>
+        <symbol id="i-image" viewBox="0 0 24 24">
+          <rect x="4" y="5" width="16" height="14" rx="2" />
+          <circle cx="9" cy="10" r="1.5" />
+          <path d="m5 17 5-5 3 3 2-2 4 4" />
+        </symbol>
+        <symbol id="i-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 11v5M12 7.6v.1" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <h2 class="group">1 · Roster (<code>/</code>) — Arena section</h2>
+    <div class="screens" id="roster-screens"></div>
+
+    <h2 class="group">2 · Roster states</h2>
+    <div class="screens" id="roster-states"></div>
+
+    <h2 class="group">3 · Player detail (<code>/player/[id]</code>)</h2>
+    <div class="screens" id="detail-screens"></div>
+
+    <h2 class="group">4 · Player form (<code>/player/new</code>, edit, <code>/me</code> top)</h2>
+    <div class="screens" id="form-screens"></div>
+
+    <h2 class="group">5 · “Who are you?” picker</h2>
+    <div class="screens" id="choice-screens"></div>
+
+    <h2 class="group">6 · Collection (<code>/collection</code>)</h2>
+    <div class="screens" id="collection-screens"></div>
+
+    <h2 class="group">7 · Upgrade (<code>/upgrade</code>)</h2>
+    <div class="screens" id="upgrade-screens"></div>
+
+    <h2 class="group">8 · Sheets and the planner</h2>
+    <div class="screens" id="sheet-screens"></div>
+
+    <h2 class="group">9 · You, account, boot and the remaining notices</h2>
+    <p class="t-caption" style="max-width: 780px; margin: 0 0 8px">
+      Content reference. The container of the You figures here (every section stacked on one screen,
+      the form’s Save above) is superseded by section 10: each section is its own page. The account
+      gate, boot failure, not found and the notices stand as drawn.
+    </p>
+    <div class="screens" id="account-screens"></div>
+
+    <h2 class="group">10 · Approved (owner, 2026-11-20): You as a settings hub</h2>
+    <div class="screens" id="you-screens"></div>
+
+    <script>
+      const ic = (n, c = '') =>
+        `<svg class="ico ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+      const status = `<div class="status"><span>9:41</span><span>●●● ▮</span></div>`;
+      const bar = (on) => `<div class="barwrap"><div class="bottombar">
+        ${[
+          ['trophy', 'Arena'],
+          ['grid', 'Collection'],
+          ['up', 'Upgrade'],
+        ]
+          .map(
+            ([i, l]) =>
+              `<div class="tab ${on === l ? 'on' : ''}"><span class="pill-on">${ic(i)}</span><span class="t-labelsm">${l}</span></div>`,
+          )
+          .join('')}
+      </div><div class="navbar-gap"></div></div>`;
+      const fig = (cap, body, title) =>
+        `<figure><div class="phone">${status}${body}</div><figcaption><b>${title}</b>${cap}</figcaption></figure>`;
+
+      const players = [
+        ['01', 'Heimdall', '3,482,119,004', '8W · 2L', 5120],
+        ['02', 'Valkyrie_Eir', '3,401,877,350', '3W · 5L', 4980],
+        ['03', 'Sigrun', '3,290,004,116', null, 4875],
+        ['04', 'Odinson-Lars', '3,187,650,921', '6W · 0L', 4710],
+        ['05', 'Brynhildr', '3,022,415,508', '1W · 1L', 4590],
+        ['06', 'Ragnar the Unyielding', '2,980,331,270', '0W · 4L', 4402],
+        ['07', 'Xyrerris', '2,911,004,802', 'me', 4310],
+        ['08', 'Freyja', '2,860,119,433', '2W · 2L', 4220],
+        ['09', 'Loki', '2,790,552,019', null, 4101],
+      ];
+      const rec = (r) => {
+        if (!r || r === 'me') return '';
+        const [w, l] = r.split(' · ');
+        const wn = parseInt(w),
+          ln = parseInt(l);
+        return `<span class="rec"><span class="w">${wn}W</span> · <span class="${ln > wn ? 'l' : ''}">${ln}L</span></span>`;
+      };
+      const row = (p) => `<div class="row ${p[1] === 'Xyrerris' ? 'me' : ''}">
+        <span class="rk t-rank">${p[0]}</span>
+        <span class="meta"><span class="t-sub">${p[1]}</span><span class="t-num-sm">CP ${p[2]}</span></span>
+        <span class="trail">${rec(p[3])}<span class="t-caption">${p[4]} pts</span></span></div>`;
+
+      const appBar = (o = {}) =>
+        `<div class="appbar"><span class="t-heading">Arena</span>${o.noSeason ? '' : '<span class="season">SEASON 14</span>'}<span class="iconbtn" style="color:var(--text-strong)" aria-label="You">${ic('person')}</span><span class="iconbtn" aria-label="New player">${ic('plus')}</span></div>`;
+      const syncStrip = `<div class="syncstrip t-caption" style="color:var(--accent)">Syncing…</div>`;
+      const errStripOf = (cls) =>
+        `<div class="syncstrip errs ${cls}"><div class="banner" style="padding-left:0;padding-right:0"><span class="t">${ic('alert')}<span class="t-caption" style="color:var(--negative)">Could not reach the server. Showing what was read last.</span></span><span class="btn-quiet">Retry</span></div></div>`;
+      const errStrip = errStripOf('errfixed');
+      const errInline = errStripOf('errinline');
+      const header = (opts = {}) => `
+        <div class="gutter"><div class="season season-list">SEASON 14</div>
+        <div class="t-caption listmeta">${opts.noUpdated ? '' : 'Updated 4 minutes ago · '}${opts.count ?? '9 registered players'}</div></div>
+        ${
+          opts.noViewer
+            ? ''
+            : `<div class="viewer">
+          <span class="rk t-rank" style="text-align:right">07</span>
+          <span style="display:flex;flex-direction:column;gap:2px"><span class="t-labelsm" style="color:var(--text-strong)">Your avatar</span><span class="t-sub">Xyrerris</span><span class="t-caption">4310 pts</span></span>
+          <span class="trail"><span class="t-num-hero">2.91B</span><span class="t-num-sm">CP 2,911,004,802</span></span></div>
+        <div class="viewer-act"><span class="btn-quiet">${ic('refresh')}Update my stats</span></div>`
+        }
+        <div class="gutter"><div class="field">${ic('search')}${opts.query ?? 'Search players'}</div>
+        <div class="chips">${['Rank', 'CP', 'My wins']
+          .map(
+            (c, i) =>
+              `<span class="chipbox"><span class="chip ${i === 0 ? 'on' : ''}">${i === 0 ? ic('check') : ''}${c}</span></span>`,
+          )
+          .join('')}</div></div>`;
+
+      document.getElementById('roster-screens').innerHTML =
+        fig(
+          'The title, the season (below 1.5×) and the add control are a fixed app bar. Viewer is a ladder row (rank, CP rounded + exact) with “Update my stats” as a quiet action under it. Search and sort sit together. The row keeps rank, name, exact CP, your record and points; swipe win/loss is unchanged (labels appear under the row while dragging).',
+          `${appBar()}<div class="scroll">${header()}<div class="list">${players.map(row).join('')}</div></div>${bar('Arena')}`,
+          'Roster — ready',
+        ) +
+        fig(
+          'Failed sync: below 1.5× the message and its retry are fixed under the bar, above a list that stays usable (as today). From 1.5× (the stacked layout) they scroll with the list, so the fixed chrome stays small (set the font scale to 2× to see it).',
+          `${appBar()}${errStrip}<div class="scroll">${errInline}${header()}
+          <div class="list">${players.slice(0, 6).map(row).join('')}</div></div>${bar('Arena')}`,
+          'Roster — sync failed',
+        ) +
+        fig(
+          'Syncing: a thin strip under the bar reads “Syncing…” and replaces nothing; it exists only while a sync runs.',
+          `${appBar()}${syncStrip}<div class="scroll">${header({ noUpdated: true })}<div class="list">${players.map(row).join('')}</div></div>${bar('Arena')}`,
+          'Roster — syncing',
+        );
+
+      document.getElementById('roster-states').innerHTML =
+        fig(
+          'Reading the ladder. Skeleton rows keep the layout stable instead of a lone spinner.',
+          `${appBar({ noSeason: true })}<div class="scroll">
+          <div class="list" style="margin-top:12px">${[0, 1, 2, 3, 4]
+            .map(
+              () =>
+                `<div class="row"><span class="skel" style="width:30px;height:20px"></span><span class="meta"><span class="skel" style="width:60%"></span><span class="skel" style="width:40%;height:11px"></span></span><span class="skel" style="width:46px"></span></div>`,
+            )
+            .join('')}</div>
+          <div style="text-align:center;padding-top:14px" class="t-caption">Reading the ladder…</div></div>${bar('Arena')}`,
+          'Roster — loading',
+        ) +
+        fig(
+          'The whole ladder could not be read and nothing is on this device yet: ErrorState with a retry.',
+          `${appBar({ noSeason: true })}<div class="scroll">
+          <div class="center">${ic('alert', 'glyph neg')}<span class="t-sub">The ladder could not be read</span><span class="t-body" style="color:var(--negative);line-height:1.4">Could not reach the server.</span><span class="btn-secondary">Try again</span></div></div>${bar('Arena')}`,
+          'Roster — error',
+        ) +
+        fig(
+          'No players yet: the one filled action on the screen is “New player”.',
+          `${appBar()}<div class="scroll"><div class="gutter"><div class="season season-list">SEASON 14</div><div class="t-caption listmeta">Updated 4 minutes ago · 0 registered players</div></div>
+          <div class="center">${ic('users', 'glyph')}<span class="t-sub">No players yet</span><span class="t-body" style="line-height:1.45">Add the players you want to track. Everything stays on this device.</span><span class="btn-primary">${ic('plus')}New player</span></div></div>${bar('Arena')}`,
+          'Roster — empty',
+        ) +
+        fig(
+          'A search that matches nobody. No “add” action here — it would read as “create the person you were looking for”.',
+          `${appBar()}<div class="scroll">${header({ noViewer: true, query: 'zzq' })}
+          <div class="center" style="top:210px">${ic('search', 'glyph')}<span class="t-sub">No player by that name</span><span class="t-body" style="line-height:1.45">Nothing in the roster matches “zzq”.</span></div></div>${bar('Arena')}`,
+          'Roster — search without result',
+        );
+
+      // ===== phase 2: pushed screens (no bottom bar) =====
+      const topBar = (left, right = '') => `<div class="topbar">${left}<span>${right}</span></div>`;
+      const back = `<span class="iconbtn">${ic('back')}</span>`;
+      const pfig = (cap, body, title) => fig(cap, body, title);
+
+      const detailHead = `<div class="gutter" style="padding-top:4px">
+        <div class="t-label muted">Rank #07</div>
+        <div style="font:500 calc(30px*var(--fs))/1.15 var(--display-font);margin-top:4px">Xyrerris</div>
+        <div class="t-caption" style="margin-top:2px">Lv. 74 · #a984</div>
+        <div style="margin-top:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <span class="t-labelsm muted">CP</span><span class="t-num-hero accent dhero">2,911,004,802</span><span class="t-caption">2.91B</span></div></div>`;
+      const tabs = (on) =>
+        `<div class="tabs"><span class="tb ${on === 0 ? 'on' : ''}">Stats</span><span class="tb ${on === 1 ? 'on' : ''}">Vs you</span></div>`;
+      const stats = [
+        ['HP', '48,210,566', '48.2M'],
+        ['ATK', '3,990,412', '3.99M'],
+        ['DEF', '2,711,090', '2.71M'],
+        ['CRIT', '11,420', '11.4K'],
+        ['HIT', '9,882', '9.88K'],
+        ['SPD', '1,203', '1.20K'],
+      ];
+      const statRow = ([k, e, s]) =>
+        `<div class="stat"><span class="nm t-label muted">${k}</span><span class="ex t-num">${e}</span><span class="sh t-num-sm">${s}</span></div>`;
+      const edit = `<span class="btn-quiet" style="padding-right:10px">${ic('edit')}Edit</span>`;
+
+      const cmpRows = [
+        ['HP', 62, 48, '+14.0M', false, '48.2M', '34.2M'],
+        ['ATK', 40, 71, '−1.2M', true, '3.99M', '5.19M'],
+        ['DEF', 55, 52, '+0.1M', false, '2.71M', '2.60M'],
+      ];
+      const cmp = ([k, m, t, d, opp, mv, tv]) =>
+        `<div class="cmp"><div class="hd"><span class="t-label muted">${k}</span><span class="t-num-sm">${d}</span></div>
+        <div class="bar"><i style="width:${m}%;background:var(--accent)"></i></div>
+        <div class="bar"><i style="width:${t}%;background:var(--negative)"></i></div>
+        <div class="vals"><span class="t-num-sm" style="color:var(--text-strong)">you ${mv}</span><span class="t-num-sm" style="color:var(--text-strong)">them ${tv}</span></div></div>`;
+      const stepper = (lbl, n) =>
+        `<div class="step"><span class="t-label muted">${lbl}</span><span class="ctl"><span class="iconbtn ${n === 0 ? 'off' : ''}">${ic('minus')}</span><span class="n t-num">${n}</span><span class="iconbtn">${ic('plus')}</span></span></div>`;
+
+      document.getElementById('detail-screens').innerHTML =
+        pfig(
+          'Back and Edit become icon/quiet controls in a real top bar. Cinzel name, CP as the hero with exact and rounded side by side. Stats are one hairline list: label, exact value (left of the value block), rounded value right — the caption under the list is kept (moving it breaks `player-detail.yaml`, so it stays).',
+          `${topBar(back, edit)}<div class="scroll">${detailHead}${tabs(0)}${stats.map(statRow).join('')}
+          <div class="gutter t-num-sm" style="padding-top:12px">exact value left · rounded value right</div></div>`,
+          'Detail — Stats',
+        ) +
+        pfig(
+          'Head to head with the record stepper (add and remove, as today), then the stat comparison. The comparison bars keep the colour-plus-text rule: every bar has its value and delta printed.',
+          `${topBar(back, edit)}<div class="scroll">${detailHead}${tabs(1)}
+          <div class="h2h"><span><span class="t-labelsm muted">Head to head</span><br><span class="t-body" style="line-height:1.4">you won 3 of 5 matches</span></span><span class="rec"><span class="w">3W</span> · <span>2L</span></span></div>
+          ${stepper('Wins', 3)}${stepper('Losses', 2)}${cmpRows.map(cmp).join('')}</div>`,
+          'Detail — Vs you',
+        ) +
+        pfig(
+          'No avatar yet: the Stats tab stays readable; this is a missing comparison, not a broken screen.',
+          `${topBar(back, edit)}<div class="scroll">${detailHead}${tabs(1)}<div class="gutter" style="padding-top:22px"><div class="t-sub">No avatar to compare against</div><p class="t-body" style="margin-top:6px;line-height:1.5">Once the roster knows which player is yours, this tab compares the two of you stat by stat.</p></div></div>`,
+          'Detail — Vs you, no avatar',
+        ) +
+        pfig(
+          'Loading, not found and error use the shared states. Not found says what may have happened; error offers a retry.',
+          `${topBar(back)}<div class="scroll"><div class="center">${ic('users', 'glyph')}<span class="t-sub">No such player</span><span class="t-body" style="line-height:1.45">This link points at someone who is not on the ladder. They may have left the season, or the link may be stale.</span><span class="btn-secondary">Back to the roster</span></div></div>`,
+          'Detail — not found (loading and error as the roster states)',
+        );
+
+      // ---- form ----
+      const field = (lbl, val, o = {}) =>
+        `<div class="ffield"><span class="lbl t-label">${lbl}</span><div class="box ${o.num ? 'num' : ''} ${val ? '' : 'ph'} ${o.focus ? 'focus' : ''} ${o.err ? 'err' : ''}">${val || o.ph || ''}</div>${
+          o.help ? `<div class="help t-caption">${o.help}</div>` : ''
+        }${o.err ? `<div class="help err t-caption">${ic('alert').replace('class="ico', 'style="width:16px;height:16px" class="ico')}<span>${o.err}</span></div>` : ''}</div>`;
+      const scanBlock = (note = '') =>
+        `<div class="ffield" style="margin-top:8px"><span class="btn-secondary" style="width:100%">${ic('image')}Fill from screenshot</span>
+        <div class="help t-caption">Reads a profile screenshot from your photos and then deletes it. Nothing is saved to the roster until you press save.</div>${note}</div>`;
+      const sec = (t) => `<div class="sec t-label">${t}</div>`;
+      const formBody = (o = {}) => `
+        <div class="gutter" style="padding-top:2px">${o.eyebrow ? `<div class="t-labelsm" style="color:var(--text-strong)">Your avatar</div>` : ''}<div class="t-heading">${o.title}</div></div>
+        ${scanBlock(o.scanNote || '')}
+        ${sec('Identity')}
+        ${field('Name', o.name ?? '', { ph: 'Name', err: o.nameErr })}
+        ${field('Level', o.level ?? '', { num: true, ph: '0', focus: o.focusLevel, help: o.focusLevel ? 'The Lv. beside the name.' : '' })}
+        ${field('Game code (optional)', '', { ph: '#a984', help: '' })}
+        ${sec('Power')}
+        ${field('Combat power', o.cp ?? '', { num: true, ph: '0' })}
+        ${field('Score', o.score ?? '', { num: true, ph: '0', help: 'Not on the profile screen — type this one in.' })}
+        ${sec('Stats')}
+        ${['HP', 'ATK', 'DEF'].map((k) => field(k, o.stats ? o.stats[k] : '', { num: true, ph: '0' })).join('')}
+        ${field('Crit %', o.stats ? '113' : '', { num: true, ph: '0', help: o.focusCrit ? 'A whole percentage — 113 means 113 %.' : '' })}
+        ${['HIT', 'SPD'].map((k) => field(k, o.stats ? o.stats[k] : '', { num: true, ph: '0' })).join('')}
+        <div class="actions"><span class="btn-primary">${o.submit}</span>${o.canDelete ? '<span class="btn-danger">Remove player</span>' : ''}</div>
+        <div style="height:24px"></div>`;
+      const cancel = `<span class="btn-quiet" style="padding-left:12px">Cancel</span>`;
+      const vstats = {
+        HP: '48,210,566',
+        ATK: '3,990,412',
+        DEF: '2,711,090',
+        HIT: '9,882',
+        SPD: '1,203',
+      };
+
+      document.getElementById('form-screens').innerHTML =
+        pfig(
+          'Sections (Identity / Power / Stats) and a real top bar with Cancel. Labels sit above the fields in sentence case; borders are the 3:1 `border`. Helper text is shown only where census says it must be: Score (ADR-0024) and the scan caption (ADR-0026) are always visible; Level and Crit % show their helper only on focus; Game code carries “optional” in its label. One filled action, at the end.',
+          `${topBar(cancel)}<div class="scroll">${formBody({ title: 'New player', submit: 'Add player', focusLevel: true })}</div>`,
+          'Form — new player (Level focused)',
+        ) +
+        pfig(
+          'Edit of your own player (`/me` top): eyebrow “Your avatar”, a “Not you?” control, the scan result note, save label “Save my stats”, destructive action as text, not a filled red button. `/me` footer sections (avatar, keystore, account, backup) are drawn in phase 3.',
+          `${topBar(cancel, `<span class="btn-quiet" style="padding-right:10px">Not you?</span>`)}<div class="scroll">${formBody({ eyebrow: true, title: 'Xyrerris', name: 'Xyrerris', level: '74', cp: '2,911,004,802', score: '4310', stats: vstats, submit: 'Save my stats', scanNote: '<div class="help t-caption" style="color:var(--accent)">Stats loaded — every field was read.</div>' })}</div>`,
+          'Form — edit viewer (scan applied)',
+        ) +
+        pfig(
+          'Validation: the field gets a `negative` outline and an icon + message below it (never colour alone).',
+          `${topBar(cancel)}<div class="scroll">${formBody({ title: 'New player', name: '', nameErr: 'Enter a name.', submit: 'Add player' })}</div>`,
+          'Form — error',
+        ) +
+        pfig(
+          '<b style="display:inline">Approved (owner, 2026-11-20) with the sheets’ pinned action: sticky Save.</b> One rule for every form (new, edit, scan, error, remove dialog, Your player): Save is pinned above the keyboard and the bottom edge. “Remove player” stays in the content, last, as negative text. This figure is the empty new-player form.',
+          `${topBar(cancel)}<div class="scroll">${formBody({ title: 'New player', submit: 'Add player' }).replace(/<div class="actions">.*?<\/div>/s, '')}</div><div class="stickybar"><span class="btn-primary">Add player</span></div>`,
+          'Form — sticky Save (approved)',
+        ) +
+        pfig(
+          'Remove confirmation: a dialog on a scrim, `raised`, destructive choice as text. Wording as today.',
+          `${topBar(cancel)}<div class="scroll">${formBody({ title: 'Freyja', name: 'Freyja', level: '70', canDelete: true, submit: 'Save changes' })}<div class="scrim"><div class="dialog"><span class="t-sub">Remove this player?</span><span class="t-body" style="line-height:1.45">They are removed from this device only, and the ranking closes up behind them.</span><span class="acts"><span class="btn-textc">Keep</span><span class="btn-textc neg">Remove</span></span></div></div></div>`,
+          'Form — remove dialog',
+        );
+
+      // ---- viewer choice ----
+      const cand = (p, cur) =>
+        `<div class="cand ${cur ? 'cur' : ''}"><span class="t-rank" style="text-align:right">${p[0]}</span><span class="meta" style="display:flex;flex-direction:column;gap:2px"><span class="t-sub">${p[1]}</span><span class="t-num-sm">CP ${p[2]}</span></span>${cur ? `<span class="tag t-labelsm">${ic('check')}This is you</span>` : ''}</div>`;
+      document.getElementById('choice-screens').innerHTML =
+        pfig(
+          'The current choice is marked with a check and text, not colour alone. Rows are the same ladder rows as the roster.',
+          `${topBar(cancel)}<div class="scroll"><div class="gutter"><div class="t-heading">Who are you?</div><p class="t-body" style="margin:8px 0 10px;line-height:1.5">Pick your own player. The roster marks them as your avatar, and their stats become the ones every comparison is made against.</p></div><div class="list">${players
+            .slice(0, 7)
+            .map((p) => cand(p, p[1] === 'Xyrerris'))
+            .join('')}</div></div>`,
+          'Choice — ready',
+        ) +
+        pfig(
+          'Nobody to pick yet: one filled action, as in the roster empty state.',
+          `${topBar(cancel)}<div class="scroll"><div class="center">${ic('users', 'glyph')}<span class="t-sub">Nobody to pick yet</span><span class="t-body" style="line-height:1.45">Add yourself to the roster first — then come back and say which player you are.</span><span class="btn-primary">${ic('plus')}New player</span></div></div>`,
+          'Choice — nobody',
+        );
+
+      // ===== phase 3: Collection and Upgrade =====
+      const sbar = (title, o = {}) =>
+        `<div class="appbar"><span class="t-heading">${title}</span>${o.noYou ? '' : `<span class="iconbtn" style="color:var(--text-strong)" aria-label="You">${ic('person')}</span>`}</div>`;
+      const chipEl = (c, on) =>
+        `<span class="chipbox"><span class="chip ${on ? 'on' : ''}">${on ? ic('check') : ''}${c}</span></span>`;
+      const chipRow = (list, onIdx = 0) =>
+        `<div class="chiprow">${list.map((c, i) => chipEl(c, i === onIdx)).join('')}</div>`;
+      const utabs = (labels, on) =>
+        `<div class="tabs">${labels.map((l, i) => `<span class="tb ${i === on ? 'on' : ''}">${l}</span>`).join('')}</div>`;
+      const filterHead = (open) =>
+        `<div class="filterhead"><span class="t-label">Filters <span class="muted">· Open</span></span><span class="t-label" style="color:var(--accent)">${open ? 'Reset' : 'Edit'}</span></div>`;
+      const collHead = (
+        notes = '',
+      ) => `<div class="progress"><div class="t-sub">12 of 38 unlocked</div>
+        <div class="pbar"><i style="flex:12"></i><b style="flex:26"></b></div>
+        <div class="t-caption" style="margin-top:6px">Updated 3 minutes ago · chain</div>${notes}</div>`;
+      const collProgress = collHead();
+      const note = (kind, txt) =>
+        `<div class="t-caption" style="margin-top:6px;${kind === 'neg' ? 'color:var(--negative)' : kind === 'acc' ? 'color:var(--accent)' : ''}">${kind === 'neg' ? ic('alert') + ' ' : ''}${txt}</div>`;
+      const collRow = (id, items, status, bonus, owned) =>
+        `<div class="block"><div class="line"><span class="t-sub">Collection ${id}</span><span class="t-num-sm">${items.length} items</span></div>
+        <span class="t-body" style="line-height:1.4;color:var(--text-strong)">${status}</span>
+        <span class="t-caption">${bonus}</span>
+        ${owned ? `<span class="t-label" style="color:var(--text-primary)">${owned}</span>` : ''}
+        ${items.map((it) => `<div class="itemline"><span class="skill ${it[2] ? 'on' : ''}"></span><span class="nm t-num-sm">${it[0]}</span>${it[1] ? `<span class="tagtxt" style="color:var(--text-primary)">${ic('check')}${it[1]}</span>` : `<span class="tagtxt muted">To find</span>`}</div>`).join('')}
+        <span class="btn-secondary" style="align-self:flex-start;margin-top:4px">Find on market</span></div>`;
+      const sel = (
+        n,
+        tot,
+        o = {},
+      ) => `<div class="selbar"><div class="t-sub">${n} ${o.noun || 'piece'}${n === 1 ? '' : 's'} selected · ${tot} NCG</div>
+        ${o.units ? `<div class="t-caption extra">${o.units}</div>` : ''}
+        ${o.noBalance ? '' : '<div class="t-caption extra">You hold 14,200 NCG · Would leave 9,100 NCG</div>'}
+        ${o.raise ? `<div class="t-caption extra">${o.raise}</div>` : ''}
+        <div class="t-caption extra" style="line-height:1.4">${o.note || 'Asking prices, read a little while ago. Each piece is checked again before it is bought.'}</div>
+        <div class="acts"><span class="btn-primary">Buy the selection</span><span class="btn-quiet">Clear</span></div></div>`;
+      const offerRow = (name, price, helps, verdict, on) =>
+        `<div class="offer ${on ? 'sel' : ''}"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="t-sub">${name}</span><span class="t-num-sm">${price}</span><span class="t-caption">${helps} · ${verdict}</span></span><span class="select ${on ? 'on' : ''}">${on ? ic('check') + 'Selected' : 'Select'}</span></div>`;
+
+      document.getElementById('collection-screens').innerHTML =
+        fig(
+          'Compact progress header with the bar and its read time. The three views are quiet underlined tabs. Filters collapse to one line (“Filters · Open”) — visual-only: the panel opens inline, as today. Sort chips sit in one scroller instead of wrapping. Rows are hairline blocks, not cards; owned/missing is text + a check, never colour alone.',
+          `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 0)}${filterHead(false)}<div style="padding-top:4px">${chipRow(['Fewest items', 'List order'], 0)}</div>
+          <div class="gutter" style="padding-top:2px;display:flex;gap:8px;align-items:center"><span class="skill on"></span><span class="t-caption">Marks a piece that needs a skill</span></div>
+          ${collRow(
+            7,
+            [
+              ['Valkyrie Blade +12 · Fire', 'In bag ×2', true],
+              ['Arena Cloak +9 · Water', '', false],
+            ],
+            '1 of 2 pieces still to find',
+            'Rewards: ATK +120, HIT +60',
+            '1 of 2 already in your bag',
+          )}
+          ${collRow(8, [['Iron Helm +6 · Land', 'In bag', false]], 'Complete', 'Rewards: DEF +80', '')}</div>${bar('Collection')}`,
+          'Collection — Collections view',
+        ) +
+        fig(
+          '<b style="display:inline">Filter panel open</b> (visual-only layout): sections with their existing captions, chips wrapping inside the panel only, Reset as a text action. Census: `categoryHint` and `statsHint` (“any of” vs “all of”) change what a selection means, so they stay always visible.',
+          `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 0)}${filterHead(true)}<div class="fpanel">
+          <div class="sec t-label">Status</div><div class="chips">${['Open', 'Disputed', 'Unlocked', 'All'].map((c, i) => chipEl(c, i === 0)).join('')}</div>
+          <div class="sec t-label">Category</div><div class="t-caption">Collections that ask for any of the selected</div><div class="chips">${['Equipment', 'Grimoire', 'Costume', 'Title', 'Food', 'Other'].map((c, i) => chipEl(c, i === 0)).join('')}</div>
+          <div class="sec t-label">Rewards</div><div class="t-caption">Collections that give all of the selected</div><div class="chips">${['ATK', 'DEF', 'HP', 'HIT'].map((c) => chipEl(c, false)).join('')}</div></div></div>${bar('Collection')}`,
+          'Collection — filters open',
+        ) +
+        fig(
+          'Offers before a read (as built, restyled). The header (progress, tabs, <b style="display:inline">Filters</b>) is shared by all three views and the filters are the <i>scope</i> of the read. Before a read only the intro, the notices and “Find offers” are shown; sort, level and “under standard” appear only once offers exist, exactly as today. So Offers already follows the “scope, then read” pattern of the Upgrade alternate: no flow change here.',
+          `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 2)}${filterHead(false)}
+          <div class="gutter t-caption" style="padding-top:10px;line-height:1.4">9 pieces still to find in 4 collections. The cheapest offer for each, by asking price. The list follows the filters above.</div>
+          <div class="gutter t-caption" style="padding-top:6px;color:var(--accent)">2 pieces you hold are under a target and can be raised to it. A listing is shown only if it costs less than that raise; materials for the raise are not counted.</div>
+          <div class="gutter t-caption" style="padding-top:6px">1 piece cannot be searched (not in the game data, or not on the market).</div>
+          <div class="gutter" style="padding-top:12px"><span class="btn-primary">Find offers</span></div></div>${bar('Collection')}`,
+          'Collection — Offers, before reading',
+        ) +
+        fig(
+          'Reading: “Stop” replaces Find (secondary), a progress bar, and the live status line. The offers appear when it is done or stopped, as the status line says.',
+          `${sbar('Collection')}<div class="scroll">${utabs(['Collections', 'Items', 'Offers'], 2)}<div class="gutter t-caption" style="padding-top:10px;line-height:1.4">9 pieces still to find in 4 collections. The cheapest offer for each, by asking price. The list follows the filters above.</div>
+          <div class="gutter" style="padding-top:12px"><span class="btn-secondary">Stop</span></div>
+          <div class="progress"><div class="pbar"><i style="flex:3"></i><b style="flex:6"></b></div><div class="t-caption" style="margin-top:6px;color:var(--accent)">Reading the market… 3 of 9 pieces. The offers appear when it is done, or when you stop it.</div></div></div>${bar('Collection')}`,
+          'Collection — Offers, reading',
+        ) +
+        fig(
+          'Results with one offer selected. “Find offers” became “Read again” (secondary), so the purchase bar holds the only filled action. Sort, level and “Under standard” are chips in scrollers. A row has two targets, as built: the row opens the offer card, the Select control toggles the selection. The bar keeps today’s lines (balance, units, raise) below 1.5×; from 1.5× only title, Buy and Clear (option B).',
+          `${sbar('Collection')}<div class="scroll">${utabs(['Collections', 'Items', 'Offers'], 2)}<div class="gutter" style="padding-top:12px"><span class="btn-secondary">Read again</span></div>
+          <div class="progress"><div class="t-caption" style="color:var(--accent)">9 offers found, 0 with nothing on sale.</div></div>
+          <div style="padding-top:2px">${chipRow(['Price', 'Level', 'Saving', 'Under standard'], 0)}${chipRow(['All levels', '+9', '+12', '+15'], 0)}</div>
+          ${offerRow('Valkyrie Blade +12 · Fire', '1,200 NCG (+320 NCG to +15)', 'good price · helps 2 collections · bought as +12', '', true)}
+          ${offerRow('Arena Cloak +9 · Water', '880 NCG', 'fair price · helps 1 collection · seller 0x12ab', '', false)}
+          ${offerRow('Iron Helm +6 · Land', '240 NCG', 'above the standard price · helps 1 collection', '', false)}</div>${sel(1, '1,200', { noun: 'offer', units: '1 unit in all', raise: 'Plus 320 NCG still to spend raising the pieces after buying them.', note: 'Asking prices, read a little while ago. Nothing is bought from here: each offer is bought on its own card, which checks the price again.' })}${bar('Collection')}`,
+          'Collection — Offers, one offer selected',
+        ) +
+        fig(
+          'Scrolled down, with the notices that sit above the list: offers above the standard price (left out, with a text action to show them at the end) and pieces that could not be read (negative text with an icon and a retry). The “↑ Top” pill appears after 600 dp of scrolling. “Under standard” with no match says so in text.',
+          `${sbar('Collection')}<div class="scroll"><div class="gutter t-caption" style="padding-top:10px;color:var(--negative)">${ic('alert')} Your inventory is not read, so pieces you already own may be listed as missing.</div>
+          <div class="banner"><span class="t">${ic('alert')}<span class="t-caption" style="color:var(--negative)">2 pieces could not be read.</span></span><span class="btn-quiet">Read them again</span></div>
+          <div class="banner"><span class="t"><span class="t-caption">3 offers are above the standard price and left out.</span></span><span class="btn-quiet">Show them</span></div>
+          <div class="gutter t-caption" style="padding-top:4px">No offer is at or under the standard price.</div>
+          ${offerRow('Iron Helm +6 · Land', '240 NCG', 'above the standard price · helps 1 collection', '', false)}
+          ${offerRow('Dusk Ring +9 · Wind', '2,300 NCG', 'above the standard price · helps 2 collections', '', false)}</div><div style="position:absolute;right:var(--gutter);bottom:72px"><span class="btn-secondary">↑ Top</span></div>${bar('Collection')}`,
+          'Collection — Offers, notices and “Top”',
+        ) +
+        fig(
+          'Nothing left to find: every piece is already in the bag (as built).',
+          `${sbar('Collection')}<div class="scroll">${utabs(['Collections', 'Items', 'Offers'], 2)}<div class="center"><span class="t-sub">Nothing left to find</span><span class="t-body" style="line-height:1.45">Every piece these collections ask for is already in the bag.</span></div></div>${bar('Collection')}`,
+          'Collection — Offers, nothing to find',
+        ) +
+        fig(
+          'No avatar yet: one action, to the screen where the avatar is chosen.',
+          `${sbar('Collection')}<div class="scroll"><div class="center">${ic('users', 'glyph')}<span class="t-sub">No avatar yet</span><span class="t-body" style="line-height:1.45">Say which Nine Chronicles avatar is yours, and its collections show up here.</span><span class="btn-primary">Open You</span></div></div>${bar('Collection')}`,
+          'Collection — no avatar',
+        ) +
+        fig(
+          'Items view: the same header, tabs and filters; no sort chips or skill legend (those belong to the Collections view). Equipment is grouped under a kind heading; each line is the piece, whether it carries the skill, and what it would finish. The heading uses the label role, in `accent`. The unlisted note stays above. As built: no row opens anything.',
+          `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 1)}${filterHead(false)}
+          <div class="gutter t-caption" style="padding-top:8px">4 costume and material slots are not in this list yet.</div>
+          ${[
+            [
+              'Weapon',
+              ['Valkyrie Blade +12 · Fire · with skill', 'helps 2 collections · you have 2'],
+              ['Arena Blade +9 · Land · no skill', 'helps 1 collection'],
+            ],
+            [
+              'Armor',
+              ['Arena Cloak +9 · Water · no skill', 'helps 1 collection'],
+              ['Iron Helm +6 · Land · no skill', 'helps 1 collection · you have 1'],
+            ],
+          ]
+            .map(
+              (g) =>
+                `<div class="gutter t-labelsm" style="padding-top:16px;color:var(--accent)">${g[0]}</div>${g
+                  .slice(1)
+                  .map(
+                    (r) =>
+                      `<div style="padding:8px var(--gutter);min-height:48px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--divider)"><span class="t-body">${r[0]}</span><span class="t-caption">${r[1]}</span></div>`,
+                  )
+                  .join('')}`,
+            )
+            .join('')}
+          <div class="gutter t-labelsm" style="padding-top:16px;color:var(--accent)">Costumes</div>
+          <div style="padding:8px var(--gutter);min-height:48px;display:flex;align-items:center;border-bottom:1px solid var(--divider)"><span class="t-body">40100012 · helps 2 collections</span></div></div>${bar('Collection')}`,
+          'Collection — Items view',
+        ) +
+        fig(
+          'Empty state, centred and quiet, as the roster’s: a view whose filters leave nothing (“Nothing here”). Items with nothing left reads “Nothing left to find / Every collection in the list is unlocked.” <b style="display:inline">Decided (owner, 2026-11-20):</b> the family heading reads “Costumes” (as built it read “Items Costume…”, which looked truncated).',
+          `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 0)}${filterHead(false)}<div class="center"><span class="t-sub">Nothing here</span><span class="t-body" style="line-height:1.45">No collection matches this filter.</span></div></div>${bar('Collection')}`,
+          'Collection — empty (filtered)',
+        ) +
+        fig(
+          'Header notices, all as built: the chain read failed (the list stays usable beneath, with a text retry), the inventory failed (the owned marks are absent), the chain lists collections this list does not include, and the sample-data note. Negative text always carries an icon.',
+          `${sbar('Collection')}<div class="scroll"><div class="progress"><div class="t-caption" style="color:var(--accent)">Sample data. The real collection list is not part of this build yet.</div><div class="t-sub" style="margin-top:6px">12 of 38 unlocked</div><div class="pbar"><i style="flex:12"></i><b style="flex:26"></b></div><div class="t-caption" style="margin-top:6px">Updated 3 hours ago · chain</div>${note('neg', 'The chain lists 2 unlocked collections that this list does not include, so the progress above is at least what it shows.')}</div>
+          <div class="banner"><span class="t">${ic('alert')}<span class="t-caption" style="color:var(--negative)">Could not reach the chain. Showing what was read last.</span></span><span class="btn-quiet">Retry</span></div>
+          <div class="gutter">${note('neg', 'Could not read your inventory. The pieces you own are not marked.')}</div>
+          ${utabs(['Collections', 'Items', 'Offers'], 0)}${filterHead(false)}
+          ${collRow(8, [['Iron Helm +6 · Land', '', false]], '1 of 1 pieces still to find', 'Rewards: DEF +80', '')}</div>${bar('Collection')}`,
+          'Collection — header notices',
+        ) +
+        fig(
+          'Reading: the chain refresh and the inventory read are one accent line each (live regions); “no collections for this avatar yet” is a muted line.',
+          `${sbar('Collection')}<div class="scroll"><div class="progress"><div class="t-sub">12 of 38 unlocked</div><div class="pbar"><i style="flex:12"></i><b style="flex:26"></b></div>${note('acc', 'Reading the chain…')}${note('acc', 'Reading your inventory…')}${note('', 'The chain has no collections for this avatar yet.')}</div>${utabs(['Collections', 'Items', 'Offers'], 0)}</div>${bar('Collection')}`,
+          'Collection — reading',
+        ) +
+        fig(
+          'Before the game sheets arrive the screen is the title and one muted sentence.',
+          `${sbar('Collection')}<div class="scroll"><div class="center"><span class="t-body" style="color:var(--text-muted)">Loading the collection list…</span></div></div>${bar('Collection')}`,
+          'Collection — loading the game data',
+        ) +
+        fig(
+          'The game data could not be read: negative text with an icon and “Try again” as the screen’s one filled action. Three wordings as built (offline, malformed, other); drawn with the offline one.',
+          `${sbar('Collection')}<div class="scroll"><div class="center"><span class="t-body" style="line-height:1.45;color:var(--negative);display:flex;gap:6px;align-items:flex-start">${ic('alert')}<span>Could not reach the game data. Check the connection and try again.</span></span><span class="btn-primary">Try again</span></div></div>${bar('Collection')}`,
+          'Collection — game data failed',
+        );
+
+      const upRows = [
+        [
+          'Valkyrie Blade +0 · Fire',
+          '3,100 NCG',
+          '1.8 NCG per Gexp · 1,720 Gexp · 1,800 NCG per +0 piece',
+          'bargain',
+          false,
+        ],
+        [
+          'Aegis Plate +3 · Land',
+          '2,450 NCG',
+          '2.1 NCG per Gexp · 1,166 Gexp · 1,590 NCG per +0 piece',
+          'in range',
+          true,
+        ],
+        [
+          'Arena Cloak +0 · Water',
+          '1,900 NCG',
+          '2.4 NCG per Gexp · 791 Gexp · 1,900 NCG per +0 piece',
+          'in range',
+          false,
+        ],
+      ];
+      const upRow = (r) =>
+        `<div class="offer ${r[4] ? 'sel' : ''}"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="t-sub">${r[0]}</span><span class="t-num-sm">${r[1]}</span><span class="t-caption">${r[2]}</span><span class="t-caption" style="color:${r[3] === 'bargain' ? 'var(--text-primary)' : 'var(--text-muted)'}">${r[3]}</span></span><span class="select ${r[4] ? 'on' : ''}">${r[4] ? ic('check') + 'Selected' : 'Select'}</span></div>`;
+      const upIntro = `<div class="gutter t-body" style="padding-top:10px;line-height:1.5">Equipment bought as material for raising another piece, ranked by NCG per billion experience (Gexp) against a ceiling for its grade. Nothing is read until you ask.</div>`;
+      const g7 = (on) =>
+        `<span class="chipbox" style="padding-right:0"><span class="chip ${on ? 'on' : ''}">${on ? ic('check') : ''}Grade 7 ${on ? 'on' : 'off'}</span></span>`;
+      const planBtn = (dis) =>
+        `<span class="btn-secondary" style="${dis ? 'opacity:.45' : ''}">Plan an upgrade</span>`;
+      const viewFilters = `<div style="padding-top:6px">${chipRow(['All grades', 'Grade 7', 'Grade 8', 'Grade 9'], 0)}${chipRow(['All slots', 'Weapon', 'Armor', 'Belt', 'Necklace', 'Ring'], 0)}</div>`;
+      const idleNote = `<div class="gutter t-caption" style="padding-top:8px">Nothing is in range yet. Read the market, or raise a ceiling.</div>`;
+      const cfgField = (lbl, ph, hint, val) =>
+        `<div class="ffield"><span class="lbl t-label">${lbl}</span><div class="box num ${val ? '' : 'ph'}">${val || ph}</div><div class="help t-caption">${hint}</div></div>`;
+      document.getElementById('upgrade-screens').innerHTML =
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">AS BUILT, RESTYLED</span><br>Corrected: everything the component shows before a read is here — Grade 7 (it scopes the read), Plan (disabled until something is read), grade and slot chips, Only raised, Ceilings and Bargains toggles, and the idle notice. Ceilings and bargains sit beside Only raised, as in the code.',
+          `${sbar('Upgrade')}<div class="scroll">${upIntro}
+          <div class="gutter" style="padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="btn-primary">Find material</span>${planBtn(true)}</div>
+          <div style="padding-top:2px">${chipRow(['Grade 7 on'], 0)}</div>
+          ${viewFilters}
+          <div style="padding-top:0">${chipRow(['All levels', 'Ceilings', 'Bargains'], -1)}</div>
+          ${idleNote}</div>${bar('Upgrade')}`,
+          'Upgrade — before reading (as built)',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>Minimal, as the owner asked (2026-11-20). Before a read only what scopes it: Grade 7 beside Find (with a caption that changing it clears what was read) and “Ceilings and bargains” as one collapsed line with Edit. The view filters (grade, slot, Only raised) and Plan an upgrade appear only after a read (next figures). The summary line is new copy.',
+          `${sbar('Upgrade')}<div class="scroll">${upIntro}
+          <div class="gutter" style="padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="btn-primary">Find material</span>${g7(true)}</div>
+          <div class="gutter t-caption" style="padding-top:2px">Changing grade 7 clears what has been read.</div>
+          <div class="cfg" style="margin-top:6px"><div class="filterhead" style="border-top:1px solid var(--divider)"><span class="t-label">Ceilings and bargains <span class="muted">· default</span></span><span class="t-label" style="color:var(--accent)">Edit</span></div></div>
+          ${idleNote}</div>${bar('Upgrade')}`,
+          'Upgrade — before reading (approved)',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The calculation block expanded: for each grade a ceiling and a bargain field, with their placeholders (the defaults) and the hints, which carry the current value and therefore stay visible. Same fields as today, grouped by grade instead of two separate lists.',
+          `${sbar('Upgrade')}<div class="scroll"><div class="cfg"><div class="filterhead"><span class="t-label">Ceilings and bargains <span class="muted">· custom: grade 8</span></span><span class="t-label" style="color:var(--accent)">Reset</span></div></div>
+          ${[9, 8, 7].map((g, i) => `<div class="lvl t-label">Grade ${g}</div>${cfgField(`Ceiling, NCG per Gexp`, ['2.4', '3.1', '3.8'][i], `Now ${['2.4', '3.1', '3.8'][i]}. Leave empty for the default.`, g === 8 ? '3.5' : '')}${cfgField(`Bargain threshold, NCG per Gexp`, ['1.6', '2.0', '2.6'][i], `An offer at or under this is a bargain. Now ${['1.6', '2.0', '2.6'][i]}. Leave empty for the default.`, '')}`).join('')}</div>${bar('Upgrade')}`,
+          'Upgrade — calculation block open (approved)',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20) · with purchase-bar option B</span><br>After a read: “Find” becomes “Read again” and secondary, so the purchase bar holds the only filled action. The notices about thresholds stay next to the list (“over the ceiling, not listed”), with “Add all bargains”. The bar: title, note, Buy, Clear at 1×; from 1.5× only title + Buy + Clear (the note moves to the review sheet).',
+          `${sbar('Upgrade')}<div class="scroll"><div class="gutter" style="padding-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="btn-secondary">Read again</span>${g7(true)}</div>
+          <div class="progress"><div class="t-caption" style="color:var(--accent)">Read 23 of 23 items.</div></div>
+          <div class="cfg" style="margin-top:6px"><div class="filterhead" style="border-top:1px solid var(--divider)"><span class="t-label">Ceilings and bargains <span class="muted">· default</span></span><span class="t-label" style="color:var(--accent)">Edit</span></div></div>
+          ${viewFilters}<div>${chipRow(['Only raised'], -1)}</div>
+          <div class="gutter t-caption" style="padding-top:2px">2 offers are over the ceiling and not listed.</div>
+          <div class="gutter" style="padding-top:4px"><span class="btn-quiet">Add all bargains (1)</span></div>
+          ${upRows.map(upRow).join('')}</div>${sel(1, '2,450', { noBalance: true })}${bar('Upgrade')}`,
+          'Upgrade — results with a selection (approved)',
+        ) +
+        fig(
+          'A read with failures (as built, restyled): the count with a text retry, the notice as `negative` text with an icon.',
+          `${sbar('Upgrade')}<div class="scroll"><div class="progress"><div class="pbar"><i style="flex:20"></i><b style="flex:3"></b></div><div class="t-caption" style="margin-top:6px">Read 20 of 23 items.</div></div>
+          <div class="banner"><span class="t">${ic('alert')}<span class="t-caption" style="color:var(--negative)">3 items could not be read.</span></span><span class="btn-quiet">Retry failed</span></div>
+          ${upRows.map(upRow).join('')}</div>${bar('Upgrade')}`,
+          'Upgrade — read with failures',
+        );
+
+      // ===== stage 4: sheets and the planner =====
+      const under = `${sbar('Collection')}<div class="scroll">${collProgress}${utabs(['Collections', 'Items', 'Offers'], 0)}${collRow(
+        7,
+        [
+          ['Valkyrie Blade +12 · Fire', 'In bag ×2', true],
+          ['Arena Cloak +9 · Water', '', false],
+        ],
+        '1 of 2 pieces still to find',
+        'Rewards: ATK +120, HIT +60',
+        '1 of 2 already in your bag',
+      )}</div>${bar('Collection')}`;
+      const sheetFig = (cap, title, body, label, pin = '', close = true) =>
+        fig(
+          cap,
+          `${under}<div class="sheetwrap"><div class="sheet"><div class="hd"><span class="t-heading">${title}</span>${close ? '<span class="btn-quiet">Close</span>' : ''}</div><div class="bd">${body}</div>${pin ? `<div class="pin">${pin}</div>` : ''}</div></div>`,
+          label,
+        );
+      const lrow = (price, detail, on = false) =>
+        `<div class="lrow ${on ? 'on' : ''}"><span class="t-num-sm">${price}</span><span class="t-caption">${detail}</span></div>`;
+      const pass = `<div class="ffield"><span class="lbl t-label">Keystore passphrase</span><div class="box num">••••••••</div><div class="help t-caption">Used once to sign, then forgotten. It is never saved.</div></div>`;
+      const msg = (kind, txt) =>
+        `<div class="t-caption" style="line-height:1.45;${kind === 'neg' ? 'color:var(--negative)' : kind === 'acc' ? 'color:var(--accent)' : ''}">${kind === 'neg' ? ic('alert') + ' ' : ''}${txt}</div>`;
+      const pcardOffer = `<div style="display:flex;flex-direction:column;gap:2px"><span class="t-num-sm">1,200 NCG</span><span class="t-caption">CP 8,420 · seller 0x12ab</span><span class="t-body" style="line-height:1.45">This would buy Valkyrie Blade +12 · Fire for 1,200 NCG.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span class="t-body">You hold 14,200 NCG</span><span class="t-caption">Would leave 13,000 NCG</span></div>`;
+      const backLink = `<span class="btn-quiet" style="align-self:flex-start">Back</span>`;
+
+      document.getElementById('sheet-screens').innerHTML =
+        sheetFig(
+          'Market sheet, listings read. Chips switch piece and carry the count (“· 3”, “· …” reading, “· !” failed, “· –” not sold); the skill mark and “needs 2” sit on the piece line. Listings are hairline rows that open the purchase card in place; at most N are shown, with the rest counted. The unlisted note closes the sheet. The listing detail line (CP, seller, lot) is composed from the strings, not re-read from `toListingUi`.',
+          'Market · Collection 7',
+          `${chipRow(['Valkyrie Blade +12 · skill · 3', 'Arena Cloak +9 · 1', 'Dusk Ring · –'], 0)}
+          <div style="display:flex;gap:8px;align-items:center"><span class="skill on"></span><span class="t-sub">Valkyrie Blade +12 · Fire</span><span class="t-caption" style="color:var(--accent)">needs 2</span></div>
+          <span class="t-body" style="color:var(--text-strong)">3 listings · from 1,200 NCG each</span>
+          <span class="t-caption">Asking prices, not what was paid · 412 of this item read just now</span>
+          ${lrow('1,200 NCG each', 'CP 8,420 · seller 0x12ab')}${lrow('2 for 2,500 NCG', 'CP 8,420 · seller 0x77c1')}${lrow('1,380 NCG each', 'CP 8,100 · seller 0x91fe')}
+          <span class="t-caption">1 piece of this collection cannot be searched (not in the game data, or not on the market).</span>`,
+          'Market sheet — listings',
+        ) +
+        sheetFig(
+          'Market sheet states: reading with a live count, waiting for its turn, nothing on sale, not sold on the market. Each is one line; the failure has its own figure.',
+          'Market · Collection 7',
+          `${chipRow(['Valkyrie Blade +12 · …', 'Arena Cloak +9', 'Dusk Ring · –'], 0)}
+          <div style="display:flex;gap:8px;align-items:center"><span class="skill on"></span><span class="t-sub">Valkyrie Blade +12 · Fire</span></div>
+          ${msg('acc', 'Reading the market… 1,240 listings read')}
+          ${msg('', 'Waiting for its turn…')}
+          ${msg('', 'Nothing of this piece is on sale right now.')}
+          ${msg('', 'This piece is not sold on the market.')}`,
+          'Market sheet — reading, waiting, nothing',
+        ) +
+        sheetFig(
+          'Market read failed: negative text with an icon and a secondary “Try again”. Two wordings as built (offline, other).',
+          'Market · Collection 7',
+          `${chipRow(['Valkyrie Blade +12 · !', 'Arena Cloak +9'], 0)}
+          <div style="display:flex;gap:8px;align-items:center"><span class="skill on"></span><span class="t-sub">Valkyrie Blade +12 · Fire</span></div>
+          ${msg('neg', 'Could not reach the market. Check the connection and try again.')}
+          <span class="btn-secondary" style="align-self:flex-start">Try again</span>`,
+          'Market sheet — failed',
+        ) +
+        sheetFig(
+          'Offer sheet, an offer that takes several lots (a single lot opens the purchase card straight away). Name at the level it is sold at, the raise note when it is bought under target, then the lots to buy one at a time.',
+          'Offer',
+          `<span class="t-body" style="color:var(--text-strong)">Valkyrie Blade +12 · Fire · needs 3</span>
+          ${msg('', 'Bought at this level; raising it to +15 later costs about 320 NCG more.')}
+          <span class="t-body">This takes more than one lot. Buy them one at a time:</span>
+          ${lrow('2 for 2,500 NCG', 'CP 8,420 · seller 0x77c1')}${lrow('1,200 NCG each', 'CP 8,420 · seller 0x12ab')}`,
+          'Offer sheet — several lots',
+        ) +
+        sheetFig(
+          'Purchase card, <b style="display:inline">dry-run mode</b> (the default): the facts, the balance, the passphrase field and a secondary “Try buying (dry run)”, and the sentence that nothing is sent. The passphrase hint stays visible (it states that the passphrase is never kept, before you type it: census). Back is a text action.',
+          'Before buying',
+          `<span class="t-body">Valkyrie Blade +12 · Fire</span>${pcardOffer}
+          ${pass}
+          <span class="btn-secondary" style="align-self:flex-start">Try buying (dry run)</span>
+          <span class="t-caption">A dry run: checked and signed here, and nothing is sent.</span>
+          <span class="t-caption">Buying for real is not available yet. Nothing is ever sent from here.</span>${backLink}`,
+          'Purchase card — dry run',
+        ) +
+        sheetFig(
+          'Purchase card, <b style="display:inline">live mode</b>, before paying: the one filled action carries the price. Pressing it does not pay; it opens the confirmation (next figure). No passphrase is asked here.',
+          'Before buying',
+          `<span class="t-body">Valkyrie Blade +12 · Fire</span>${pcardOffer}
+          <span class="t-caption">Real purchase: this spends NCG from the account of your keystore.</span>`,
+          'Purchase card — live',
+          `<div class="btnrow"><span class="btn-primary">Buy for real (1,200 NCG)</span><span class="btn-quiet">Back</span></div>`,
+        ) +
+        sheetFig(
+          'The confirmation, at the moment of paying: the warning in negative text with an icon, the passphrase, and the only button that pays, carrying the amount. Cancel is a text action. Copy as built.',
+          'Before buying',
+          `<span class="t-body">Valkyrie Blade +12 · Fire</span>
+          ${msg('neg', 'You are about to pay 1,200 NCG for Valkyrie Blade +12 · Fire. The payment cannot be undone once it is sent.')}
+          ${pass}`,
+          'Purchase card — confirm',
+          `<div class="btnrow"><span class="btn-primary">Confirm and pay 1,200 NCG</span><span class="btn-quiet">Cancel</span></div>`,
+          false,
+        ) +
+        sheetFig(
+          'Purchase card, other states in one figure: checking (accent, live), gone, wrong passphrase, sent, confirmed, refused by the chain, “unknown” (must not be bought again) and no keystore. Negative text always has the icon; the confirmed line is accent text. After a confirmed or in-flight purchase no button offers to buy again.',
+          'Before buying',
+          `${msg('acc', 'Checking that the offer is still on sale…')}
+          ${msg('neg', 'This listing is no longer on sale: it was sold or withdrawn.')}
+          ${msg('neg', 'Wrong passphrase, or the keystore was changed.')}
+          ${msg('', 'Sent (0x3f1a2b…d4e5). Waiting for the chain…')}
+          ${msg('acc', 'Bought. The chain executed it (transaction 0x3f1a2b…d4e5). The piece is in your avatar’s inventory.')}
+          ${msg('neg', 'The chain refused it, so nothing was bought: insufficient balance.')}
+          ${msg('neg', 'The send got no clear answer. Do not buy this piece again until you have looked at your inventory and your balance (transaction 0x3f1a2b…d4e5).')}
+          ${msg('', 'Import your keystore on the You screen to try this.')}`,
+          'Purchase card — states',
+        ) +
+        sheetFig(
+          'Batch sheet, before buying (live): total, the batch limit, how the order works, one line per piece, what was left out, then the one filled action with the total. Without a limit no selection can be bought and the line says where to set it.',
+          'Buy the selection',
+          `<span class="t-sub">3 pieces · 3,540 NCG in all</span>
+          <span class="t-caption">Batch limit: 5,000 NCG</span>
+          <span class="t-caption" style="line-height:1.45">Bought in groups of up to 10, in this order. Each piece is checked again, and each group is one payment that is settled before the next. If a piece was sold meanwhile, the group is split to find it.</span>
+          <div class="lrow"><span class="t-body">Valkyrie Blade +12 · Fire</span></div><div class="lrow"><span class="t-body">Arena Cloak +9 · Water</span></div><div class="lrow"><span class="t-body">Iron Helm +6 · Land</span></div>
+          <span class="t-caption">1 selected offer left out: only single pieces of equipment can be bought from here so far.</span>`,
+          'Batch sheet — ready',
+          `<span class="btn-primary">Buy the selection for real (3,540 NCG)</span>`,
+        ) +
+        sheetFig(
+          'Batch confirmation, as the purchase card’s (the count and total live in the warning, so the summary line is not repeated: the passphrase field stays above the pinned action at 2×): the warning (count, total, groups of up to 10, nothing undone, the rest not bought if something fails), the passphrase, the paying button with the total, Cancel as text.',
+          'Buy the selection',
+          `${msg('neg', 'You are about to pay 3,540 NCG for 3 pieces, in groups of up to 10. Each payment cannot be undone once it is sent. If something goes wrong the rest are not bought.')}
+          ${pass}`,
+          'Batch sheet — confirm',
+          `<div class="btnrow"><span class="btn-primary">Confirm and pay 3,540 NCG</span><span class="btn-quiet">Cancel</span></div>`,
+          false,
+        ) +
+        sheetFig(
+          'Batch stopped: each line gains its state (bought in accent, refused with its reason in negative with an icon, not attempted in muted); the result lines say where it stopped and what was spent. Dry-run wording (“checked and signed, nothing sent”) uses the same layout.',
+          'Buy the selection',
+          `<span class="t-sub">3 pieces · 3,540 NCG in all</span>
+          <div class="lrow"><span class="t-body">Valkyrie Blade +12 · Fire</span><span class="t-caption" style="color:var(--accent)">Bought (0x3f1a2b…d4e5).</span></div>
+          <div class="lrow"><span class="t-body">Arena Cloak +9 · Water</span><span class="t-caption" style="color:var(--negative)">${ic('alert')} The chain refused it, nothing was bought: insufficient balance</span></div>
+          <div class="lrow"><span class="t-body">Iron Helm +6 · Land</span><span class="t-caption">not attempted</span></div>
+          ${msg('neg', 'The batch stopped at Arena Cloak +9 · Water. 1 piece was not attempted.')}
+          ${msg('', 'Spent so far: 1,200 NCG.')}`,
+          'Batch sheet — stopped',
+        ) +
+        sheetFig(
+          'Batch, the other lines: preparing, wrong passphrase, no batch limit, nothing to buy, no keystore. One line each, same roles as the purchase card’s.',
+          'Buy the selection',
+          `${msg('', 'Checking and signing… this can take a few seconds.')}
+          ${msg('neg', 'Wrong passphrase, or the keystore was changed.')}
+          ${msg('neg', 'No batch limit is set, so no selection can be bought. Set one on the You screen.')}
+          ${msg('', 'Nothing in the selection can be bought from here yet.')}
+          ${msg('', 'Import your keystore on the You screen to try this.')}`,
+          'Batch sheet — other states',
+        ) +
+        sheetFig(
+          'Upgrade planner, choosing a piece: the sentence, slot chips, one hairline row per piece (name, Gexp, skill star, worn). The chosen row takes the accent. Copy as built.',
+          'Plan an upgrade',
+          `<span class="t-body">Choose the piece to raise:</span>${chipRow(['All slots', 'Weapon', 'Armor', 'Belt', 'Necklace', 'Ring'], 0)}
+          <div class="lrow"><span class="t-body">Valkyrie Blade +9 · Fire · 1,240 Gexp · ★ skill · worn</span></div>
+          <div class="lrow on"><span class="t-body" style="color:var(--accent)">Aegis Plate +7 · Land · 610 Gexp</span></div>
+          <div class="lrow"><span class="t-body">Arena Cloak +6 · Water · 300 Gexp</span></div>`,
+          'Planner — choose a piece',
+        ) +
+        sheetFig(
+          'Planner, a piece chosen: the list folds into one line with “Change”; the target level is a stepper with 48 dp − and + (disabled at the limits); the plan reads as plain lines and ends in the one filled action, which selects the pieces in the list (nothing is bought here).',
+          'Plan an upgrade',
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="t-body" style="color:var(--accent)">Aegis Plate +7 · Land · 610 Gexp</span><span class="btn-quiet">Change</span></div>
+          <div style="display:flex;align-items:center;gap:12px"><span class="btn-secondary" style="min-width:48px;justify-content:center">−</span><span class="t-sub">Target level: +9</span><span class="btn-secondary" style="min-width:48px;justify-content:center">+</span></div>
+          <span class="t-caption">+7 to +9 takes 3,100 Gexp more.</span>
+          <span class="t-body">2 pieces of material for 4,050 NCG.</span>
+          <span class="t-caption">The upgrade itself costs 600 NCG.</span>
+          <span class="t-body" style="color:var(--text-strong)">About 4,650 NCG in all.</span>
+          <span class="t-caption">1 upgrade action (50 pieces at most each).</span>
+          <span class="t-caption">120 Gexp would be left over.</span>`,
+          'Planner — plan',
+          `<span class="btn-primary">Select these pieces</span>`,
+        ) +
+        sheetFig(
+          'Planner, the other cases: reading the bag, no avatar, the bag could not be read (with a secondary “Read again”), nothing can be raised, nothing in this slot, and a plan the offers cannot reach (“fall … short”) with the select action disabled.',
+          'Plan an upgrade',
+          `${msg('acc', 'Reading your bag…')}
+          ${msg('neg', 'No avatar is set, so your pieces cannot be read.')}
+          ${msg('neg', 'Could not reach the node to read your bag. Check the connection.')}<span class="btn-secondary" style="align-self:flex-start">Read again</span>
+          ${msg('', 'No piece of grade 7 or more in your bag can be raised any further.')}
+          ${msg('', 'No piece of this slot can be raised.')}
+          ${msg('neg', 'The offers in range fall 900 Gexp short of this level: raise a ceiling or read grade 7.')}`,
+          'Planner — other states',
+          `<span class="btn-primary" style="opacity:.45">Select these pieces</span>`,
+        );
+
+      // ===== stage 5: /me sections, account, boot, remaining notices =====
+      const mtop = topBar(`<span class="btn-quiet" style="padding-left:12px">Cancel</span>`);
+      const sect = (title, hint, body) =>
+        `<div class="msec"><div class="t-label" style="color:var(--text-strong)">${title}</div>${hint ? `<div class="t-caption" style="line-height:1.45">${hint}</div>` : ''}${body}</div>`;
+      const fld = (lbl, val, hint, o = {}) =>
+        `<div class="ffield"><span class="lbl t-label">${lbl}</span><div class="box ${o.num ? 'num' : ''} ${val ? '' : 'ph'} ${o.err ? 'err' : ''}" style="${o.tall ? 'min-height:120px;align-items:flex-start;padding-top:12px' : ''}">${val || o.ph || ''}</div>${o.err ? `<div class="help err t-caption">${ic('alert')}${o.err}</div>` : ''}${hint ? `<div class="help t-caption">${hint}</div>` : ''}</div>`;
+      const chipsFlex = (list, on) =>
+        `<div style="display:flex;gap:8px;flex-wrap:wrap">${list.map((c, i) => chipEl(c, i === on)).join('')}</div>`;
+      const line = (kind, txt) =>
+        `<div class="t-caption" style="line-height:1.45;${kind === 'neg' ? 'color:var(--negative)' : kind === 'acc' ? 'color:var(--accent)' : ''}">${kind === 'neg' ? ic('alert') + ' ' : ''}${txt}</div>`;
+      const mfig = (cap, body, label) =>
+        fig(cap, `${mtop}<div class="scroll">${body}</div>`, label);
+      const gfield = (html) =>
+        html.replace(
+          'class="ffield"',
+          'class="ffield" style="padding:0 var(--gutter);margin-top:16px"',
+        );
+      const gtitle = (t) =>
+        `<div class="gutter" style="padding-top:28px"><div class="t-heading" style="font-size:calc(24px*var(--fs))">${t}</div></div>`;
+
+      const avatarSect = (extra = '', saved = '') =>
+        sect(
+          'Your Nine Chronicles avatar',
+          'Used to track your collection. It follows who you are: choosing somebody else clears it.',
+          `<span class="t-body" style="color:var(--text-strong)">Xyrerris · Odin · 0x4f2a…91c3</span>
+          ${chipsFlex(['Odin', 'Heimdall'], 0)}
+          ${fld('Avatar address', '', '0x followed by 40 characters, as shown by the game or an explorer.', { ph: '0x…', num: true })}
+          <span class="btn-secondary">Save avatar</span>${extra}${saved}`,
+        );
+
+      // A sheet over a /me screen (owner, 2026-11-20): decisions and warnings leave the page.
+      const msheet = (cap, under, title, body, label, close = true, pin = '') =>
+        fig(
+          cap,
+          `${mtop}<div class="scroll">${under}</div><div class="sheetwrap"><div class="sheet"><div class="hd"><span class="t-heading">${title}</span>${close ? '<span class="btn-quiet">Close</span>' : ''}</div><div class="bd">${body}</div>${pin ? `<div class="pin">${pin}</div>` : ''}</div></div>`,
+          label,
+        );
+      const identityLine = `<span class="t-body" style="color:var(--text-strong)">Xyrerris · level 494</span>`;
+      const realBlock = (on) =>
+        on
+          ? `<span class="t-body" style="color:var(--negative)">Real purchases: ON. A purchase spends NCG from your account.</span><span class="btn-secondary">Turn off real purchases</span>`
+          : `<span class="t-body">Real purchases: OFF. A purchase is a dry run and nothing is sent.</span><span class="btn-secondary">Turn on real purchases</span>`;
+      const limitsBody = `<span class="t-body">Limit per purchase: 2,000 NCG</span>
+            ${fld('Limit per purchase (NCG)', '', 'Nothing that costs more is bought. With no limit, nothing can be bought.', { num: true })}
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn-secondary">Save limit</span><span class="btn-quiet">Remove limit</span></div>
+            <span class="t-body">Batch limit: none</span>
+            ${fld('Limit for a whole batch (NCG)', '', 'The most a selection of offers may cost together. With none, no selection can be bought.', { num: true })}
+            <span class="btn-secondary">Save limit</span>`;
+      const purchSect = (on) =>
+        sect(
+          'Purchases',
+          '',
+          `${realBlock(on)}<div style="border-top:1px solid var(--divider)"></div>${limitsBody}`,
+        );
+
+      document.getElementById('account-screens').innerHTML =
+        mfig(
+          'A <b style="display:inline">You</b> section (it lives on its own page in section 10), drawn as sections separated by hairlines, not boxed cards: a label (sentence case, label role, replaces the uppercase eyebrow), one caption, the controls. In this container the button is secondary; on its own page (section 10) “Save avatar” is that page’s one filled action. Avatar section, idle. The hint stays (it says that choosing somebody else clears it).',
+          avatarSect(),
+          'You — avatar section',
+        ) +
+        msheet(
+          'After “Save avatar”, what used to appear under the button now opens in a sheet. The address was found: “Is this you?”, the identity, “Yes, this is me” as the one filled action and “Change” as text (it cancels and keeps the field). Copy as built; only the container changes.',
+          avatarSect(),
+          'Is this you?',
+          identityLine,
+          'You — avatar, confirm sheet',
+          false,
+          `<div class="btnrow"><span class="btn-primary">Yes, this is me</span><span class="btn-quiet">Change</span></div>`,
+        ) +
+        msheet(
+          'The check could not run (offline, or the node did not answer): the message, “Save without checking” as the choice to go on (secondary, because it skips the safeguard), and “Cancel” as text. The sheet has no filled action: nothing here is the recommended path.',
+          avatarSect(),
+          'Could not check the address',
+          `${line('', 'The address could not be checked just now. You can still save it.')}<div class="btnrow"><span class="btn-secondary">Save without checking</span><span class="btn-quiet">Cancel</span></div>`,
+          'You — avatar, unchecked sheet',
+          false,
+        ) +
+        msheet(
+          'Checking (a live line, the sheet stays until the answer) and the two failures after a check — no avatar at that address, or the node failed — as negative text with an icon and a text “Close”. What stays on the page: the format error under the field, before any check, and the “Saved” note after.',
+          avatarSect(
+            line('neg', 'That is not an avatar address: it is 0x followed by 40 hex digits.'),
+            line('acc', 'Saved. It reaches your account on the next refresh.'),
+          ),
+          'Checking the address',
+          `${line('', 'Checking the address…')}${line('neg', 'No avatar was found at that address.')}${line('neg', 'The address could not be checked just now.')}`,
+          'You — avatar, checking and failures',
+        ) +
+        mfig(
+          'Wallet keystore, nothing stored yet: the paste field (multiline; its hint is always visible, it says where the text comes from), “Save keystore”, and after a removal the note that nothing is left. The section hint is always visible: it says the passphrase is never saved.',
+          sect(
+            'Wallet keystore',
+            'Paste your Nine Chronicles keystore (the JSON file) so the app can check that it is yours. The passphrase is never saved, and nothing here can spend: buying is not built yet.',
+            `${fld('Keystore text', '', 'Open the file in any text editor, copy everything, paste it here.', { tall: true })}<span class="btn-secondary">Save keystore</span>${line('', 'Removed. Nothing of the keystore is left on this device.')}`,
+          ),
+          'You — keystore, empty',
+        ) +
+        mfig(
+          'Keystore stored: the stored line, the “still locked” note, passphrase (hint always visible), “Test passphrase”, then the possible results — opening, wrong passphrase, opened and matching (accent), file names another address — and “Remove keystore” as negative text, since it deletes. The stored and opened lines are composed, not re-read from `storedLine` / `describeOpened`.',
+          sect(
+            'Wallet keystore',
+            'Paste your Nine Chronicles keystore (the JSON file) so the app can check that it is yours.',
+            `<span class="t-body">Keystore saved for 0x4f2a…91c3</span>${line('acc', 'Saved. It is still locked: the next step is to test the passphrase.')}
+            ${fld('Passphrase', '••••••••', 'Typed for this check only. It is not saved.', { num: true })}<span class="btn-secondary">Test passphrase</span>
+            ${line('', 'Opening the keystore… this can take a few seconds.')}${line('neg', 'Wrong passphrase, or the keystore was changed.')}
+            ${line('acc', 'Opened. The key matches the address saved with it.')}${line('', 'The file names another address than the key inside it. The key is what counts.')}
+            <span class="btn-danger">Remove keystore</span>`,
+          ),
+          'You — keystore, stored',
+        ) +
+        mfig(
+          'Purchases (owner, 2026-11-20): the real-purchase switch moves to the top of the section, where it is seen first, in its current state (OFF). Below a hairline, the limits as before: a number field with its always-visible hint, Save / Remove limit, the same for a whole batch. The section label “Purchases” is new copy: in the code the limits and the mode have no heading and sit inside the keystore block.',
+          purchSect(false),
+          'You — purchases, real purchases off',
+        ) +
+        msheet(
+          'Turning real purchases on asks in a sheet: the warning in negative text with an icon, “Yes, turn them on” as negative text (it arms paying, it does not pay) and “Cancel” as text. Copy as built; only the container moves.',
+          purchSect(false),
+          'Turn on real purchases?',
+          `${line('neg', 'With real purchases on, confirming a purchase pays NCG from your account and cannot be undone. Set a low limit first, and try a cheap piece.')}`,
+          'You — purchases, turn-on sheet',
+          false,
+          `<div class="btnrow"><span class="btn-danger">Yes, turn them on</span><span class="btn-quiet">Cancel</span></div>`,
+        ) +
+        mfig(
+          'Real purchases ON: the top line is negative text (it states that a purchase spends NCG), the one action is “Turn off real purchases”, which needs no confirmation (it only makes things safer).',
+          purchSect(true),
+          'You — purchases, real purchases on',
+        ) +
+        mfig(
+          'Purchases not settled (shown only when there are any): negative title, the explanation (always visible: it says why the offer is blocked and when clearing is safe), and per entry its line and “I checked: clear it”. The entry wording is composed here, not re-read from `unsettledLine`.',
+          sect(
+            'Purchases not settled',
+            'A real purchase whose end is not known keeps its offer blocked, so it is not bought twice. Look at your inventory and your balance; only if you are sure, clear it.',
+            `<span class="t-body">Valkyrie Blade +12 · 1,200 NCG · sent 2 hours ago</span><span class="btn-secondary">I checked: clear it</span>
+            <span class="t-body">Arena Cloak +9 · 880 NCG · sent yesterday</span><span class="btn-secondary">I checked: clear it</span>`,
+          ).replace(
+            '<div class="t-label" style="color:var(--text-strong)">Purchases not settled</div>',
+            '<div class="t-label" style="color:var(--negative)">Purchases not settled</div>',
+          ),
+          'You — unsettled purchases',
+        ) +
+        mfig(
+          'Offline roster and backup: the “Offline only” notice with “Connect to server”, then the backup section — the stakes sentence (always visible), Export / Import as two secondary buttons (Export disabled when there is nothing to export; the sentence above says why), the result as accent or negative text. Replacing a roster asks in a dialog: “Keep” and “Replace” as text, Replace in negative. The stakes sentence wording is composed here (`stakes` comes from the hook).',
+          `${sect('Offline only', 'This roster is not synced. Connect it to create an account or join one with a recovery code; the players on this device are sent up with the first sync.', '<span class="btn-secondary">Connect to server</span>')}
+          ${sect('This roster lives only here', 'If this app is uninstalled or its data is cleared, the roster is gone. Export it to a file you can keep.', `<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn-secondary" style="opacity:.45">Export roster</span><span class="btn-secondary">Import roster</span></div>${line('acc', 'Roster exported: 14 players.')}${line('neg', 'That file is not a roster backup.')}`)}
+          <div class="scrim"><div class="dialog"><span class="t-sub">Replace this roster?</span><span class="t-body" style="line-height:1.45">Every player and record on this device is removed and replaced by the file you pick. This cannot be undone.</span><span class="acts"><span class="btn-textc">Keep</span><span class="btn-textc neg">Replace</span></span></div></div>`,
+          'You — offline and backup',
+        ) +
+        fig(
+          'Account gate (the screen standing in front of the roster until the device is paired): title in the display role, the intro, the code field (its hint stays visible: it explains the empty-versus-filled choice), one filled action whose label follows the field (“Create an account” / “Link this device”), then “Continue offline” as the secondary with its hint. Copy as built.',
+          `${status}<div class="scroll">${gtitle('This ladder needs an account')}<div class="gutter" style="padding-top:10px"><span class="t-body" style="line-height:1.5">Your roster is stored on the server so it can follow you to another device. There is no email and no password — an account is just a key this device keeps.</span></div>${gfield(fld('Recovery code', '', 'Already set this up on another device? Enter its recovery code. Otherwise leave this empty and a new account will be created.', { num: true }))}
+          <div class="gutter" style="padding-top:16px;display:flex;flex-direction:column;gap:10px"><span class="btn-primary" style="width:100%">Create an account</span><span class="btn-secondary" style="width:100%">Continue offline</span><span class="t-caption" style="line-height:1.45">Keep this roster on this device only. You can connect it to the server later from the You screen — nothing you add meanwhile is lost.</span></div></div>`,
+          'Account gate — ask',
+        ) +
+        fig(
+          'The gate with a wrong code and while working, on one screen for comparison: the failure as negative text with an icon (three wordings as built: not recognised, offline, failed), the button busy (label kept, a working line beside it; skip disabled).',
+          `${status}<div class="scroll">${gtitle('This ladder needs an account')}${gfield(fld('Recovery code', 'k3Qx-7vN…', '', { num: true, err: 'That recovery code was not recognised. It is long, and every character counts — check it for a typo, or leave it empty to start a new roster instead.' }))}
+          <div class="gutter" style="padding-top:16px;display:flex;flex-direction:column;gap:10px"><span class="btn-primary" style="width:100%;opacity:.7">Link this device</span><span class="t-caption" style="text-align:center;color:var(--accent)">Working…</span><span class="btn-secondary" style="width:100%;opacity:.45">Continue offline</span></div></div>`,
+          'Account gate — error and working',
+        ) +
+        fig(
+          'After the account exists: the only time the secrets are shown. The warning in negative text with an icon (it names all three consequences), both secrets in bordered mono boxes (selectable, wrapping, never truncated), the key marked “you do not need to keep this one”, and one filled action, “I have written it down”. Android’s back button does nothing here, as built.',
+          `${status}<div class="scroll">${gtitle('Write this down before you continue')}<div class="gutter" style="padding-top:10px;display:flex;flex-direction:column;gap:12px">${line('neg', 'This is the only time either of these is shown. The recovery code is the only way to add a second device, or to get this roster back if this app is uninstalled or its data is cleared. Nothing on the server can send it to you again.')}
+          <span class="t-label">Recovery code — keep this</span><div class="secretbox">k3Qx7vN2mPz9WfA1sT4yH8uLbR6cJe0DqXoVgYi5nKtZ3MhE</div>
+          <span class="t-label">API key — already stored on this device</span><div class="secretbox">ak_9f2c71b8e4d05a36c1f7</div><span class="t-caption">You do not need to keep this one. It is saved here already.</span>
+          <span class="btn-primary" style="width:100%">I have written it down</span></div></div>`,
+          'Account gate — secrets',
+        ) +
+        fig(
+          'Boot failure (the app could not start): the title in the display role and the message in negative text with an icon, on the `background`. No action exists today: a person can only restart the app. <b style="display:inline">Observation, not drawn as a change:</b> a “Try again” action would be a flow change; say if you want it.',
+          `${status}<div class="scroll" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 var(--gutter)"><div class="t-heading" style="font-size:calc(24px*var(--fs))">Arena could not start</div>${line('neg', 'The local database could not be opened.')}</div>`,
+          'Boot failure',
+        ) +
+        fig(
+          'Not found (an unmatched route): the message in the display role and a text link back to the roster, centred vertically; the route header reads “Not found”. Copy as built.',
+          `${topBar('<span class="t-sub" style="padding-left:12px">Not found</span>')}<div class="scroll" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 var(--gutter)"><div class="t-heading" style="font-size:calc(24px*var(--fs))">That screen does not exist.</div><span class="btn-quiet" style="align-self:flex-start;padding:0">Back to the roster</span></div>`,
+          'Not found',
+        ) +
+        fig(
+          'Remaining notices. The form: “Freyja is already on the ladder. Saving updates that player rather than adding a second row.” sits under the name as a note with an accent rule (information, not an error), and the save button while saving (label kept, busy). The picker while reading (“Reading the ladder…”) and when it fails (negative text, retry).',
+          `${topBar(`<span class="btn-quiet" style="padding-left:12px">Cancel</span>`)}<div class="scroll"><div class="gutter" style="padding-top:8px"><div class="t-heading">New player</div></div>${fld('Name', 'Freyja', '').replace('class="ffield"', 'class="ffield" style="padding:0 var(--gutter)"')}<div class="gutter" style="padding-top:8px"><div class="noticeline t-caption" style="line-height:1.45">Freyja is already on the ladder. Saving updates that player rather than adding a second row.</div></div>
+          <div class="gutter" style="padding-top:16px"><span class="btn-primary" style="width:100%;opacity:.8">Update player · saving…</span></div>
+          <div class="gutter" style="padding-top:28px"><span class="t-body" style="color:var(--text-muted)">Reading the ladder…</span></div>
+          <div class="gutter" style="padding-top:16px;display:flex;flex-direction:column;gap:8px">${line('neg', 'The ladder could not be read')}<span class="btn-secondary" style="align-self:flex-start">Try again</span></div></div>`,
+          'Form and picker — notices',
+        ) +
+        fig(
+          'Detail, the record error: when taking a win or loss back finds nothing to take back, one line of negative text with an icon under the stepper (“There is no match left to take back.”), a live region, gone on the next press.',
+          `${topBar(back, '<span class="btn-quiet" style="padding-right:10px">Edit</span>')}<div class="scroll">${detailHead}${tabs(1)}<div class="gutter" style="padding-top:12px"><div class="t-sub">Record vs you</div><div class="t-num-sm" style="padding-top:4px">0W · 0L</div>${line('neg', 'There is no match left to take back.')}</div></div>`,
+          'Detail — record error',
+        );
+
+      // ===== group 10: You as a settings hub (approved) =====
+      const bar4 = (on) => `<div class="barwrap"><div class="bottombar eq">
+        ${[
+          ['trophy', 'Arena'],
+          ['grid', 'Collection'],
+          ['up', 'Upgrade'],
+          ['person', 'You'],
+        ]
+          .map(
+            ([i, l]) =>
+              `<div class="tab ${on === l ? 'on' : ''}"><span class="pill-on">${ic(i)}</span><span class="t-labelsm">${l}</span></div>`,
+          )
+          .join('')}
+      </div><div class="navbar-gap"></div></div>`;
+      const yrow = (title, summary, o = {}) =>
+        `<div class="srow"><span class="l"><span class="t-sub">${title}</span><span class="t-caption" style="${o.neg ? 'color:var(--negative);display:flex;gap:6px;align-items:flex-start' : ''}">${o.neg ? ic('alert') : ''}<span>${summary}</span></span></span>${ic('chev')}</div>`;
+      const ytop = (title) =>
+        topBar(
+          `<span style="display:flex;align-items:center;gap:2px">${back}<span class="t-sub" style="color:var(--text-primary)">${title}</span></span>`,
+        );
+      const ypage = (title, body) => `${ytop(title)}<div class="scroll">${body}</div>`;
+      const flowNode = (t, isNew = false) => `<div class="node ${isNew ? 'new' : ''}">${t}</div>`;
+      const arrow = (t) => `<div class="arrow">↓ ${t}</div>`;
+      // App bar with the You entry: a person icon, neutral colour (navigation, not the section's action).
+      const appBarY = (title, o = {}) =>
+        `<div class="appbar"><span class="t-heading">${title}</span>${o.season ? '<span class="season">SEASON 14</span>' : ''}<span class="iconbtn" style="color:var(--text-strong)" aria-label="You">${ic('person')}</span>${o.plus ? `<span class="iconbtn" aria-label="New player">${ic('plus')}</span>` : ''}</div>`;
+
+      // As built: the keystore block holds the limits and the mode, with no heading of their own.
+      const asBuiltFooter = `${avatarSect()}${sect('Wallet keystore', 'Paste your Nine Chronicles keystore (the JSON file) so the app can check that it is yours. The passphrase is never saved, and nothing here can spend: buying is not built yet.', `${fld('Keystore text', '', 'Open the file in any text editor, copy everything, paste it here.', { tall: true })}<span class="btn-secondary">Save keystore</span>${limitsBody}<span class="t-body">Real purchases: OFF. A purchase is a dry run and nothing is sent.</span><span class="btn-secondary">Turn on real purchases</span>`)}${sect('Offline only', 'This roster is not synced. Connect it to create an account or join one with a recovery code; the players on this device are sent up with the first sync.', '<span class="btn-secondary">Connect to server</span>')}${sect('This roster lives only here', 'If this app is uninstalled or its data is cleared, the roster is gone. Export it to a file you can keep.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn-secondary">Export roster</span><span class="btn-secondary">Import roster</span></div>')}`;
+      const viewerForm = formBody({
+        eyebrow: true,
+        title: 'Xyrerris',
+        name: 'Xyrerris',
+        level: '74',
+        cp: '2,911,004,802',
+        score: '4310',
+        stats: vstats,
+        submit: 'Save my stats',
+      });
+      const notYou = `<span class="btn-quiet" style="padding-right:10px">Not you?</span>`;
+      const cancelL = `<span class="btn-quiet" style="padding-left:12px">Cancel</span>`;
+      const unsettledBlock = sect(
+        'Purchases not settled',
+        'A real purchase whose end is not known keeps its offer blocked, so it is not bought twice. Look at your inventory and your balance; only if you are sure, clear it.',
+        `<span class="t-body">Valkyrie Blade +12 · 1,200 NCG · sent 2 hours ago</span><span class="btn-secondary">I checked: clear it</span>`,
+      ).replace(
+        '<div class="t-label" style="color:var(--text-strong)">Purchases not settled</div>',
+        '<div class="t-label" style="color:var(--negative)">Purchases not settled</div>',
+      );
+      const keystoreBlock = sect(
+        'Wallet keystore',
+        'Paste your Nine Chronicles keystore (the JSON file) so the app can check that it is yours.',
+        `<span class="t-body">Keystore saved for 0x4f2a…91c3</span>${fld('Passphrase', '••••••••', 'Typed for this check only. It is not saved.', { num: true })}<span class="btn-secondary">Test passphrase</span><span class="btn-danger">Remove keystore</span>`,
+      );
+
+      document.getElementById('you-screens').innerHTML =
+        `<figure class="flowfig"><div class="flow">
+          <div class="col"><b>As built</b>
+            ${flowNode('Roster: viewer card, “Update my stats”, or “Who are you?”')}${arrow('open')}
+            ${flowNode('<b>/me</b>: the viewer’s form (or the picker when nobody is chosen) <b>and, below it,</b> avatar · keystore with its limits and real purchases · account (only while unpaired) · roster backup')}
+            ${flowNode('Collection with no avatar: “Open You”')}${arrow('opens the same /me')}
+            ${flowNode('Notes in sheets say “Set one on the You tab” and “Import your keystore on the You tab”: <b>there is no You tab</b>, the text points at nothing')}
+            ${flowNode('/account (pairing): from the Offline notice on /me, or the gate at launch')}
+          </div>
+          <div class="col"><b>Approved (owner, 2026-11-20)</b>
+            ${flowNode('A person icon in the app bar of Arena, Collection and Upgrade <b>(a fourth bottom-bar item was not chosen)</b>', true)}${arrow('opens')}
+            ${flowNode('<b>/you</b>, a pushed list (back + title, no bottom bar): Your player · NC avatar · Purchases not settled (when any) · Keystore and purchases · Backup · Account (while unpaired)', true)}
+            ${arrow('each row opens one page')}
+            ${flowNode('<b>/me</b>: the viewer’s form or the picker, <b>no footer</b>', true)}
+            ${flowNode('<b>/you/avatar</b> · <b>/you/wallet</b> (unsettled first, then Purchases, then the keystore) · <b>/you/backup</b>', true)}
+            ${flowNode('<b>/account</b>: unchanged, also behind the launch gate')}
+            ${flowNode('Collection with no avatar: “Open You” → <b>/you/avatar</b>, which offers the picker', true)}
+            ${flowNode('Roster: “Who are you?” and “Update my stats” keep opening <b>/me</b>; the viewer card opens the detail (decision 9, approved)')}
+          </div></div><figcaption><b>Flow map</b>As built versus proposed. With nobody chosen, the roster’s “Who are you?” still opens /me (the picker), and the person icon reaches the backup, so a wiped phone loses nothing.</figcaption></figure>` +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">AS BUILT, RESTYLED</span><br>Today’s /me as one long screen: the viewer’s form and, under it, every device setting (section 9’s figures, stacked). In the code the limits and the real-purchase mode sit inside the keystore block, with no heading of their own. The settings are several screens below the form’s Save.',
+          `${topBar(cancelL, notYou)}<div class="scroll">${viewerForm}${asBuiltFooter}</div>`,
+          'You — as built (one long screen)',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>/me keeps only what is about the player: the form, “Save my stats”, “Not you?”. No footer. The device settings are on their own screen (next figures).',
+          `${topBar(cancelL, notYou)}<div class="scroll">${viewerForm}</div>`,
+          'Your player — form without the footer',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20) · entry: app-bar icon</span><br>The entry: a person icon in the app bar, neutral colour (navigation, not the section’s action), beside the roster’s “+”. Roster at the top, then Collection and Upgrade bars. Set the font scale to 1.3× and 2× to see the tight cases (the roster with the season inline, Collection at 2×).',
+          `${appBarY('Arena', { season: true, plus: true })}${appBarY('Collection')}${appBarY('Upgrade')}<div class="scroll"><div class="gutter t-caption" style="padding-top:12px;line-height:1.45">Three app bars stacked for comparison; each is the real fixed bar of its section.</div></div>`,
+          'You entry — app-bar icon',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The <b style="display:inline">You</b> root as a pushed list: back and title, a hairline list with a one-line state and a chevron per row, no bottom bar (as every pushed screen). Order: who you are, avatar, keystore and purchases, backup, account (only while unpaired, as built).',
+          `${ytop('You')}<div class="scroll">${yrow('Your player', 'Xyrerris · level 74 · CP 2.91B')}${yrow('Nine Chronicles avatar', 'Xyrerris · Odin')}${yrow('Keystore and purchases', 'Keystore saved · Real purchases off · limit 2,000 NCG')}${yrow('Roster backup', '14 players, kept only on this device')}${yrow('Account', 'Offline only · connect to the server; the players here are sent up with the first sync')}</div>`,
+          'You — settings root',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The root with nobody chosen (the wiped-phone case): the first row asks who you are; the avatar row stays a normal row whose page offers the picker (no dimming: a disabled row would hide the reason); backup and account stay reachable.',
+          `${ytop('You')}<div class="scroll">${yrow('Who are you?', 'Pick your own player to compare against')}${yrow('Nine Chronicles avatar', 'Choose who you are first')}${yrow('Keystore and purchases', 'No keystore · Real purchases off · no limit')}${yrow('Roster backup', 'No players yet')}${yrow('Account', 'Offline only · connect to the server; the players here are sent up with the first sync')}</div>`,
+          'You — root, nobody chosen',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The root when something needs attention: real purchases ON shows on its row in negative text with an icon, and unsettled purchases get their own row (also negative); that row opens the wallet page, where they are listed first.',
+          `${ytop('You')}<div class="scroll">${yrow('Your player', 'Xyrerris · level 74 · CP 2.91B')}${yrow('Nine Chronicles avatar', 'Xyrerris · Odin')}${yrow('Purchases not settled', '2 purchases whose end is not known', { neg: true })}${yrow('Keystore and purchases', 'Real purchases: ON', { neg: true })}${yrow('Roster backup', '14 players, kept only on this device')}</div>`,
+          'You — root, needs attention',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>A sub-page: back and title in a pushed bar. A page has a filled action only when it has exactly one commit: here “Save avatar”. The section’s own title is gone (the page title replaces it); the hint stays. Confirmations still open in a sheet.',
+          ypage(
+            'Nine Chronicles avatar',
+            `<div class="msec" style="border-top:0"><div class="t-caption" style="line-height:1.45">Used to track your collection. It follows who you are: choosing somebody else clears it.</div><span class="t-body" style="color:var(--text-strong)">Xyrerris · Odin · 0x4f2a…91c3</span>${chipsFlex(['Odin', 'Heimdall'], 0)}${fld('Avatar address', '', '0x followed by 40 characters, as shown by the game or an explorer.', { ph: '0x…', num: true })}<span class="btn-primary">Save avatar</span></div>`,
+          ),
+          'You — avatar page',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>The avatar page with nobody chosen (where Collection’s “Open You” lands): the reason, and the one action, which opens the picker. As built, the avatar section is simply absent in this state.',
+          ypage(
+            'Nine Chronicles avatar',
+            `<div class="msec" style="border-top:0"><div class="t-caption" style="line-height:1.45">Used to track your collection. It follows who you are.</div><span class="t-body" style="color:var(--text-strong)">Choose who you are first.</span><span class="btn-primary">Choose who you are</span></div>`,
+          ),
+          'You — avatar page, nobody chosen',
+        ) +
+        fig(
+          '<span class="alt" style="background:#cde7d6;color:#0b3a22">APPROVED (owner, 2026-11-20)</span><br>Keystore and purchases. Real purchases first with the limits directly below, the unit the owner approved (the warning says “set a low limit first”), then the keystore. Unsettled purchases, when any, come first of all. All secondary: nothing here is one commit.',
+          ypage('Keystore and purchases', `${unsettledBlock}${purchSect(false)}${keystoreBlock}`),
+          'You — keystore and purchases page',
+        ) +
+        fig(
+          '<span class="alt" style="background:#f3c9c9;color:#4a1010">NOT CHOSEN · option B</span><br>Option B, a fourth bottom-bar item. Four equal slots at 360 dp are about 87 dp each; at 2× “Collection” (98 dp) does not fit its slot and is clipped, as drawn when you set the font scale to 2×. Three items fit with room (the approved Option 1).',
+          `${sbar('Arena', { noYou: true })}<div class="scroll"><div class="gutter t-caption" style="padding-top:12px;line-height:1.45">Set the font scale to 2× to see the clipped label.</div></div>${bar4('Arena')}`,
+          'You entry — fourth tab (option B)',
+        );
+
+      // One rule for every form: Save is pinned at the bottom (decision 4). "Remove player" stays in the content, last.
+      ['form-screens', 'you-screens'].forEach((id) =>
+        document.querySelectorAll('#' + id + ' .phone').forEach((ph) => {
+          if (ph.querySelector('.stickybar')) return;
+          // The as-built figure shows today's screen, where Save ends the long page.
+          const cap = ph.closest('figure').querySelector('figcaption b');
+          if (cap && /as built/i.test(cap.textContent)) return;
+          const sc = ph.querySelector('.scroll');
+          const a = sc && sc.querySelector('.actions');
+          const b = a && a.querySelector('.btn-primary');
+          if (!b) return;
+          const bar = document.createElement('div');
+          bar.className = 'stickybar';
+          bar.appendChild(b);
+          sc.after(bar);
+          if (!a.children.length) a.remove();
+          // A dialog dims the whole screen, the pinned Save included.
+          const scrim = sc.querySelector('.scrim');
+          if (scrim) ph.appendChild(scrim);
+        }),
+      );
+
+      // ===== page controls =====
+      const root = document.documentElement;
+      const bodyEl = document.body;
+      function apply(k, v) {
+        if (k === 'theme') bodyEl.dataset.theme = v;
+        if (k === 'fs') {
+          root.style.setProperty('--fs', v);
+          bodyEl.dataset.stack = parseFloat(v) >= 1.5 ? '1' : '0';
+        }
+        if (k === 'w') root.style.setProperty('--w', v + 'px');
+        document
+          .querySelectorAll(`.toolbar button[data-k="${k}"]`)
+          .forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+      }
+      document
+        .querySelectorAll('.toolbar button')
+        .forEach((b) => b.addEventListener('click', () => apply(b.dataset.k, b.dataset.v)));
+      const q = new URLSearchParams(location.search);
+      for (const k of ['theme', 'fs', 'w']) if (q.get(k)) apply(k, q.get(k));
+      (() => {
+        const need = [
+          '400 14px Barlow',
+          '600 14px Barlow',
+          '700 14px Barlow',
+          '700 14px Cinzel',
+          '500 14px Cinzel',
+          '400 14px JetBrainsMono',
+          '500 14px JetBrainsMono',
+        ];
+        // `check` is false for a face nothing has asked for yet, so request every one first.
+        Promise.all(need.map((f) => document.fonts.load(f)))
+          .then(() => need.every((f) => document.fonts.check(f)))
+          .catch(() => false)
+          .then((ok) => {
+            document.getElementById('fontcheck').textContent = ok
+              ? 'fonts: bundled files loaded'
+              : 'fonts: FALLBACK in use';
+            window.__fontsOk = ok;
+          });
+      })();
+    </script>
+  </body>
+</html>

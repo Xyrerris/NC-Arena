@@ -420,6 +420,13 @@ is bundled, because the jitter it prevents is a property of the _fallback_ font.
 system is already a 200 % font-scale test. That was luck rather than design, and it is
 recorded here so nobody "fixes" the environment to 1 and quietly deletes the coverage.
 
+**Amended 2026-11-26.** The premise above is wrong: React Native applies the OS setting to
+`lineHeight` itself, on both platforms. `ArenaText` therefore applied the scale twice
+(`bodySmall` measured 18 dp a line at 100 % and 43 dp at 200 % on an Android 16 emulator).
+`lineHeightFor` now returns `fontSize × leading` and leaves the scaling to React Native. Leading
+stays unitless and the other decisions stand. Open: Android 14+ scales the two values separately
+on a non-linear curve, so at 200 % `body` delivers about 1.4 instead of 1.65.
+
 ---
 
 ## ADR-0015 — Spacing is keyed by its own value
@@ -646,6 +653,14 @@ beats a guess. Season _history_ remains open.
   value always lands one advance late. The search tests use real timers, which is also the more
   honest assertion — "no query yet" then means 250 ms of real time, not a statement about
   `advanceTimersByTime`.
+
+**Amended 2026-12-18 (the redesign).** Decision 1 holds in what it protects and is out of date in where the header sits.
+The header is no longer a sibling above the list: since the redesign it is the list's own `ListHeaderComponent`, so it
+scrolls with the rows, and the empty message is still `ListEmptyComponent` under it. `ready` and `empty` still share one
+`RosterHeaderUi`, and a search that matches nothing still keeps the search field, the sort and the viewer card; what
+changed is that they leave the screen when the list is scrolled, not that they unmount. The header is passed as an
+element, not a component, so typing does not remount the field (`RosterScreen.tsx`, header comment). ARCHITECTURE.md §8
+says the same.
 
 ---
 
@@ -1877,6 +1892,14 @@ is the exact complaint ROADMAP.md 4.10.4 makes about `expo-background-task`. The
   answer to "what happens when this phone dies", which is a question the last five phases created
   and no ADR had answered.
 
+**Amended 2026-11-28 — Decision 9 is superseded.** The device's settings left the foot of `/me`
+for a "You" screen (`/you`), a list with one row per page, opened by a person icon in the bar of
+each section; the backup is `/you/backup`. Approved by the owner on 2026-11-20 with the redesign:
+the settings sat several screens below the form's Save, and `/me` was two things in one route. What
+Decision 9 protected still holds, by another way: neither the list nor the backup page needs a
+player to be chosen, and the icon is in the Arena bar while the roster is empty, loading or failed.
+The route still composes the features, now one row from each.
+
 ---
 
 ## ADR-0034 — What each unreferenced dependency is actually for
@@ -2326,6 +2349,11 @@ closing the screen over it would lose the only view of its recovery code.
   closed the app over the code; on `/account` it would have popped the route. The key is already
   stored at that point, so nothing would ever bring the code back. "I have written it down" is the
   one way out.
+
+**Amended 2026-11-28.** "Connect to server" moved with the settings (ADR-0033's amendment): while
+`canLinkAccount` is true the "You" screen has an Account row, which opens `/account`. The sentence
+that stood above the button is shortened to the row's summary. `/account`, the gate and
+`canLinkAccount` are unchanged.
 
 ## ADR-0039 — Removing a synced player removes it on every device
 
@@ -3185,3 +3213,23 @@ saving say so. The default price order is unchanged, and the ranking and lot ass
 
 **Not priced.** As in ADR-0046, `standard` excludes the price of the +0 piece and the materials, so
 the saving is an absolute NCG figure against raising from +0, not a percentage.
+
+## ADR-0051 — The light scheme ships: `userInterfaceStyle` is `automatic`
+
+**Status.** Accepted (2026-12-14, the owner's go-ahead for CHECKPOINT_8, step 19). Supersedes the "dark-only"
+reading in ADR-0034's dependency audit and in ARCHITECTURE.md §2.
+
+**Decision.** `app.config.ts` sets `userInterfaceStyle: 'automatic'` and `LIGHT_SCHEME_ENABLED` is `true`, so
+`useTheme()` follows the OS between the two schemes of `themes.ts`; the status bar follows the scheme. The
+static `color` alias, which was the reason to wait, is gone (step 18) and a lint rule keeps it out.
+
+**What it needs.** `userInterfaceStyle` is native configuration, applied to `styles.xml` /`strings.xml` by
+`expo-system-ui` (a declared dependency, as the audit required): an installed dev client or build keeps its old
+value until it is rebuilt. `uiMode` is in the main activity's `configChanges`, so a theme change does not
+recreate the activity (the setup gate's recovery code stays on screen).
+
+**Left dark on purpose.** The splash screen and the adaptive-icon background stay `#07100d` in both modes: the
+splash image is not drawn for a light background. Revisit with a light variant of the image.
+
+**Tests.** jest-expo reports the OS as light, so the native project pins `Appearance.getColorScheme` to dark in
+`jest.setup.native.js`; a test that means light forces it (`ThemeOverrideProvider`, or a `useColorScheme` mock).

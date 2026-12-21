@@ -51,6 +51,10 @@ export interface PlayerFormFieldSpec {
   hint?: string;
   numeric: boolean;
   maxLength?: number;
+  /** The hint helps only while typing: where to look, or which format. */
+  hintOnFocus?: boolean;
+  /** The heading this field opens. */
+  section?: string;
 }
 
 /**
@@ -68,21 +72,30 @@ export const PLAYER_FORM_FIELDS: readonly PlayerFormFieldSpec[] = [
     label: playerFormStrings.fieldLabel.name,
     numeric: false,
     maxLength: MAX_PLAYER_NAME_LENGTH,
+    section: playerFormStrings.sectionIdentity,
   },
   {
     field: 'level',
     label: playerFormStrings.fieldLabel.level,
     hint: playerFormStrings.levelHint,
+    hintOnFocus: true,
     numeric: true,
   },
   {
     field: 'gameCode',
-    label: playerFormStrings.fieldLabel.gameCode,
+    // Longer on the field than in the scan's list of what is still to type.
+    label: playerFormStrings.gameCodeOptionalLabel,
     hint: playerFormStrings.gameCodeHint,
+    hintOnFocus: true,
     numeric: false,
     maxLength: MAX_GAME_CODE_LENGTH + 1,
   },
-  { field: 'combatPower', label: playerFormStrings.fieldLabel.combatPower, numeric: true },
+  {
+    field: 'combatPower',
+    label: playerFormStrings.fieldLabel.combatPower,
+    numeric: true,
+    section: playerFormStrings.sectionPower,
+  },
   {
     field: 'score',
     label: playerFormStrings.fieldLabel.score,
@@ -91,13 +104,19 @@ export const PLAYER_FORM_FIELDS: readonly PlayerFormFieldSpec[] = [
     hint: playerFormStrings.scoreHint,
     numeric: true,
   },
-  { field: 'hp', label: playerFormStrings.fieldLabel.hp, numeric: true },
+  {
+    field: 'hp',
+    label: playerFormStrings.fieldLabel.hp,
+    numeric: true,
+    section: playerFormStrings.sectionStats,
+  },
   { field: 'atk', label: playerFormStrings.fieldLabel.atk, numeric: true },
   { field: 'def', label: playerFormStrings.fieldLabel.def, numeric: true },
   {
     field: 'critPercent',
     label: playerFormStrings.fieldLabel.critPercent,
     hint: playerFormStrings.critHint,
+    hintOnFocus: true,
     numeric: true,
   },
   { field: 'hit', label: playerFormStrings.fieldLabel.hit, numeric: true },
@@ -219,10 +238,6 @@ export const SCAN_LABEL = playerFormStrings.scanLabel;
  */
 export const SCAN_HINT = playerFormStrings.scanHint;
 
-const FIELD_LABELS: Readonly<Record<PlayerDraftField, string>> = Object.fromEntries(
-  PLAYER_FORM_FIELDS.map((spec) => [spec.field, spec.label]),
-) as Record<PlayerDraftField, string>;
-
 /**
  * What became of the picture, in the user's terms.
  *
@@ -257,7 +272,7 @@ export const scanNote = (
       : playerFormStrings.scanPartial(
           found.length,
           found.length + missing.length,
-          missing.map((field) => FIELD_LABELS[field]).join(', '),
+          missing.map((field) => playerFormStrings.fieldLabel[field]).join(', '),
         );
   return `${loaded} ${SCREENSHOT_NOTES[screenshot]}`;
 };

@@ -11,13 +11,25 @@ appId: com.ncarena.arenascout
 ---
 - clearState
 - launchApp
+# A fresh install opens on the setup gate (ADR-0038). "Continue offline" keeps everything on the
+# device; this flow must never press "Create an account", which mints a real one.
+- runFlow:
+    when:
+      visible: 'This ladder needs an account'
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: 'account-setup-skip'
+          direction: DOWN
+      - tapOn:
+          id: 'account-setup-skip'
 - assertVisible: 'Arena'
 - assertVisible: '0 registered players'
 - assertVisible: 'No players yet'
 # The way out of the empty state has to be visible in the same frame as the emptiness.
-- assertVisible: '+ NEW PLAYER'
+- assertVisible: 'New player'
 - takeScreenshot: boot-empty-roster
 
 # No season label before anything is known: absent rather than rendered as a placeholder
 # (ADR-0018). The viewer hero card is absent for the same reason — open decision 3.
-- assertNotVisible: 'SEASON'
+- assertNotVisible: 'Season.*'

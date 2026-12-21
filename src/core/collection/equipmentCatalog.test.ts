@@ -6,6 +6,7 @@
 
 import { parseCollectionSheet, type Collection } from './collectionSheet';
 import { missingEquipment, parseEquipmentCatalog } from './equipmentCatalog';
+import type { OtherItemCatalog } from './otherItems';
 import { reconcile } from './reconciliation';
 
 const EQUIPMENT_CSV = [
@@ -146,6 +147,27 @@ describe('missingEquipment', () => {
     const list = missingEquipment(reconcile(sheet, null, new Set()).rows, catalog);
 
     expect(list.entries).toHaveLength(1);
+    expect(list.unlistedSlots).toBe(2);
+  });
+
+  it('lists a costume apart, most asked-for first, and counts only what is neither', () => {
+    const others: OtherItemCatalog = new Map([
+      [40100001, { id: 40100001, name: 'Red Dress', subType: 'FullCostume', kind: 'costume' }],
+      [40100002, { id: 40100002, name: '', subType: 'Title', kind: 'costume' }],
+      [800120, { id: 800120, name: 'Hourglass', subType: 'Hourglass', kind: 'material' }],
+    ]);
+    const sheet = [
+      collection(1, piece(10111000, 0), piece(40100002, 0), piece(800120, 0)),
+      collection(2, piece(40100001, 0), piece(40100002, 0), piece(99999999, 0)),
+    ];
+
+    const list = missingEquipment(reconcile(sheet, null, new Set()).rows, catalog, others);
+
+    expect(list.costumes).toEqual([
+      { id: 40100002, name: '', neededBy: [1, 2] },
+      { id: 40100001, name: 'Red Dress', neededBy: [2] },
+    ]);
+    // A material and an id in no sheet are still counted, not dropped.
     expect(list.unlistedSlots).toBe(2);
   });
 });

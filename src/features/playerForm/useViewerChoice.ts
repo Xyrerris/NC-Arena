@@ -25,6 +25,8 @@ export interface ViewerChoiceOptions {
 export interface ViewerChoiceController {
   state: ViewerChoiceUiState;
   onChoose: (id: PlayerId) => void;
+  /** Reads the ladder again after a failure. */
+  onRetry: () => void;
 }
 
 export const useViewerChoice = ({ onChosen }: ViewerChoiceOptions): ViewerChoiceController => {
@@ -33,7 +35,9 @@ export const useViewerChoice = ({ onChosen }: ViewerChoiceOptions): ViewerChoice
   // The current viewer is part of this subscription's identity: `observeRoster` resolves it
   // at call time to mark the viewer's own row, so choosing somebody else has to re-key it.
   const viewerId = useViewerId();
-  const roster = useLiveData(repository.observeRoster('RANK', ''), [viewerId]);
+  // `attempt` is bumped by "Try again": a new key is a new subscription, which reads again.
+  const [attempt, setAttempt] = useState(0);
+  const roster = useLiveData(repository.observeRoster('RANK', ''), [viewerId, attempt]);
 
   const [message, setMessage] = useState<string | null>(null);
 
@@ -59,5 +63,7 @@ export const useViewerChoice = ({ onChosen }: ViewerChoiceOptions): ViewerChoice
     return { kind: 'ready', candidates, message };
   }, [candidates, message, roster.error, roster.loaded]);
 
-  return { state, onChoose };
+  const onRetry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  return { state, onChoose, onRetry };
 };

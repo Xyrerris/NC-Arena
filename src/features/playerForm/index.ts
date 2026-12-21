@@ -52,3 +52,4 @@ export {
   type ViewerChoiceController,
   type ViewerChoiceOptions,
 } from './useViewerChoice';
+export { YouPlayerRow } from './YouPlayerRow';

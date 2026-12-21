@@ -1,0 +1,33 @@
+import { createContext, useContext } from 'react';
+import { useColorScheme } from 'react-native';
+
+import { colorSchemes, resolveScheme, type ColorScheme, type SchemeName } from './themes';
+
+export interface Theme {
+  name: SchemeName;
+  color: ColorScheme;
+}
+
+/** One object per scheme, built once: a hook that returned a fresh object would churn every memo. */
+const THEMES: Record<SchemeName, Theme> = {
+  dark: { name: 'dark', color: colorSchemes.dark },
+  light: { name: 'light', color: colorSchemes.light },
+};
+
+/**
+ * Forces a scheme on a subtree. For the Catalogue and the tests only: it is how both schemes are
+ * looked at side by side, whatever the OS is set to.
+ */
+const ThemeOverride = createContext<SchemeName | null>(null);
+export const ThemeOverrideProvider = ThemeOverride.Provider;
+
+/**
+ * The scheme the OS asks for (CHECKPOINT_5 §1: no in-app switch in this pass), dark when it does
+ * not say or if `LIGHT_SCHEME_ENABLED` is turned off. Components read colour from here: there is no
+ * static `color` any more, and importing one is a lint error.
+ */
+export function useTheme(): Theme {
+  const forced = useContext(ThemeOverride);
+  const fromOs = resolveScheme(useColorScheme());
+  return THEMES[forced ?? fromOs];
+}

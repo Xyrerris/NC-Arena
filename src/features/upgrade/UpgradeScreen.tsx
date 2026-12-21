@@ -2,14 +2,19 @@
  * The Upgrade section (the upgrade plan, phase 3): equipment to buy as material for raising another
  * piece, ranked by NCG per Gexp against a ceiling for its grade, and bought through the cart.
  *
- * **Nothing is read until FIND MATERIAL is pressed** (`useUpgradeMarket`), and grade 7 — the biggest
- * read and the one with the least to gain — starts switched on (owner, 2026-11-18). Offers over the
- * ceiling are counted, not listed. "Only raised" starts off; when on, it says how many +0 pieces it
- * hides. The ceilings and the bargain thresholds can each be overridden per grade.
+ * **Nothing is read until "Find material" is pressed** (`useUpgradeMarket`), and grade 7 — the
+ * biggest read and the one with the least to gain — starts switched on (owner, 2026-11-18). Offers
+ * over the ceiling are counted, not listed. "Only raised" starts off; when on, it says how many +0
+ * pieces it hides. The ceilings and the bargain thresholds can each be overridden per grade.
+ *
+ * Before a read the screen holds only what scopes it (grade 7, the ceilings and bargains). The view
+ * filters and the planner appear once a read has started, since they act on nothing until then
+ * (redesign, decision 1).
  */
 
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -25,14 +30,21 @@ import {
 } from '@/core/collection';
 import { useViewerAvatar } from '@/core/data';
 import {
-  ArenaButton,
-  ArenaText,
-  FormField,
-  ScreenScaffold,
-  SortChip,
-  color,
+  AppBar,
+  FilterChip,
+  Icon,
+  Meter,
+  Notice,
+  PushedScreen,
+  SelectableRow,
+  SelectionBar,
+  ThemedButton,
+  ThemedField,
+  ThemedText,
   layout,
   space,
+  useTheme,
+  useToast,
 } from '@/core/design-system';
 import type { Planet } from '@/core/model';
 import { formatNcg, type BatchPlan } from '@/core/purchase';
@@ -51,16 +63,13 @@ import {
 } from './upgradeUiState';
 import { useUpgradeMarket } from './useUpgradeMarket';
 import { useUpgradeSheets } from './useUpgradeSheets';
+import { useYouAction } from './useYouAction';
 
-export interface UpgradeScreenProps {
-  /** The section switcher, supplied by the route (a feature may not import another). */
-  sectionTabs?: ReactNode;
-}
-
-export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
+export function UpgradeScreen() {
   const avatar = useViewerAvatar();
   const planet = avatar?.planet ?? 'heimdall';
   const loaded = useUpgradeSheets(planet);
+  const you = useYouAction();
 
   if (loaded.status === 'ready') {
     return (
@@ -71,27 +80,22 @@ export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
         catalog={loaded.catalog}
         costs={loaded.costs}
         onChain={loaded.onChain}
-        sectionTabs={sectionTabs}
       />
     );
   }
 
   return (
-    <ScreenScaffold applyBottomInset={false}>
-      <View style={styles.top}>
-        {sectionTabs}
-        <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
-          {words.title}
-        </ArenaText>
-      </View>
+    <PushedScreen>
+      <AppBar title={words.title} actions={[you]} />
       <View style={styles.centred} testID="upgrade-sheets-state">
         {loaded.status === 'loading' ? (
-          <ArenaText variant="bodySmall" tone="subtle" accessibilityLiveRegion="polite">
+          <ThemedText variant="bodyMessage" tone="muted" accessibilityLiveRegion="polite">
             {words.sheetLoading}
-          </ArenaText>
+          </ThemedText>
         ) : (
           <>
-            <ArenaText variant="bodySmall" tone="negative" align="center">
+            <Icon name="alert" tone="negative" />
+            <ThemedText variant="bodyMessage" tone="negative" align="center">
               {loaded.reason === 'OFFLINE'
                 ? words.sheetFailedOffline
                 : loaded.reason === 'MALFORMED'
@@ -99,8 +103,8 @@ export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
                   : loaded.reason === 'NO_EXP'
                     ? words.sheetNoExp
                     : words.sheetFailedOther}
-            </ArenaText>
-            <ArenaButton
+            </ThemedText>
+            <ThemedButton
               label={words.sheetRetry}
               onPress={loaded.retry}
               testID="upgrade-sheets-retry"
@@ -108,7 +112,7 @@ export function UpgradeScreen({ sectionTabs }: UpgradeScreenProps) {
           </>
         )}
       </View>
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 
@@ -119,22 +123,16 @@ interface UpgradeBodyProps {
   catalog: EquipmentCatalog;
   costs: EnhancementCosts;
   onChain: boolean;
-  sectionTabs?: ReactNode;
 }
 
 const CEILING_GRADES = [9, 8, 7] as const;
 /** Scrolled further than this (px), the list shows the back-to-top button. */
 const SHOW_TOP_BUTTON_AFTER = 600;
 
-function UpgradeBody({
-  planet,
-  base,
-  levels,
-  catalog,
-  costs,
-  onChain,
-  sectionTabs,
-}: UpgradeBodyProps) {
+function UpgradeBody({ planet, base, levels, catalog, costs, onChain }: UpgradeBodyProps) {
+  const { color } = useTheme();
+  const router = useRouter();
+  const you = useYouAction();
   const [withValkyrie, setWithValkyrie] = useState(true);
   const candidates = useMemo(
     () => materialCandidates(base, { minGrade: withValkyrie ? 7 : 8 }),
@@ -145,9 +143,19 @@ function UpgradeBody({
   const [grade, setGrade] = useState<number | null>(null);
   const [slot, setSlot] = useState<string | null>(null);
   const [onlyRaised, setOnlyRaised] = useState(false);
-  const [showCeilings, setShowCeilings] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const filtersSummary =
+    grade === null && slot === null && !onlyRaised
+      ? words.filtersNone
+      : [
+          grade === null ? null : words.gradeChip(grade),
+          slot === null ? null : words.slotChip(slot),
+          onlyRaised ? words.onlyRaised : null,
+        ]
+          .filter((part) => part !== null)
+          .join(' · ');
+  const [showThresholds, setShowThresholds] = useState(false);
   const [ceilingText, setCeilingText] = useState<Readonly<Record<number, string>>>({});
-  const [showBargains, setShowBargains] = useState(false);
   const [bargainText, setBargainText] = useState<Readonly<Record<number, string>>>({});
 
   const grades = useMemo(
@@ -255,143 +263,157 @@ function UpgradeBody({
     });
   };
 
-  const status = readingStatus(market.phase, market.done, market.total);
+  // A finished read is told once, as a toast; while it runs, or when it stopped, the line stays.
+  const toast = useToast('upgrade-toast');
+  const phase = market.phase;
+  const { show } = toast;
+  useEffect(() => {
+    if (phase === 'done') show(readingStatus(phase, market.done, market.total) ?? '');
+  }, [phase, market.done, market.total, show]);
+  const status = phase === 'done' ? null : readingStatus(phase, market.done, market.total);
+  // A read exists from the moment it starts: rows arrive while it runs, and so do their filters.
+  const read = market.phase !== 'idle';
+  const ownThresholds = Object.keys(ceilings).length + Object.keys(optimums).length > 0;
 
-  return (
-    <ScreenScaffold applyBottomInset={false}>
-      <View style={styles.fill}>
-        <FlashList
-          ref={listRef}
-          onScroll={(event) => {
-            const down = event.nativeEvent.contentOffset.y > SHOW_TOP_BUTTON_AFTER;
-            setFarDown((current) => (current === down ? current : down));
-          }}
-          scrollEventThrottle={100}
-          data={rows}
-          extraData={selected}
-          keyExtractor={(row) => row.ui.key}
-          renderItem={({ item }) => {
-            const isSelected = selected.has(item.ui.key);
-            const a11y = isSelected
-              ? words.unselectA11y(item.ui.label)
-              : words.selectA11y(item.ui.label);
+  const listHeader = (
+    <View>
+      <View style={styles.section}>
+        <ThemedText variant="bodyMessage" tone="body" testID="upgrade-intro">
+          {words.intro}
+        </ThemedText>
+        {onChain ? null : (
+          <Notice text={words.notOnChain} tone="negative" testID="upgrade-not-on-chain" />
+        )}
+
+        <View style={styles.actions}>
+          {market.phase === 'running' ? (
+            <ThemedButton
+              label={words.stop}
+              accessibilityLabel={words.stopA11y}
+              variant="secondary"
+              onPress={market.stop}
+              testID="upgrade-stop"
+            />
+          ) : (
+            // Filled only before the first read: after it, the filled action is Buy.
+            <ThemedButton
+              label={read ? words.again : words.find}
+              accessibilityLabel={read ? words.againA11y : words.findA11y}
+              variant={read ? 'secondary' : 'primary'}
+              disabled={candidates.length === 0}
+              onPress={market.start}
+              testID="upgrade-find"
+            />
+          )}
+          <FilterChip
+            label={withValkyrie ? words.withValkyrie : words.withoutValkyrie}
+            accessibilityLabel={words.valkyrieA11y}
+            selected={withValkyrie}
+            onPress={() => {
+              // With grade 7 out of the read, a filter on it would leave the list empty and no
+              // chip to say why: it goes back to every grade.
+              if (withValkyrie && grade === 7) setGrade(null);
+              setWithValkyrie(!withValkyrie);
+            }}
+            testID="upgrade-valkyrie"
+          />
+        </View>
+        <ThemedText variant="bodySmall" tone="muted">
+          {words.grade7Note}
+        </ThemedText>
+        {market.phase === 'running' && market.total > 0 ? (
+          <Meter fraction={market.done / market.total} accessibilityLabel={words.progressA11y} />
+        ) : null}
+        {status === null ? null : <Notice text={status} live testID="upgrade-status" />}
+        {market.failed > 0 && market.phase !== 'running' ? (
+          <Notice
+            text={words.failed(market.failed)}
+            tone="warning"
+            testID="upgrade-failed"
+            action={{
+              label: words.retryFailed,
+              accessibilityLabel: words.retryFailedA11y,
+              onPress: market.retryFailed,
+              testID: 'upgrade-retry-failed',
+            }}
+          />
+        ) : null}
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={words.thresholdsA11y(
+          ownThresholds ? words.thresholds : words.thresholdsDefault,
+          showThresholds,
+        )}
+        accessibilityState={{ expanded: showThresholds }}
+        onPress={() => setShowThresholds((current) => !current)}
+        style={[styles.fold, { borderColor: color.divider }]}
+        testID="upgrade-thresholds-toggle"
+      >
+        <ThemedText variant="label" tone="primary" style={styles.foldTitle}>
+          {ownThresholds ? words.thresholds : words.thresholdsDefault}
+        </ThemedText>
+        <ThemedText variant="label" tone="accent">
+          {words.thresholdsEdit}
+        </ThemedText>
+        <View style={showThresholds ? styles.open : undefined}>
+          <Icon name="chevron" tone="muted" size={FOLD} />
+        </View>
+      </Pressable>
+      {showThresholds ? (
+        <View style={styles.fields}>
+          {CEILING_GRADES.filter((g) => grades.includes(g)).map((g) => {
+            const ceiling = formatNcg(ceilingAt(GRADE_RANGES[g]!, new Date()));
+            const optimum = formatNcg(GRADE_RANGES[g]!.optimum);
             return (
-              <View style={styles.row}>
-                <Pressable
-                  style={styles.rowBody}
-                  accessibilityRole="button"
-                  accessibilityLabel={a11y}
-                  onPress={() => toggle(item.ui.key)}
-                  testID={`upgrade-row-${item.ui.key}`}
-                >
-                  <View style={styles.rowTop}>
-                    <ArenaText variant="bodyMedium" tone="primary" style={styles.rowTitle}>
-                      {item.ui.label}
-                    </ArenaText>
-                    <ArenaText
-                      variant="titleMedium"
-                      tone="primary"
-                      testID={`upgrade-price-${item.ui.key}`}
-                    >
-                      {item.ui.price}
-                    </ArenaText>
-                  </View>
-                  <ArenaText variant="bodyCaption" tone="subtle">
-                    {item.ui.detail}
-                  </ArenaText>
-                  <ArenaText
-                    variant="bodyCaption"
-                    tone={item.scored.band === 'optimum' ? 'accent' : 'subtle'}
-                  >
-                    {item.ui.band}
-                  </ArenaText>
-                </Pressable>
-                <SortChip
-                  label={isSelected ? words.selected : words.select}
-                  accessibilityLabel={a11y}
-                  selected={isSelected}
-                  onPress={() => toggle(item.ui.key)}
-                  testID={`upgrade-select-${item.ui.key}`}
+              <View key={g} style={styles.grade}>
+                <ThemedField
+                  label={words.ceilingLabel(g)}
+                  value={ceilingText[g] ?? ''}
+                  onChangeText={(text) => setCeilingText((current) => ({ ...current, [g]: text }))}
+                  hint={words.ceilingHint(ceiling)}
+                  numeric
+                  testID={`upgrade-ceiling-${g}`}
+                />
+                <ThemedField
+                  label={words.bargainLabel(g)}
+                  value={bargainText[g] ?? ''}
+                  onChangeText={(text) => setBargainText((current) => ({ ...current, [g]: text }))}
+                  hint={words.bargainHint(optimum)}
+                  numeric
+                  testID={`upgrade-bargain-${g}`}
                 />
               </View>
             );
-          }}
-          ListHeaderComponent={
-            <View style={styles.header}>
-              {sectionTabs}
-              <ArenaText variant="displayMedium" tone="primary" accessibilityRole="header">
-                {words.title}
-              </ArenaText>
-              <ArenaText variant="bodyCaption" tone="subtle" testID="upgrade-intro">
-                {words.intro}
-              </ArenaText>
-              {onChain ? null : (
-                <ArenaText variant="bodyCaption" tone="negative" testID="upgrade-not-on-chain">
-                  {words.notOnChain}
-                </ArenaText>
-              )}
+          })}
+        </View>
+      ) : null}
 
-              <View style={styles.actions}>
-                {market.phase === 'running' ? (
-                  <ArenaButton
-                    label={words.stop}
-                    accessibilityLabel={words.stopA11y}
-                    variant="secondary"
-                    onPress={market.stop}
-                    testID="upgrade-stop"
-                  />
-                ) : (
-                  <ArenaButton
-                    label={market.phase === 'idle' ? words.find : words.again}
-                    accessibilityLabel={market.phase === 'idle' ? words.findA11y : words.againA11y}
-                    disabled={candidates.length === 0}
-                    onPress={market.start}
-                    testID="upgrade-find"
-                  />
-                )}
-                <ArenaButton
-                  label={words.plan}
-                  accessibilityLabel={words.planA11y}
-                  variant="secondary"
-                  disabled={market.listings.length === 0}
-                  onPress={() => setPlanning(true)}
-                  testID="upgrade-plan"
-                />
-                <SortChip
-                  label={withValkyrie ? words.withValkyrie : words.withoutValkyrie}
-                  accessibilityLabel={words.valkyrieA11y}
-                  selected={withValkyrie}
-                  onPress={() => setWithValkyrie((current) => !current)}
-                  testID="upgrade-valkyrie"
-                />
-              </View>
-              {status === null ? null : (
-                <ArenaText
-                  variant="bodySmall"
-                  tone="accent"
-                  accessibilityLiveRegion="polite"
-                  testID="upgrade-status"
-                >
-                  {status}
-                </ArenaText>
-              )}
-              {market.failed > 0 && market.phase !== 'running' ? (
-                <View style={styles.actions}>
-                  <ArenaText variant="bodySmall" tone="negative" testID="upgrade-failed">
-                    {words.failed(market.failed)}
-                  </ArenaText>
-                  <ArenaButton
-                    label={words.retryFailed}
-                    accessibilityLabel={words.retryFailedA11y}
-                    variant="secondary"
-                    onPress={market.retryFailed}
-                    testID="upgrade-retry-failed"
-                  />
-                </View>
-              ) : null}
-
-              <View style={styles.actions}>
-                <SortChip
+      {read ? (
+        <View style={styles.section}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${words.filters}, ${filtersSummary}. ${words.filtersToggleA11y(showFilters)}`}
+            accessibilityState={{ expanded: showFilters }}
+            onPress={() => setShowFilters((current) => !current)}
+            style={styles.filtersBar}
+            testID="upgrade-filters-toggle"
+          >
+            <ThemedText variant="label" tone="primary">
+              {words.filtersBar}
+            </ThemedText>
+            <ThemedText variant="bodySmall" tone="muted" style={styles.foldTitle}>
+              {filtersSummary}
+            </ThemedText>
+            <View style={showFilters ? styles.open : undefined}>
+              <Icon name="chevron" tone="muted" size={FOLD} />
+            </View>
+          </Pressable>
+          {showFilters ? (
+            <>
+              <View style={styles.chips}>
+                <FilterChip
                   label={words.gradeAll}
                   accessibilityLabel={words.gradeAllA11y}
                   selected={grade === null}
@@ -399,7 +421,7 @@ function UpgradeBody({
                   testID="upgrade-grade-all"
                 />
                 {grades.map((value) => (
-                  <SortChip
+                  <FilterChip
                     key={value}
                     label={words.gradeChip(value)}
                     accessibilityLabel={words.gradeChipA11y(value)}
@@ -409,8 +431,8 @@ function UpgradeBody({
                   />
                 ))}
               </View>
-              <View style={styles.actions}>
-                <SortChip
+              <View style={styles.chips}>
+                <FilterChip
                   label={words.slotAll}
                   accessibilityLabel={words.slotAllA11y}
                   selected={slot === null}
@@ -418,7 +440,7 @@ function UpgradeBody({
                   testID="upgrade-slot-all"
                 />
                 {SLOTS.map((value) => (
-                  <SortChip
+                  <FilterChip
                     key={value}
                     label={words.slotChip(value)}
                     accessibilityLabel={words.slotChipA11y(value)}
@@ -428,134 +450,142 @@ function UpgradeBody({
                   />
                 ))}
               </View>
-              <View style={styles.actions}>
-                <SortChip
-                  label={onlyRaised ? words.onlyRaised : words.allLevels}
+              <View style={styles.chips}>
+                <FilterChip
+                  label={words.onlyRaised}
                   accessibilityLabel={words.levelsA11y}
                   selected={onlyRaised}
                   onPress={() => setOnlyRaised((current) => !current)}
                   testID="upgrade-only-raised"
                 />
-                {bargains.length === 0 ? null : (
-                  <ArenaButton
-                    label={words.addBargains(bargains.length)}
-                    accessibilityLabel={words.addBargainsA11y(bargains.length)}
-                    variant="secondary"
-                    onPress={addBargains}
-                    testID="upgrade-add-bargains"
-                  />
-                )}
-                <SortChip
-                  label={words.ceilings}
-                  accessibilityLabel={words.ceilingsA11y}
-                  selected={showCeilings}
-                  onPress={() => setShowCeilings((current) => !current)}
-                  testID="upgrade-ceilings-toggle"
-                />
-                <SortChip
-                  label={words.bargains}
-                  accessibilityLabel={words.bargainsA11y}
-                  selected={showBargains}
-                  onPress={() => setShowBargains((current) => !current)}
-                  testID="upgrade-bargains-toggle"
-                />
               </View>
-              {showCeilings
-                ? CEILING_GRADES.filter((g) => grades.includes(g)).map((g) => (
-                    <FormField
-                      key={g}
-                      label={words.ceilingLabel(g)}
-                      value={ceilingText[g] ?? ''}
-                      onChangeText={(text) =>
-                        setCeilingText((current) => ({ ...current, [g]: text }))
-                      }
-                      placeholder={formatNcg(ceilingAt(GRADE_RANGES[g]!, new Date()))}
-                      hint={words.ceilingHint(formatNcg(ceilingAt(GRADE_RANGES[g]!, new Date())))}
-                      testID={`upgrade-ceiling-${g}`}
-                    />
-                  ))
-                : null}
-              {showBargains
-                ? CEILING_GRADES.filter((g) => grades.includes(g)).map((g) => (
-                    <FormField
-                      key={g}
-                      label={words.bargainLabel(g)}
-                      value={bargainText[g] ?? ''}
-                      onChangeText={(text) =>
-                        setBargainText((current) => ({ ...current, [g]: text }))
-                      }
-                      placeholder={formatNcg(GRADE_RANGES[g]!.optimum)}
-                      hint={words.bargainHint(formatNcg(GRADE_RANGES[g]!.optimum))}
-                      testID={`upgrade-bargain-${g}`}
-                    />
-                  ))
-                : null}
+            </>
+          ) : null}
 
-              {ranking.over === 0 ? null : (
-                <ArenaText variant="bodySmall" tone="subtle" testID="upgrade-over">
-                  {words.overCeiling(ranking.over)}
-                </ArenaText>
-              )}
-              {ranking.leftOutAtZero === 0 ? null : (
-                <ArenaText variant="bodySmall" tone="accent" testID="upgrade-left-out">
-                  {words.leftOutAtZero(ranking.leftOutAtZero)}
-                </ArenaText>
-              )}
-              {rows.length === 0 && (market.phase === 'done' || market.phase === 'stopped') ? (
-                <ArenaText variant="bodySmall" tone="subtle" testID="upgrade-nothing">
-                  {words.nothingInRange}
-                </ArenaText>
-              ) : null}
-              {market.phase === 'idle' ? (
-                <ArenaText variant="bodySmall" tone="subtle" testID="upgrade-idle">
-                  {words.nothingYet}
-                </ArenaText>
-              ) : null}
-            </View>
-          }
-          contentContainerStyle={styles.list}
-          testID="upgrade-list"
-        />
-        {farDown ? (
-          <View style={styles.toTop} pointerEvents="box-none">
-            <ArenaButton
-              label={words.toTop}
-              accessibilityLabel={words.toTopA11y}
+          {ranking.over === 0 ? null : (
+            <Notice text={words.overCeiling(ranking.over)} testID="upgrade-over" />
+          )}
+          {ranking.leftOutAtZero === 0 ? null : (
+            <Notice text={words.leftOutAtZero(ranking.leftOutAtZero)} testID="upgrade-left-out" />
+          )}
+          <View style={styles.actions}>
+            <ThemedButton
+              label={words.plan}
+              accessibilityLabel={words.planA11y}
               variant="secondary"
-              onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
-              testID="upgrade-to-top"
+              disabled={market.listings.length === 0}
+              onPress={() => setPlanning(true)}
+              testID="upgrade-plan"
             />
-          </View>
-        ) : null}
-        {chosen.length === 0 ? null : (
-          <View style={styles.bar} testID="upgrade-bar">
-            <ArenaText
-              variant="titleMedium"
-              tone="primary"
-              accessibilityLiveRegion="polite"
-              testID="upgrade-bar-title"
-            >
-              {selectionTitle(chosen)}
-            </ArenaText>
-            <ArenaText variant="bodyCaption" tone="subtle">
-              {words.barNote}
-            </ArenaText>
-            <View style={styles.actions}>
-              <ArenaButton
-                label={words.buy}
-                accessibilityLabel={words.buyA11y}
-                onPress={() => setBuying(upgradePlan(chosen, catalog))}
-                testID="upgrade-buy"
+            {bargains.length === 0 ? null : (
+              <ThemedButton
+                label={words.addBargains(bargains.length)}
+                accessibilityLabel={words.addBargainsA11y(bargains.length)}
+                variant="quiet"
+                onPress={addBargains}
+                testID="upgrade-add-bargains"
               />
-              <ArenaButton
-                label={words.clear}
-                accessibilityLabel={words.clearA11y}
+            )}
+          </View>
+          {rows.length === 0 && market.phase !== 'running' ? (
+            <Notice text={words.nothingInRange} testID="upgrade-nothing" />
+          ) : null}
+        </View>
+      ) : (
+        <View style={styles.section}>
+          <Notice text={words.nothingYet} testID="upgrade-idle" />
+        </View>
+      )}
+    </View>
+  );
+
+  return (
+    <PushedScreen>
+      <AppBar title={words.title} actions={[you]} />
+      <View style={styles.fill}>
+        <View style={styles.fill}>
+          <FlashList
+            ref={listRef}
+            onScroll={(event) => {
+              const down = event.nativeEvent.contentOffset.y > SHOW_TOP_BUTTON_AFTER;
+              setFarDown((current) => (current === down ? current : down));
+            }}
+            scrollEventThrottle={100}
+            data={rows}
+            extraData={selected}
+            keyExtractor={(row) => row.ui.key}
+            renderItem={({ item }) => {
+              const isSelected = selected.has(item.ui.key);
+              // Two listings of one piece at one price differ only here, spoken too.
+              const spoken = `${item.ui.label}, ${item.ui.facts}`;
+              const a11y = isSelected ? words.unselectA11y(spoken) : words.selectA11y(spoken);
+              return (
+                <SelectableRow
+                  title={item.ui.label}
+                  price={item.ui.price}
+                  lines={[
+                    { text: item.ui.detail },
+                    { text: item.ui.facts },
+                    {
+                      text: item.ui.band,
+                      tone: item.scored.band === 'optimum' ? 'primary' : 'muted',
+                    },
+                  ]}
+                  accessibilityLabel={a11y}
+                  onPress={() => toggle(item.ui.key)}
+                  testID={`upgrade-row-${item.ui.key}`}
+                  priceTestID={`upgrade-price-${item.ui.key}`}
+                  toggle={{
+                    label: isSelected ? words.selected : words.select,
+                    accessibilityLabel: a11y,
+                    selected: isSelected,
+                    onPress: () => toggle(item.ui.key),
+                    testID: `upgrade-select-${item.ui.key}`,
+                  }}
+                />
+              );
+            }}
+            ListHeaderComponent={listHeader}
+            // The rows change under a ceiling as it is typed: the field must stay where it is.
+            maintainVisibleContentPosition={KEEP_OFFSET}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.list}
+            testID="upgrade-list"
+          />
+          {farDown ? (
+            <View style={styles.toTop}>
+              <ThemedButton
+                label={words.toTop}
+                accessibilityLabel={words.toTopA11y}
                 variant="secondary"
-                onPress={() => setSelected(new Set())}
-                testID="upgrade-clear"
+                onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
+                testID="upgrade-to-top"
               />
             </View>
-          </View>
+          ) : null}
+          {toast.host}
+        </View>
+        {chosen.length === 0 ? null : (
+          <SelectionBar
+            testID="upgrade-bar"
+            title={selectionTitle(chosen)}
+            confirm={{
+              label: words.buy,
+              accessibilityLabel: words.buyA11y,
+              onPress: () => setBuying(upgradePlan(chosen, catalog)),
+              testID: 'upgrade-buy',
+            }}
+            clear={{
+              label: words.clear,
+              accessibilityLabel: words.clearA11y,
+              onPress: () => setSelected(new Set()),
+              testID: 'upgrade-clear',
+            }}
+          >
+            <ThemedText variant="bodySmall" tone="muted" testID="upgrade-bar-note">
+              {words.barNote}
+            </ThemedText>
+          </SelectionBar>
         )}
         {planning ? (
           <PlannerSheet
@@ -572,18 +602,29 @@ function UpgradeBody({
           <BatchSheet
             planet={planet}
             plan={buying}
+            barLines={
+              <ThemedText variant="bodySmall" tone="muted" testID="upgrade-bar-note">
+                {words.barNote}
+              </ThemedText>
+            }
             onClose={() => setBuying(null)}
+            onOpenYou={() => {
+              setBuying(null);
+              router.push('/you/wallet');
+            }}
             onBought={bought}
           />
         )}
       </View>
-    </ScreenScaffold>
+    </PushedScreen>
   );
 }
 
+const KEEP_OFFSET = { disabled: true } as const;
+const FOLD = 18;
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { paddingHorizontal: layout.screenGutter, paddingTop: space[12], gap: space[8] },
   centred: {
     flex: 1,
     alignItems: 'center',
@@ -592,33 +633,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenGutter,
   },
   list: { paddingBottom: space[40] },
-  header: { paddingHorizontal: layout.screenGutter, paddingTop: space[12], gap: space[8] },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
-  row: {
+  section: { paddingHorizontal: layout.screenGutter, paddingVertical: space[10], gap: space[8] },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[12] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space[8], rowGap: space[4] },
+  fold: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: layout.screenGutter,
-    paddingVertical: space[4],
     gap: space[8],
-    borderBottomWidth: 1,
-    borderBottomColor: color.decorative.divider,
-  },
-  rowBody: { flex: 1, minHeight: layout.minTouchTarget, justifyContent: 'center', gap: space[2] },
-  rowTop: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space[8],
-  },
-  rowTitle: { flex: 1 },
-  toTop: { position: 'absolute', right: layout.screenGutter, bottom: space[16] },
-  bar: {
+    minHeight: layout.minTouchTarget,
     paddingHorizontal: layout.screenGutter,
-    paddingVertical: space[12],
-    gap: space[4],
-    backgroundColor: color.raised,
+    paddingVertical: space[8],
     borderTopWidth: 1,
-    borderTopColor: color.decorative.hairline,
+    borderBottomWidth: 1,
+  },
+  foldTitle: { flex: 1 },
+  filtersBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[8],
+    minHeight: layout.minTouchTarget,
+  },
+  open: { transform: [{ rotate: '90deg' }] },
+  fields: { paddingHorizontal: layout.screenGutter, gap: space[16], paddingTop: space[12] },
+  grade: { gap: space[12] },
+  // Its own row under the list, not laid over it (W8).
+  toTop: {
+    alignItems: 'flex-end',
+    paddingHorizontal: layout.screenGutter,
+    paddingVertical: space[8],
   },
 });

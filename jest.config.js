@@ -107,6 +107,8 @@ module.exports = {
     {
       displayName: 'native',
       preset: 'jest-expo',
+      // Pins the OS scheme to dark for every test; see the file for why.
+      setupFilesAfterEnv: ['<rootDir>/jest.setup.native.js'],
       // The whole of `core/`, not `core/design-system` alone. A `.test.tsx` written under
       // `core/data` or `core/ocr` matched nothing before, so it never ran and nothing
       // reported that it had not — a test that silently does not exist is worse than a

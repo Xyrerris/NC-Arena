@@ -146,7 +146,9 @@ describe('AccountSetupScreen', () => {
       await mount(gatewayThat({ createAccount }));
 
       submit();
-      await waitFor(() => expect(screen.getByTestId('account-setup-busy')).toBeTruthy());
+      await waitFor(() =>
+        expect(screen.getByTestId('account-setup-submit').props.accessibilityState.busy).toBe(true),
+      );
       submit();
 
       await act(async () => {
@@ -199,21 +201,33 @@ describe('AccountSetupScreen', () => {
     });
   });
 
+  describe('the code field', () => {
+    it('leaves a base64url code as it was typed: no capitals, no corrections', async () => {
+      await mount(gatewayThat());
+
+      const field = screen.getByTestId('account-setup-code');
+      expect(field.props.autoCapitalize).toBe('none');
+      expect(field.props.autoCorrect).toBe(false);
+    });
+
+    it('has one filled button, the action, and Continue offline is outlined', async () => {
+      await mount(gatewayThat());
+
+      expect(screen.getByTestId('account-setup-submit')).toBeTruthy();
+      expect(screen.getByTestId('account-setup-skip')).toBeTruthy();
+      expect(screen.queryByTestId('account-setup-continue')).toBeNull();
+    });
+  });
+
   describe('the action says what it will do', () => {
     it('offers to create while the field is empty, and to link once it is not', async () => {
       await mount(gatewayThat());
 
-      // `ArenaButton` draws every label in upper case, so the assertion matches what is on
-      // screen rather than what was passed in.
-      expect(screen.getByTestId('account-setup-submit')).toHaveTextContent(
-        CREATE_LABEL.toUpperCase(),
-      );
+      expect(screen.getByTestId('account-setup-submit')).toHaveTextContent(CREATE_LABEL);
 
       await typeCode('a-recovery-code');
 
-      expect(screen.getByTestId('account-setup-submit')).toHaveTextContent(
-        LINK_LABEL.toUpperCase(),
-      );
+      expect(screen.getByTestId('account-setup-submit')).toHaveTextContent(LINK_LABEL);
     });
   });
 

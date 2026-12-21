@@ -10,19 +10,19 @@
 
 import type { AwaitOutcome, PurchaseOutcome } from '@/core/common/purchaseFlow';
 
-export const TRY_LABEL = 'TRY BUYING (DRY RUN)';
+export const TRY_LABEL = 'Try buying (dry run)';
 export const PASSPHRASE_LABEL = 'Keystore passphrase';
 export const PASSPHRASE_HINT = 'Used once to sign, then forgotten. It is never saved.';
-export const NO_KEYSTORE_NOTE = 'Import your keystore on the You tab to try this.';
+export const NO_KEYSTORE_NOTE = 'Import your keystore on the You screen to try this.';
 export const DRY_RUN_NOTE = 'A dry run: checked and signed here, and nothing is sent.';
 export const WORKING_NOTE = 'Checking and signing… this can take a few seconds.';
 export const WRONG_NOTE = 'Wrong passphrase, or the keystore was changed.';
 export const UNAVAILABLE_NOTE =
-  'This build cannot try a purchase: the node or the account is missing.';
+  'This build cannot try a purchase: the network or the account is missing.';
 
-export const BUY_LABEL = (price: string): string => `BUY FOR REAL (${price} NCG)`;
-export const CONFIRM_LABEL = (price: string): string => `CONFIRM AND PAY ${price} NCG`;
-export const CANCEL_LABEL = 'CANCEL';
+export const BUY_LABEL = (price: string): string => `Buy for real (${price} NCG)`;
+export const CONFIRM_LABEL = (price: string): string => `Confirm and pay ${price} NCG`;
+export const CANCEL_LABEL = 'Cancel';
 export const CONFIRM_WARNING = (what: string, price: string): string =>
   `You are about to pay ${price} NCG for ${what}. The payment cannot be undone once it is sent.`;
 export const LIVE_NOTE = 'Real purchase: this spends NCG from the account of your keystore.';
@@ -68,7 +68,7 @@ const describeOutcome = (outcome: PurchaseOutcome): AttemptUi => {
     case 'not-accepted':
       return {
         tone: 'negative',
-        text: `The node did not accept it, so nothing was bought: ${outcome.message}`,
+        text: `The network did not accept it, so nothing was bought: ${outcome.message}`,
       };
     case 'sent':
       return {

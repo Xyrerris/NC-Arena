@@ -20,8 +20,16 @@ export const playerFormStrings = {
   viewerGone: 'The player you chose as your avatar is no longer on the ladder. Pick another.',
   playerGone: 'That player is no longer on the ladder.',
 
-  viewerEyebrow: 'YOUR AVATAR',
+  viewerEyebrow: 'Your avatar',
+  youRowTitle: 'Your player',
+  youRowNobody: 'Pick your own player to compare against',
+  youRowSummary: (name: string, level: number, combatPower: string) =>
+    `${name} · level ${level} · CP ${combatPower}`,
   newPlayer: 'New player',
+
+  sectionIdentity: 'Identity',
+  sectionPower: 'Power',
+  sectionStats: 'Stats',
 
   addPlayer: 'Add player',
   updatePlayer: 'Update player',
@@ -67,8 +75,9 @@ export const playerFormStrings = {
     hit: 'HIT',
     spd: 'SPD',
   } satisfies Record<PlayerDraftField, string>,
+  gameCodeOptionalLabel: 'Game code (optional)',
   levelHint: 'The Lv. beside the name.',
-  gameCodeHint: 'The #a984 beside the name. Optional — the # is added for you.',
+  gameCodeHint: 'The #a984 beside the name. The # is added for you.',
   // The one field a screenshot cannot supply, said out loud (ADR-0024).
   scoreHint: 'Not on the profile screen — type this one in.',
   critHint: 'A whole percentage — 113 means 113 %.',
@@ -80,12 +89,14 @@ export const playerFormStrings = {
   cancelChoiceA11y: 'Cancel and keep the current avatar',
   choiceLoading: 'Reading the ladder…',
   choiceErrorTitle: 'The ladder could not be read',
+  // The same words the ladder's own failure uses (roster `tryAgain`).
+  choiceRetry: 'Try again',
   nobodyTitle: 'Nobody to pick yet',
   nobodyBody: 'Add yourself to the roster first — then come back and say which player you are.',
-  addPlayerButton: '+ New player',
+  addPlayerButton: 'New player',
   addPlayerA11y: 'New player — add a player to the roster',
   combatPower: (exact: string) => `CP ${exact}`,
-  thisIsYou: 'THIS IS YOU',
+  thisIsYou: 'This is you',
   candidateA11y: (name: string, rank: number, combatPower: string, isCurrent: boolean) =>
     `${name}, rank ${rank}, combat power ${combatPower}` +
     (isCurrent ? '. This is who you are now.' : ''),

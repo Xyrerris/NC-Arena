@@ -216,7 +216,7 @@ describe('useRoster', () => {
 
     it('labels the season from the synced data, never from a constant', async () => {
       const { result } = await mount();
-      expect(result.current.state).toMatchObject({ header: { seasonLabel: 'SEASON 41' } });
+      expect(result.current.state).toMatchObject({ header: { seasonLabel: 'Season 41' } });
     });
 
     it('keeps the header on the empty state', async () => {

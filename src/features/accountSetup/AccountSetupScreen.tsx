@@ -19,17 +19,19 @@
  */
 
 import { useEffect } from 'react';
-import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 
 import {
-  ArenaButton,
-  ArenaText,
-  FormField,
-  ScreenScaffold,
-  color,
+  PushedScreen,
+  PushedScroll,
+  StatusLine,
+  ThemedButton,
+  ThemedField,
+  ThemedText,
   layout,
   radius,
   space,
+  useTheme,
 } from '@/core/design-system';
 
 import {
@@ -72,32 +74,32 @@ export function AccountSetupScreen({ onDone }: AccountSetupScreenProps) {
     return () => subscription.remove();
   }, [showingSecrets]);
 
+  // No bar and no pinned action: the gate stands in front of the app (CHECKPOINT_7 §9, Q2), so its
+  // one filled button scrolls with the text, at the full width, as the figure draws it.
   return (
-    <ScreenScaffold>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        testID="account-setup"
-      >
-        {state.kind === 'created' ? (
-          <Secrets
-            apiKey={state.apiKey}
-            recoveryCode={state.recoveryCode}
-            onContinue={onContinue}
-          />
-        ) : (
-          <Ask
-            code={code}
-            onChangeCode={onChangeCode}
-            actionLabel={actionLabel}
-            onSubmit={onSubmit}
-            onSkip={onSkip}
-            busy={state.kind === 'working'}
-            error={state.kind === 'asking' ? state.error : null}
-          />
-        )}
-      </ScrollView>
-    </ScreenScaffold>
+    <PushedScreen>
+      <PushedScroll testID="account-setup">
+        <View style={styles.content}>
+          {state.kind === 'created' ? (
+            <Secrets
+              apiKey={state.apiKey}
+              recoveryCode={state.recoveryCode}
+              onContinue={onContinue}
+            />
+          ) : (
+            <Ask
+              code={code}
+              onChangeCode={onChangeCode}
+              actionLabel={actionLabel}
+              onSubmit={onSubmit}
+              onSkip={onSkip}
+              busy={state.kind === 'working'}
+              error={state.kind === 'asking' ? state.error : null}
+            />
+          )}
+        </View>
+      </PushedScroll>
+    </PushedScreen>
   );
 }
 
@@ -114,52 +116,48 @@ interface AskProps {
 function Ask({ code, onChangeCode, actionLabel, onSubmit, onSkip, busy, error }: AskProps) {
   return (
     <>
-      <ArenaText variant="displaySmall" tone="primary">
+      <ThemedText variant="displaySmall" tone="primary">
         {TITLE}
-      </ArenaText>
-      <ArenaText variant="bodySmall" tone="subtle">
+      </ThemedText>
+      <ThemedText variant="bodyMessage" tone="body">
         {INTRO}
-      </ArenaText>
+      </ThemedText>
 
-      <FormField
+      {/* The code is base64url: `ThemedField` turns capitalising and correcting off, which is what
+          this field needs and the name field does not. The hint stays visible, because it explains
+          the choice between an empty field and a filled one. */}
+      <ThemedField
         label={CODE_LABEL}
         value={code}
         onChangeText={onChangeCode}
         hint={CODE_HINT}
-        // The code is base64url, so the keyboard must not helpfully capitalise or correct
-        // it — `FormField` sets neither, which is what this field needs and the name field
-        // does not.
-        placeholder=""
+        numeric
         testID="account-setup-code"
       />
 
       {error === null ? null : (
-        <ArenaText variant="bodySmall" tone="negative" testID="account-setup-error">
+        <StatusLine kind="negative" testID="account-setup-error">
           {error}
-        </ArenaText>
+        </StatusLine>
       )}
 
-      <ArenaButton
+      {/* While it works the label stays and a spinner sits over it, and the press is blocked. */}
+      <ThemedButton
         label={actionLabel}
         onPress={onSubmit}
         busy={busy}
-        fill
         testID="account-setup-submit"
       />
-
-      {busy ? <ActivityIndicator color={color.accent} testID="account-setup-busy" /> : null}
-
-      <ArenaButton
+      <ThemedButton
         label={SKIP_LABEL}
         variant="secondary"
         onPress={onSkip}
         disabled={busy}
-        fill
         testID="account-setup-skip"
       />
-      <ArenaText variant="bodyCaption" tone="subtle">
+      <ThemedText variant="bodySmall" tone="muted">
         {SKIP_HINT}
-      </ArenaText>
+      </ThemedText>
     </>
   );
 }
@@ -173,22 +171,17 @@ interface SecretsProps {
 function Secrets({ apiKey, recoveryCode, onContinue }: SecretsProps) {
   return (
     <>
-      <ArenaText variant="displaySmall" tone="primary">
+      <ThemedText variant="displaySmall" tone="primary">
         {SECRETS_TITLE}
-      </ArenaText>
-      <ArenaText variant="bodySmall" tone="negative" testID="account-setup-warning">
+      </ThemedText>
+      <StatusLine kind="negative" testID="account-setup-warning">
         {SECRETS_WARNING}
-      </ArenaText>
+      </StatusLine>
 
       <Secret label={RECOVERY_CODE_LABEL} value={recoveryCode} testID="account-setup-recovery" />
       <Secret label={API_KEY_LABEL} value={apiKey} note={API_KEY_NOTE} testID="account-setup-key" />
 
-      <ArenaButton
-        label={CONTINUE_LABEL}
-        onPress={onContinue}
-        fill
-        testID="account-setup-continue"
-      />
+      <ThemedButton label={CONTINUE_LABEL} onPress={onContinue} testID="account-setup-continue" />
     </>
   );
 }
@@ -201,26 +194,29 @@ interface SecretProps {
 }
 
 function Secret({ label, value, note, testID }: SecretProps) {
+  const { color } = useTheme();
   return (
     <View style={styles.secret}>
-      <ArenaText variant="labelMicro" tone="muted">
-        {label.toUpperCase()}
-      </ArenaText>
-      <ArenaText
-        variant="numericSmall"
-        tone="primary"
-        // Selectable so the code can be copied rather than transcribed by eye. It is 43
-        // base64url characters and a single wrong one is indistinguishable from a wrong
-        // code at the other end.
-        selectable
-        testID={testID}
-      >
-        {value}
-      </ArenaText>
+      <ThemedText variant="label" tone="strong">
+        {label}
+      </ThemedText>
+      <View style={[styles.box, { borderColor: color.border, backgroundColor: color.raised }]}>
+        <ThemedText
+          variant="numericSmall"
+          tone="primary"
+          // Selectable so the code can be copied rather than transcribed by eye. It is 43
+          // base64url characters and a single wrong one is indistinguishable from a wrong
+          // code at the other end. It wraps and is never cut.
+          selectable
+          testID={testID}
+        >
+          {value}
+        </ThemedText>
+      </View>
       {note === undefined ? null : (
-        <ArenaText variant="bodyCaption" tone="subtle">
+        <ThemedText variant="bodySmall" tone="muted">
           {note}
-        </ArenaText>
+        </ThemedText>
       )}
     </View>
   );
@@ -228,16 +224,14 @@ function Secret({ label, value, note, testID }: SecretProps) {
 
 const styles = StyleSheet.create({
   content: {
-    padding: layout.screenGutter,
+    paddingHorizontal: layout.screenGutter,
     paddingTop: space[26],
     gap: space[16],
   },
-  secret: {
+  secret: { gap: space[6] },
+  box: {
     padding: space[12],
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: color.decorative.divider,
-    backgroundColor: color.decorative.fill,
-    gap: space[4],
   },
 });

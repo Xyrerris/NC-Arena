@@ -17,10 +17,13 @@ export const designStrings = {
   },
 
   recordBadge: {
-    neverFought: 'never fought',
+    neverFought: 'Never fought',
     wonOf: (wins: number, played: number) =>
       `you won ${wins} of ${played} matches against this player`,
     record: (wins: number, losses: number) => `${wins}W · ${losses}L`,
+    wins: (wins: number) => `${wins}W`,
+    separator: ' · ',
+    losses: (losses: number) => `${losses}L`,
   },
 
   searchField: {
@@ -34,6 +37,7 @@ export const designStrings = {
   compareBar: {
     theyLead: 'they lead',
     youLead: 'you lead',
+    even: 'even',
     you: 'you',
     them: 'them',
     a11y: (p: { label: string; mine: string; theirs: string; verdict: string; delta: string }) =>

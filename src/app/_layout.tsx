@@ -26,7 +26,7 @@ import {
 import { scheduleBackgroundSync } from '@/core/data/backgroundSync';
 import { useExpoLiveData } from '@/core/data/expoLiveData';
 import { useArenaMigrations } from '@/core/db/client';
-import { ArenaText, color, layout, space, useArenaFonts } from '@/core/design-system';
+import { BootFailure, layout, space, useArenaFonts, useTheme } from '@/core/design-system';
 import { AccountSetupScreen } from '@/features/accountSetup';
 
 /**
@@ -82,6 +82,7 @@ export default function RootLayout() {
   const { success, error } = useArenaMigrations();
   const fonts = useArenaFonts();
   const { fontScale } = useWindowDimensions();
+  const theme = useTheme();
 
   const failure = error ?? fonts.error;
   const ready = failure !== null || (success && fonts.loaded);
@@ -117,9 +118,14 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        {/* Light icons on the dark scheme, dark icons on the light one. */}
+        <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
         {failure ? (
-          <BootFailure message={failure.message} />
+          <BootFailure
+            title={BOOT_FAILURE_TITLE}
+            message={BOOT_FAILURE_MESSAGE}
+            error={failure.message}
+          />
         ) : (
           <QueryClientProvider client={arenaQueryClient}>
             <ArenaDataProvider value={ARENA_DATA}>
@@ -165,39 +171,29 @@ function ArenaGate({ fontScale }: { fontScale: number }) {
 }
 
 function ArenaStack() {
+  const { color: scheme } = useTheme();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: color.backdrop },
+        contentStyle: { backgroundColor: scheme.background },
       }}
-    />
+    >
+      {/* The sections swap with no transition, so the bar under them stays still. */}
+      <Stack.Screen name="index" options={SECTION_OPTIONS} />
+      <Stack.Screen name="collection" options={SECTION_OPTIONS} />
+      <Stack.Screen name="upgrade" options={SECTION_OPTIONS} />
+    </Stack>
   );
 }
+
+const SECTION_OPTIONS = { animation: 'none' } as const;
 
 // A constant here rather than in a `strings.ts`: every file under `src/app` is a route.
 const BOOT_FAILURE_TITLE = 'Arena could not start';
-
-function BootFailure({ message }: { message: string }) {
-  return (
-    <View style={styles.failure}>
-      <ArenaText variant="displaySmall" tone="primary">
-        {BOOT_FAILURE_TITLE}
-      </ArenaText>
-      <ArenaText variant="bodySmall" tone="negative">
-        {message}
-      </ArenaText>
-    </View>
-  );
-}
+const BOOT_FAILURE_MESSAGE =
+  'Close the app and open it again. If it keeps happening, restoring from a backup may be needed.';
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  failure: {
-    flex: 1,
-    justifyContent: 'center',
-    backgroundColor: color.backdrop,
-    paddingHorizontal: layout.screenGutter,
-    gap: space[8],
-  },
 });

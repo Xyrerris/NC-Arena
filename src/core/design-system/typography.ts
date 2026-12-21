@@ -3,11 +3,17 @@
  *
  * ## Line height is a multiplier, not a pixel value
  *
- * React Native scales `fontSize` with the OS font setting and does **not** scale
- * `lineHeight`. A token that carried `lineHeight: 22` would therefore clip its own text at
- * 200 % scale — the exact failure §2.5 is about. So leading is stored unitless and
- * `ArenaText` multiplies it by the live font scale. Most roles omit it entirely and let the
- * font's own metrics decide, which is the safest thing a single line of text can do.
+ * Leading is stored unitless and `lineHeightFor` turns it into the `lineHeight` of the 100 %
+ * size. React Native then applies the OS font setting to `lineHeight` itself, as it does to
+ * `fontSize`, on both platforms, so multiplying here as well would apply it twice.
+ * `maxFontSizeMultiplier` caps both.
+ *
+ * The two do not necessarily grow alike. Android 14+ scales each sp value on a non-linear
+ * curve, larger values less, and converts the two separately, so the delivered leading is
+ * tighter than the token at large settings (`body`: 1.65 at 100 %, about 1.4 measured at
+ * 200 % on Android 16). iOS applies one multiplier to both (read in the React Native source,
+ * not measured). Most roles omit leading entirely and let the font's own metrics decide,
+ * which is the safest thing a single line of text can do.
  *
  * ## The bundled faces
  *
@@ -31,7 +37,7 @@ export const fontFamily = {
   body: 'Barlow',
   /**
    * JetBrains Mono — every numeric column. Monospaced so a 13-character stat value does
-   * not jitter as it scrolls; `ArenaText` additionally sets `tabular-nums` so the fallback
+   * not jitter as it scrolls; `ThemedText` additionally sets `tabular-nums` so the fallback
    * font cannot reintroduce the jitter.
    */
   numeric: 'JetBrainsMono',
@@ -66,6 +72,11 @@ export const typeScale = {
   displaySmall: style('display', 20, '700'),
   /** The player name on the detail screen. */
   displayName: style('display', 30, '500', { leading: 1.15 }),
+  /** The roster's rank numeral. Reuses Cinzel-Medium, already required by `displayName`. */
+  displayRank: style('display', 20, '500'),
+
+  /** A sheet's title: one line, capped at the call site. */
+  sheetTitle: style('body', 20, '700'),
 
   titleLarge: style('body', 22, '600'),
   titleMedium: style('body', 16, '600'),
@@ -75,14 +86,16 @@ export const typeScale = {
   label: style('body', 12, '600'),
   labelSmall: style('body', 11, '600'),
   labelStrong: style('body', 11, '700'),
-  labelMicro: style('body', 10, '500', { letterSpacing: 1.2 }),
-  labelNano: style('body', 9.5, '500', { letterSpacing: 1 }),
+  // No role below 11 px: `labelMicro` (10), `labelNano` (9.5), `numericTiny` and `numericMicro`
+  // (10.5) were retired in the redesign (CHECKPOINT_5 §2) because they clip at 200 % font scale.
 
-  body: style('body', 13.5, '400', { leading: 1.65 }),
+  body: style('body', 14, '400', { leading: 1.65 }),
   bodyMedium: style('body', 14, '400'),
   bodySmall: style('body', 12, '400', { leading: 1.5 }),
   bodyCaption: style('body', 11, '400'),
   bodyEmphasis: style('body', 14, '500'),
+  /** The sentence of an empty state, a failure or a dialog: tighter than prose. */
+  bodyMessage: style('body', 14, '400', { leading: 1.45 }),
 
   /** The viewer's combat power. */
   numericHero: style('numeric', 22, '500'),
@@ -90,28 +103,19 @@ export const typeScale = {
   numericMedium: style('numeric', 13, '500'),
   /** Exact stat values in a list row. */
   numericSmall: style('numeric', 11.5, '400', { leading: 1.6 }),
-  numericTiny: style('numeric', 10.5, '400'),
-  /** The season label. */
-  numericMicro: style('numeric', 10.5, '500', { letterSpacing: 1.26 }),
 } as const;
 
 export type TypeRole = keyof typeof typeScale;
 
 /**
- * Pixel line height for a role, compensated for the OS font scale.
- *
- * `fontScale` is required rather than defaulted to `PixelRatio.getFontScale()`. That read is
- * static: a component using it would not re-render when the OS font setting changes, which
- * is the one thing this function exists to track. `ArenaText` passes the live value from
- * `useWindowDimensions`.
+ * `lineHeight` for a role, **before** the OS font scale: React Native applies that itself
+ * (see the header), so the value must not be multiplied by it.
  *
  * Returns undefined where the role has no leading, which is the common case and leaves the
  * platform free to use the font's own metrics.
  */
-export const lineHeightFor = (style_: TypeStyle, fontScale: number): number | undefined =>
-  style_.leading === undefined
-    ? undefined
-    : Math.round(style_.fontSize * style_.leading * fontScale);
+export const lineHeightFor = (style_: TypeStyle): number | undefined =>
+  style_.leading === undefined ? undefined : Math.round(style_.fontSize * style_.leading);
 
 /**
  * Android resolves a custom font by *file* family name and ignores `fontWeight`, so each
