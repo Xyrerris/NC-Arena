@@ -1,6 +1,7 @@
 /**
- * `GameSheetSource` (ADR-0044): the collection sheet is plain text from lib9c, the item sheets are
- * JSON from Mimir (one request, four sheets by alias), and the read is all of them or none.
+ * `GameSheetSource` (ADR-0044): every sheet comes from a node (ADR-0047, ADR-0052), with lib9c's
+ * text and Mimir's JSON (one request, four sheets by alias) as the fallback, and the read is all of
+ * them or none.
  */
 
 import { bytesToHex, encodeBencodex } from '../common/bencodex';
@@ -13,14 +14,16 @@ import {
 const MIMIR = 'https://mimir.nine-chronicles.dev/heimdall/graphql/';
 const NODE = 'https://heimdall6.9capi.com/graphql';
 
-/** What the node answers for the two sheets: each as Bencodex text, in hex, under its alias. */
-const nodeAnswer = (equipment: string, enhancement: string): Response =>
+/** What the node answers: each sheet as Bencodex text, in hex, under its alias, in asking order. */
+const nodeAnswer = (...sheets: (string | null)[]): Response =>
   new Response(
     JSON.stringify({
-      data: {
-        s0: bytesToHex(encodeBencodex(equipment)),
-        s1: bytesToHex(encodeBencodex(enhancement)),
-      },
+      data: Object.fromEntries(
+        sheets.map((body, index) => [
+          `s${index}`,
+          body === null ? null : bytesToHex(encodeBencodex(body)),
+        ]),
+      ),
     }),
     { status: 200 },
   );
@@ -126,42 +129,38 @@ describe('GameSheetSource', () => {
     expect(without.ok && 'enhancementCsv' in without.value).toBe(false);
   });
 
-  it("takes the equipment and enhancement sheets from the node when it has them, and lib9c's is not asked (ADR-0047)", async () => {
+  it('takes every sheet from the node when it has them, and asks nobody else (ADR-0052)', async () => {
     const fetchMock = route({
-      lib9c: csv('id,item_id1\r\n1,10110000'),
-      mimir: sheetsJson(),
-      node: nodeAnswer(
-        'id,_name,item_sub_type,grade\r\n10190000,Ultimate Sword,Weapon,9',
-        'id,exp',
-      ),
+      lib9c: new TypeError('Network request failed'),
+      mimir: new TypeError('Network request failed'),
+      node: nodeAnswer('collection', 'equipment', 'enhancement', 'costume', 'material', 'food'),
     });
 
     const result = await new GameSheetSource().read('heimdall');
 
-    expect(result).toMatchObject({
+    expect(result).toEqual({
       ok: true,
       value: {
-        equipmentCsv: 'id,_name,item_sub_type,grade\r\n10190000,Ultimate Sword,Weapon,9',
-        enhancementCsv: 'id,exp',
-        // The rest still comes from Mimir.
-        costumeCsv: 'id,_name,costume',
+        collectionCsv: 'collection',
+        equipmentCsv: 'equipment',
+        enhancementCsv: 'enhancement',
+        costumeCsv: 'costume',
+        materialCsv: 'material',
+        consumableCsv: 'food',
         onChain: true,
+        source: 'lib9c+mimir',
       },
     });
-    const urls = fetchMock.mock.calls.map((call) => call[0] as string);
-    expect(urls).not.toContain(LIB9C_ENHANCEMENT_SHEET_URL);
+    expect(fetchMock.mock.calls.map((call) => call[0] as string)).toEqual([NODE]);
   });
 
-  it('falls back to Mimir and lib9c when the node cannot give both sheets', async () => {
+  it('falls back to Mimir and lib9c when the node cannot give every sheet', async () => {
     route({
       lib9c: csv('id'),
       mimir: sheetsJson(),
       enhancement: csv('id,cost'),
-      // Only the equipment sheet: half a pair is no pair.
-      node: new Response(
-        JSON.stringify({ data: { s0: bytesToHex(encodeBencodex('id')), s1: null } }),
-        { status: 200 },
-      ),
+      // All but the last: part of the set is none of it.
+      node: nodeAnswer('a', 'b', 'c', 'd', 'e', null),
     });
 
     const result = await new GameSheetSource().read('heimdall');

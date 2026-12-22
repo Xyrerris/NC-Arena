@@ -1,6 +1,7 @@
 export * from './bestOffers';
 export * from './collectionProgress';
 export * from './collectionSheet';
+export * from './inventoryState';
 export * from './equipmentCatalog';
 export * from './itemCategory';
 export * from './marketMatch';

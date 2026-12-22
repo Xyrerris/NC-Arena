@@ -1,23 +1,17 @@
 /**
- * `SheetSource` over lib9c on GitHub and Mimir (ADR-0044).
+ * `SheetSource` over a node, with Mimir and lib9c on GitHub as the fallback (ADR-0044).
  *
- * - **The collection sheet comes from lib9c, not from Mimir.** Measured on 2026-10-01 and again on
- *   2026-10-14 against the test avatar: Mimir's `CollectionSheet` has 822 rows and lacks collections
- *   the avatar has unlocked; lib9c's has 942 and has them all. A stale list would read as "you are
- *   further along than you are".
- * - **The item sheets come from Mimir.** The chain's own `EquipmentItemSheet`, with the English
- *   `_name` and `elemental_type` the collection sheet does not carry, and the costume, material
- *   and consumable sheets for the rest of what a collection asks for.
- *
- * - **The equipment and enhancement sheets come from a node when it has them** (ADR-0047): lib9c
- *   and Mimir are behind the chain (no Ultimate gear, older experience). Both from the node or
- *   both from the old sources, and `onChain` says which.
+ * - **Every sheet comes from a node when it has them** (ADR-0047, ADR-0052): the chain's own copy,
+ *   in one request. lib9c and Mimir are behind it. Measured on 2026-12-22: the chain has 1016
+ *   collections and lib9c 942, and Mimir's item sheets lack 61 items those collections ask for.
+ * - **All from the node or all from the old sources**, and `onChain` says which. The old ones are
+ *   lib9c for the collection and enhancement sheets and Mimir for the item sheets.
+ * - A planet with no node or no Mimir here (Thor) is read from Heimdall's.
  *
  * It is fetched when the screen opens, not bundled: lib9c is GPL-3.0 and shipping a copy in the
  * app is a licence decision that is still the owner's (ADR-0044, "Where item names are").
  *
- * The two requests go out together and either failing fails the read; so does any one item sheet
- * missing from Mimir's answer.
+ * On the fallback, no collection sheet or any one item sheet missing fails the read.
  */
 
 import { z } from 'zod';
@@ -38,8 +32,20 @@ import { MIMIR_ENDPOINTS } from './mimirCollectionSource';
 import { NODE_ENDPOINTS } from './nodeCollectionSource';
 import { readNodeSheets } from './nodeSheets';
 
+const COLLECTION_SHEET = 'CollectionSheet';
 const EQUIPMENT_SHEET = 'EquipmentItemSheet';
 const ENHANCEMENT_SHEET = 'EnhancementCostSheetV3';
+const COSTUME_SHEET = 'CostumeItemSheet';
+const MATERIAL_SHEET = 'MaterialItemSheet';
+const CONSUMABLE_SHEET = 'ConsumableItemSheet';
+const NODE_SHEETS = [
+  COLLECTION_SHEET,
+  EQUIPMENT_SHEET,
+  ENHANCEMENT_SHEET,
+  COSTUME_SHEET,
+  MATERIAL_SHEET,
+  CONSUMABLE_SHEET,
+];
 
 export const LIB9C_COLLECTION_SHEET_URL =
   'https://raw.githubusercontent.com/planetarium/lib9c/development/Lib9c/TableCSV/CollectionSheet.csv';
@@ -88,34 +94,36 @@ export class GameSheetSource implements SheetSource {
   ) {}
 
   async read(planet: Planet): Promise<Result<GameSheets, SheetError>> {
-    const [collection, items, chain] = await Promise.all([
-      new HttpClient(this.collectionSheetUrl, null).requestText(''),
-      this.readItemSheets(planet),
-      readNodeSheets(
-        this.nodeEndpoints,
-        this.nodeEndpoints[planet] === undefined ? FALLBACK_PLANET : planet,
-        [EQUIPMENT_SHEET, ENHANCEMENT_SHEET],
-        'node',
-      ),
-    ]);
-    if (!collection.ok) return err(this.failure(collection.error));
-    if (!items.ok) return err(items.error);
-    if (collection.value.trim() === '') return err(this.failed('the collection sheet was empty.'));
-
-    // The node's copy is the chain's own and newer than both Mimir's and lib9c's (ADR-0047); lib9c's
-    // enhancement sheet is only asked for when the node could not give it.
+    // The chain's own copy, newer than both Mimir's and lib9c's; they are only asked without it.
+    const chain = await readNodeSheets(
+      this.nodeEndpoints,
+      this.nodeEndpoints[planet] === undefined ? FALLBACK_PLANET : planet,
+      NODE_SHEETS,
+      'node',
+    );
     if (chain.ok) {
+      const sheet = (name: string): string => chain.value[name] as string;
       return ok({
-        collectionCsv: collection.value,
-        ...items.value,
-        equipmentCsv: chain.value[EQUIPMENT_SHEET] as string,
-        enhancementCsv: chain.value[ENHANCEMENT_SHEET] as string,
+        collectionCsv: sheet(COLLECTION_SHEET),
+        equipmentCsv: sheet(EQUIPMENT_SHEET),
+        enhancementCsv: sheet(ENHANCEMENT_SHEET),
+        costumeCsv: sheet(COSTUME_SHEET),
+        materialCsv: sheet(MATERIAL_SHEET),
+        consumableCsv: sheet(CONSUMABLE_SHEET),
         onChain: true,
         source: this.name,
       });
     }
 
-    const enhancement = await new HttpClient(this.enhancementSheetUrl, null).requestText('');
+    const items = await this.readItemSheets(planet);
+    if (!items.ok) return err(items.error);
+
+    const [collection, enhancement] = await Promise.all([
+      new HttpClient(this.collectionSheetUrl, null).requestText(''),
+      new HttpClient(this.enhancementSheetUrl, null).requestText(''),
+    ]);
+    if (!collection.ok) return err(this.failure(collection.error));
+    if (collection.value.trim() === '') return err(this.failed('the collection sheet was empty.'));
     return ok({
       collectionCsv: collection.value,
       ...items.value,

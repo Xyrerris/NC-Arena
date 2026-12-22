@@ -1,20 +1,20 @@
 /**
- * `InventorySource` over a plain node: `stateQuery { avatar(avatarAddress) { inventory } }`
- * (docs/AVATAR_INVENTORY.md, option 1).
+ * `InventorySource` over a plain node: the raw inventory state, read with the root
+ * `state(address, accountAddress)` query and decoded by `parseInventoryState` (ADR-0052).
  *
- * Observed on Heimdall 2026-10-18 for a real avatar: 2295 equipment pieces, and `items` listing
- * every stack with its count and `itemType` (`EQUIPMENT`, `COSTUME`, `MATERIAL`, `CONSUMABLE`).
- * Equipment is read from `equipments` because only there are the level, the skills and the
- * stored experience (a JSON number, 566 G for a +13 belt, so well inside 2^53); everything
- * else comes from `items`, whose `EQUIPMENT` entries are skipped so a piece is never counted twice.
- * The answer is about 300 kB for an avatar with a full bag.
+ * Not through `stateQuery { avatar { inventory } }`, which types `exp` as a 32-bit `Int` and
+ * answers `avatar: null` for any avatar holding a piece above 2.1 Gexp.
  *
- * An address with no avatar answers `avatar: null`, which is `ok(null)`. A response that does not
- * match the shape is a failure, never a smaller bag.
+ * `0x…1c` is the account the inventory lives under (observed on Heimdall 2026-12-22: 4197
+ * entries, 3494 of them equipment, about 2 MB of hex for a full bag).
+ *
+ * No inventory state is `ok(null)` only when the node has no avatar there either. An avatar
+ * without one, a node error and a state the decoder refuses are all failures, never a smaller bag.
  */
 
 import { z } from 'zod';
 
+import { parseInventoryState } from '../collection';
 import {
   err,
   ok,
@@ -27,31 +27,11 @@ import { normaliseAvatarAddress, type ViewerAvatar } from '../model';
 import { networkFailure, postGraphql } from './chainGraphql';
 import { NODE_ENDPOINTS, type NodeEndpoints } from './nodeCollectionSource';
 
-const idSchema = z.number().int().safe();
+/** The inventory account. */
+const INVENTORY_ACCOUNT = '0x000000000000000000000000000000000000001c';
 
-const dataSchema = z.object({
-  stateQuery: z.object({
-    avatar: z
-      .object({
-        inventory: z.object({
-          equipments: z.array(
-            z.object({
-              id: idSchema,
-              level: z.number().int().safe(),
-              exp: z.number().int().safe(),
-              itemId: z.string(),
-              equipped: z.boolean(),
-              skills: z.array(z.object({ id: idSchema })),
-              buffSkills: z.array(z.object({ id: idSchema })),
-            }),
-          ),
-          items: z.array(
-            z.object({ id: idSchema, count: z.number().int().safe(), itemType: z.string() }),
-          ),
-        }),
-      })
-      .nullable(),
-  }),
+const avatarSchema = z.object({
+  stateQuery: z.object({ avatar: z.object({ name: z.string() }).nullable() }),
 });
 
 export class NodeInventorySource implements InventorySource {
@@ -74,42 +54,46 @@ export class NodeInventorySource implements InventorySource {
 
     const response = await postGraphql(
       endpoint,
-      `{ stateQuery { avatar(avatarAddress: "${address}") { inventory { ` +
-        'equipments { id level exp itemId equipped skills { id } buffSkills { id } } ' +
-        'items { id count itemType } } } } }',
+      `{ state(address: "${address}", accountAddress: "${INVENTORY_ACCOUNT}") }`,
     );
     if (!response.ok) return err(networkFailure(this.name, response.error));
 
-    const parsed = dataSchema.safeParse(response.value.data);
-    if (!parsed.success) {
+    const { data, errors } = response.value;
+    if (errors.length > 0) {
+      return err(this.failed(errors[0]?.message ?? 'the node reported an error.'));
+    }
+
+    const state = (data as { state?: unknown } | null)?.state;
+    if (state === null) return this.withoutInventory(endpoint, address);
+    if (typeof state !== 'string') return err(this.failed('the answer held no state field.'));
+
+    try {
+      return ok({ ...parseInventoryState(state), source: this.name, readAt: this.now() });
+    } catch (cause) {
       return err(
-        this.failed(
-          response.value.errors[0]?.message ?? 'the answer did not match the expected shape.',
-        ),
+        this.failed(cause instanceof Error ? cause.message : 'the state could not be decoded.'),
       );
     }
+  }
 
-    const owner = parsed.data.stateQuery.avatar;
-    if (owner === null) return ok(null);
+  /** No inventory state: a mistyped address, or an avatar whose bag is not where it is read. */
+  private async withoutInventory(
+    endpoint: string | readonly string[],
+    address: string,
+  ): Promise<Result<null, InventoryError>> {
+    const response = await postGraphql(
+      endpoint,
+      `{ stateQuery { avatar(avatarAddress: "${address}") { name } } }`,
+    );
+    if (!response.ok) return err(networkFailure(this.name, response.error));
 
-    const stackable = new Map<number, number>();
-    for (const { id, count, itemType } of owner.inventory.items) {
-      if (itemType === 'EQUIPMENT') continue;
-      stackable.set(id, (stackable.get(id) ?? 0) + count);
-    }
-    return ok({
-      equipment: owner.inventory.equipments.map((piece) => ({
-        itemId: piece.id,
-        level: piece.level,
-        hasSkill: piece.skills.length > 0 || piece.buffSkills.length > 0,
-        exp: piece.exp,
-        tradableId: piece.itemId,
-        equipped: piece.equipped,
-      })),
-      stackable,
-      source: this.name,
-      readAt: this.now(),
-    });
+    const { data, errors } = response.value;
+    const parsed = avatarSchema.safeParse(data);
+    // A missing avatar is `null` plus an error under its own path (see `NodeAvatarSource`).
+    const underAvatar = errors.every((e) => e.path?.[0] === 'stateQuery' && e.path[1] === 'avatar');
+    if (parsed.success && parsed.data.stateQuery.avatar === null && underAvatar) return ok(null);
+
+    return err(this.failed(errors[0]?.message ?? 'the avatar has no inventory state.'));
   }
 
   private failed(message: string): InventoryError {

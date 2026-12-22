@@ -1,5 +1,8 @@
 # Leggere l'inventario di un avatar tramite address
 
+> **2026-12-22:** l'app legge lo stato grezzo dell'account `0x…1c`, non `stateQuery`: il nodo tipizza `exp` a 32 bit
+> e risponde `avatar: null` oltre 2,1 Gexp (ADR-0052).
+
 Sì: lo stato di Nine Chronicles è pubblico sulla blockchain, quindi con l'address
 dell'avatar si può leggere l'inventario senza autenticazione.
 

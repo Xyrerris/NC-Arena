@@ -217,5 +217,8 @@ export function hexToBytes(hex: string): Uint8Array {
   if (clean.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(clean)) {
     throw new BencodexError('not hexadecimal');
   }
-  return Uint8Array.from(clean.match(/../g) ?? [], (pair) => parseInt(pair, 16));
+  // A loop, not a regex split: an inventory state is 2 MB of hex, a million pairs (ADR-0052).
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = parseInt(clean.slice(2 * i, 2 * i + 2), 16);
+  return out;
 }

@@ -3233,3 +3233,24 @@ splash image is not drawn for a light background. Revisit with a light variant o
 
 **Tests.** jest-expo reports the OS as light, so the native project pins `Appearance.getColorScheme` to dark in
 `jest.setup.native.js`; a test that means light forces it (`ThemeOverrideProvider`, or a `useColorScheme` mock).
+
+## ADR-0052 — The inventory is read from the raw state, the collection sheet from a node
+
+**Status.** Accepted (2026-12-22). Amends ADR-0044 (inventory, collection sheet) and extends ADR-0047.
+
+**Context.** Two reads went wrong on the owner's avatar. The node's `stateQuery` types `exp` as a 32-bit
+`Int`: any piece above 2 147 483 647 (2.1 Gexp) overflows and the whole `avatar` comes back `null`, which the
+app showed as "no avatar at this address" (19 of 3494 pieces; reproduced on Heimdall and Odin). And lib9c's
+`CollectionSheet` had 942 collections against the chain's 1016, while Mimir's item sheets lacked 61 items
+the newer collections ask for.
+
+**Decision.** `NodeInventorySource` reads the raw state of account `0x…1c` and decodes it
+(`parseInventoryState`). `GameSheetSource` reads all six sheets from the node in one request (collection,
+equipment, enhancement, costume, material, consumable); lib9c and Mimir are the fallback, all or none. No inventory state means "no avatar" only if the node has none there;
+every other gap is a failure.
+
+**Cost.** The decoder depends on lib9c's list layout (item version 2, `exp` at position 22) and refuses any
+other. A full bag is about 2 MB of hex per read, against 0.55 MB before.
+
+**Not used.** Mimir's `inventory` has `exp` as `Long`, but for a test avatar it held 255 pieces against the
+node's 7571.

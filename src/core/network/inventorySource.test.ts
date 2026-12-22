@@ -3,6 +3,7 @@
  * this address" is a third answer and is not an empty bag either.
  */
 
+import { bytesToHex, dict, encodeBencodex, type BencodexValue } from '../common/bencodex';
 import type { ViewerAvatar } from '../model';
 import { NodeInventorySource } from './nodeInventorySource';
 
@@ -14,9 +15,32 @@ const AVATAR: ViewerAvatar = {
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status });
 
-const inventoryBody = (inventory: unknown) => ({
-  data: { stateQuery: { avatar: { inventory } } },
-});
+const entry = (item: readonly BencodexValue[], count = 1n) =>
+  dict([
+    ['count', count],
+    ['item', item],
+  ]);
+
+const GUID_BYTES = Uint8Array.from({ length: 16 }, (_, i) => i);
+
+/** An equipment list as the chain writes it: 23 fields, with what is read at its position. */
+const piece = (
+  id: string,
+  { level = 0n, exp = 0n, equipped = false, skills = 0, buffSkills = 0 } = {},
+): BencodexValue[] => {
+  const fields: BencodexValue[] = Array<BencodexValue>(23).fill(null);
+  fields.splice(0, 3, 2n, id, '2');
+  fields[6] = GUID_BYTES;
+  fields[8] = Array<BencodexValue>(skills).fill([]);
+  fields[9] = Array<BencodexValue>(buffSkills).fill([]);
+  fields[11] = equipped;
+  fields[12] = level;
+  fields[22] = exp;
+  return fields;
+};
+
+const stateResponse = (entries: BencodexValue): Response =>
+  jsonResponse({ data: { state: bytesToHex(encodeBencodex(entries)) } });
 
 describe('NodeInventorySource', () => {
   const originalFetch = global.fetch;
@@ -24,93 +48,61 @@ describe('NodeInventorySource', () => {
     global.fetch = originalFetch;
   });
 
-  const mockFetch = (response: Response | Error): jest.Mock => {
+  const mockFetch = (...responses: (Response | Error)[]): jest.Mock => {
     const fetchMock = jest.fn();
-    if (response instanceof Error) fetchMock.mockRejectedValue(response);
-    else fetchMock.mockResolvedValue(response);
+    for (const response of responses) {
+      if (response instanceof Error) fetchMock.mockRejectedValueOnce(response);
+      else fetchMock.mockResolvedValueOnce(response);
+    }
     global.fetch = fetchMock as unknown as typeof fetch;
     return fetchMock;
   };
 
   const source = () => new NodeInventorySource(undefined, () => 1234);
 
-  it('reads equipment with its skill state, and stacks without double counting equipment', async () => {
+  const failureOf = async (): Promise<string | null> => {
+    const result = await source().readInventory(AVATAR);
+    return result.ok ? null : result.error.message;
+  };
+
+  it('reads equipment with its skill state, and stacks summed by id', async () => {
     const fetchMock = mockFetch(
-      jsonResponse(
-        inventoryBody({
-          equipments: [
-            {
-              id: 10690003,
-              level: 6,
-              exp: 5000,
-              itemId: 'g1',
-              equipped: false,
-              skills: [{ id: 110008 }],
-              buffSkills: [],
-            },
-            {
-              id: 10690000,
-              level: 0,
-              exp: 6240000,
-              itemId: 'g2',
-              equipped: true,
-              skills: [],
-              buffSkills: [{ id: 1 }],
-            },
-            {
-              id: 10180000,
-              level: 23,
-              exp: 99,
-              itemId: 'g3',
-              equipped: false,
-              skills: [],
-              buffSkills: [],
-            },
-          ],
-          items: [
-            { id: 10690003, count: 1, itemType: 'EQUIPMENT' },
-            { id: 383002, count: 4460, itemType: 'MATERIAL' },
-            { id: 40100069, count: 1, itemType: 'COSTUME' },
-            { id: 383002, count: 40, itemType: 'MATERIAL' },
-          ],
-        }),
-      ),
+      stateResponse([
+        // Above a 32-bit integer: what the node's `stateQuery` cannot answer (ADR-0052).
+        entry(piece('10690003', { level: 13n, exp: 623_618_493_885n, skills: 1 })),
+        entry(piece('10690000', { exp: 6_240_000n, equipped: true, buffSkills: 1 })),
+        entry(piece('10180000', { level: 23n, exp: 99n })),
+        entry([2n, '383002', '3'], 4460n),
+        entry([2n, '40100069', '1']),
+        entry([2n, '383002', '3'], 40n),
+        entry([2n, '201002', '0']),
+      ]),
     );
 
     const result = await source().readInventory(AVATAR);
 
+    // The guid's first three groups are little-endian, the rest as stored.
+    const tradableId = '03020100-0504-0706-0809-0a0b0c0d0e0f';
+    const held = { tradableId, equipped: false };
     expect(result).toEqual({
       ok: true,
       value: {
         equipment: [
+          { ...held, itemId: 10690003, level: 13, hasSkill: true, exp: 623_618_493_885 },
           {
-            itemId: 10690003,
-            level: 6,
-            hasSkill: true,
-            exp: 5000,
-            tradableId: 'g1',
-            equipped: false,
-          },
-          {
+            ...held,
             itemId: 10690000,
             level: 0,
             hasSkill: true,
             exp: 6240000,
-            tradableId: 'g2',
             equipped: true,
           },
-          {
-            itemId: 10180000,
-            level: 23,
-            hasSkill: false,
-            exp: 99,
-            tradableId: 'g3',
-            equipped: false,
-          },
+          { ...held, itemId: 10180000, level: 23, hasSkill: false, exp: 99 },
         ],
         stackable: new Map([
           [383002, 4500],
           [40100069, 1],
+          [201002, 1],
         ]),
         source: 'node',
         readAt: 1234,
@@ -119,24 +111,42 @@ describe('NodeInventorySource', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://heimdall6.9capi.com/graphql');
     expect(String(init.body)).toContain(AVATAR.address);
+    expect(String(init.body)).toContain('0x000000000000000000000000000000000000001c');
   });
 
-  it('answers ok(null) for an address that is no avatar', async () => {
-    mockFetch(jsonResponse({ data: { stateQuery: { avatar: null } } }));
+  it('answers ok(null) when the node has neither an inventory nor an avatar there', async () => {
+    mockFetch(
+      jsonResponse({ data: { state: null } }),
+      jsonResponse({
+        data: { stateQuery: { avatar: null } },
+        errors: [{ message: 'null', path: ['stateQuery', 'avatar', 'name'] }],
+      }),
+    );
     expect(await source().readInventory(AVATAR)).toEqual({ ok: true, value: null });
   });
 
-  it('fails, rather than return a smaller bag, when the shape is wrong', async () => {
-    mockFetch(jsonResponse(inventoryBody({ equipments: [{ id: 'x' }], items: [] })));
-    const result = await source().readInventory(AVATAR);
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error.reason).toBe('FAILED');
+  it('fails for an avatar that exists but has no inventory state', async () => {
+    mockFetch(
+      jsonResponse({ data: { state: null } }),
+      jsonResponse({ data: { stateQuery: { avatar: { name: 'Someone' } } } }),
+    );
+    expect(await failureOf()).toBe('node: the avatar has no inventory state.');
   });
 
-  it('reports a node error message when there is no data', async () => {
-    mockFetch(jsonResponse({ data: null, errors: [{ message: 'state is gone' }] }));
-    const result = await source().readInventory(AVATAR);
-    expect(result).toEqual({
+  it.each<[string, BencodexValue]>([
+    ['an equipment list without exp', [entry(piece('10690000').slice(0, 22))]],
+    ['an unknown item type', [entry([2n, '1', '9'])]],
+    ['an item of another version', [entry([3n, '1', '3'])]],
+    ['an item that is not a list', [dict([['item', 'x']])]],
+    ['a state that is not a list', 'x'],
+  ])('fails, rather than return a smaller bag, on %s', async (_, state) => {
+    mockFetch(stateResponse(state));
+    expect(await failureOf()).not.toBeNull();
+  });
+
+  it('reports a node error, never "no avatar"', async () => {
+    mockFetch(jsonResponse({ data: { state: null }, errors: [{ message: 'state is gone' }] }));
+    expect(await source().readInventory(AVATAR)).toEqual({
       ok: false,
       error: { reason: 'FAILED', message: 'node: state is gone' },
     });
@@ -150,7 +160,7 @@ describe('NodeInventorySource', () => {
   });
 
   it('refuses a malformed address without asking the node', async () => {
-    const fetchMock = mockFetch(jsonResponse({}));
+    const fetchMock = mockFetch();
     const result = await source().readInventory({ ...AVATAR, address: '0x12"; drop' });
     expect(result.ok).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
