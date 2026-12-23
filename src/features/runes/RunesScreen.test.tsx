@@ -32,6 +32,8 @@ const HELD: AvatarRunes = {
   ]),
   crystal: 3000,
   ncg: 12.7,
+  avatarLevel: 100,
+  agentAddress: '0xabc0000000000000000000000000000000000001',
 };
 
 const mockPush = jest.fn();
@@ -42,6 +44,7 @@ describe('RunesScreen', () => {
   let repository: RosterRepository;
   let readRunes: jest.Mock;
   let sheets: RuneSheets;
+  let scanStones: jest.Mock;
 
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -51,6 +54,11 @@ describe('RunesScreen', () => {
     jest.spyOn(repository, 'getViewerAvatar').mockReturnValue(AVATAR);
     readRunes = jest.fn(() => Promise.resolve(ok(HELD)));
     sheets = { ...RUNE_SHEETS };
+    scanStones = jest.fn((_planet: string, ticker: string) =>
+      Promise.resolve(
+        ok([{ productId: ticker, ticker, price: 5, quantity: 500, sellerAgentAddress: 'f0' }]),
+      ),
+    );
   });
   afterEach(async () => {
     await cleanup();
@@ -69,6 +77,7 @@ describe('RunesScreen', () => {
             useLiveData: createStubLiveData(),
             runeSheets,
             runes: { name: 'test', readRunes },
+            stoneMarket: { name: 'test', scanStones },
           }}
         >
           <RunesScreen />
@@ -118,6 +127,43 @@ describe('RunesScreen', () => {
     await press('runes-filters-reset');
     expect(screen.getByTestId('runes-row-10001')).toBeTruthy();
     expect(text('runes-filters-summary')).toBe(words.filtersNone);
+  });
+
+  it('reads the market only when asked, and sorts by what is worth most', async () => {
+    await mount();
+    expect(scanStones).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('runes-sort-CP')).toBeNull();
+
+    await press('runes-prices-read');
+    expect(scanStones).toHaveBeenCalledTimes(3);
+    expect(screen.getByTestId('runes-sort-CP').props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    expect(screen.getByTestId('runes-row-10051').props.accessibilityLabel).toContain('5 NCG');
+    expect(screen.queryByTestId('runes-prices-status')).toBeNull();
+  });
+
+  it('reads again only the stones that failed', async () => {
+    scanStones.mockResolvedValueOnce(err({ reason: 'OFFLINE', message: 'x' }));
+    await mount();
+    await press('runes-prices-read');
+    expect(text('runes-prices-failed')).toBe(words.pricesFailed(1));
+
+    await press('runes-prices-retry');
+    expect(scanStones).toHaveBeenCalledTimes(4);
+    expect(scanStones.mock.calls[3]?.[1]).toBe('RUNESTONE_FENRIR1');
+    expect(screen.queryByTestId('runes-prices-failed')).toBeNull();
+  });
+
+  it('stops, and keeps what was read', async () => {
+    scanStones.mockImplementationOnce(() => new Promise(() => undefined));
+    await mount();
+    await press('runes-prices-read');
+    expect(text('runes-prices-status')).toBe(words.reading(2, 3));
+
+    await press('runes-prices-stop');
+    expect(text('runes-prices-status')).toBe(words.readStopped(2, 3));
+    expect(screen.getByTestId('runes-row-10051').props.accessibilityLabel).toContain('5 NCG');
   });
 
   it.each([

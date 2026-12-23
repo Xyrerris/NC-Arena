@@ -1,10 +1,18 @@
 /** The rows, the header and the filters of the Runes screen, as plain values. */
 
 import { parseRuneSheets } from '@/core/collection';
-import type { AvatarRunes } from '@/core/common';
+import type { AvatarRunes, StoneLot } from '@/core/common';
 import { RUNE_SHEETS } from '@/core/testing/runeFixtures';
 
-import { NO_FILTERS, bonusPercent, filterRunes, filtersSummary, toRunesUi } from './runesUiState';
+import {
+  NO_FILTERS,
+  bonusPercent,
+  filterRunes,
+  filtersSummary,
+  sortRunes,
+  toRunesUi,
+} from './runesUiState';
+import type { StoneOutcomes } from './useStonePrices';
 
 const BOOK = parseRuneSheets(RUNE_SHEETS);
 const HELD: AvatarRunes = {
@@ -19,6 +27,8 @@ const HELD: AvatarRunes = {
   ]),
   crystal: 5000,
   ncg: 2.5,
+  avatarLevel: 100,
+  agentAddress: '0xAbC0000000000000000000000000000000000001',
 };
 const ui = toRunesUi(BOOK, HELD);
 const row = (id: number) => ui.rows.find((each) => each.id === id)!;
@@ -46,7 +56,7 @@ describe('toRunesUi', () => {
     expect(row(10051)).toMatchObject({
       costText: 'Level 2: 1.200 of 200 stones · 5.000 crystal · 3 NCG',
       verdict: 'Not enough NCG',
-      gainText: 'Rune bonus +23% at the next level',
+      gainText: '+4.452.368 CP where it is equipped · Rune bonus +23% at the next level',
     });
     expect(row(10051).a11y).toContain('ATK 1.184.221 to 1.219.747');
   });
@@ -103,4 +113,67 @@ it('says which filters are in use', () => {
   expect(filtersSummary({ status: 'READY', grade: 9, stat: 'HP', place: 'ARENA' })).toBe(
     'Can enhance · Grade 9 · HP · Arena',
   );
+});
+
+describe('with the market read', () => {
+  const lot = (ticker: string, price: number, quantity: number, seller = 'f0'): StoneLot => ({
+    productId: `${ticker}-${price}-${quantity}-${seller}`,
+    ticker,
+    price,
+    quantity,
+    sellerAgentAddress: seller,
+  });
+  const read = (ticker: string, ...listings: StoneLot[]): StoneOutcomes =>
+    new Map([[ticker, { kind: 'ready', listings }]]);
+  const CRI = 'RUNESTONE_CRI';
+  const RICH: AvatarRunes = { ...HELD, ncg: 100 };
+  const priced = (outcomes: StoneOutcomes, held = RICH) => toRunesUi(BOOK, held, outcomes);
+  const at = (rows: ReturnType<typeof priced>, id: number) =>
+    rows.rows.find((each) => each.id === id)!;
+
+  it('says nothing about prices before a reading', () => {
+    expect(ui.rows.every((each) => each.priceText === null && each.worth === null)).toBe(true);
+  });
+
+  it('prices the missing stones in whole lots, and what the level gives per NCG', () => {
+    const rune = at(priced(read(CRI, lot(CRI, 4, 6), lot(CRI, 6, 6))), 10035);
+    expect(rune.priceText).toBe('To buy: 12 stones in 2 lots, 10 NCG');
+    // 70000 of its own, and 3 CRI at 2000 CP a point with the bonus of 513 points.
+    expect(rune.worth?.CP).toBeCloseTo((70000 + 6000 * 0.53552) / 10, 0);
+    expect(rune.worthText).toBe('7.321 CP per NCG · bonus +4,6% per 100 NCG');
+    expect(rune.a11y).toContain('10 NCG');
+  });
+
+  it('leaves out the lots of the same account, however the address is spelled', () => {
+    const own = lot(CRI, 1, 10, 'abc0000000000000000000000000000000000001');
+    expect(at(priced(read(CRI, own)), 10035).priceText).toBe('No stones on sale');
+  });
+
+  it('tells not enough, not read and over the balance apart', () => {
+    expect(at(priced(read(CRI, lot(CRI, 1, 4))), 10035)).toMatchObject({
+      priceText: 'Only 4 stones on sale, not enough',
+      worth: null,
+    });
+    expect(at(priced(new Map([[CRI, { kind: 'failed' }]])), 10035).priceText).toBe(
+      'The price of its stones was not read',
+    );
+    expect(at(priced(read(CRI, lot(CRI, 101, 10))), 10035).priceText).toContain(
+      'more than you hold',
+    );
+  });
+
+  it('does not rank a level the crystal does not reach', () => {
+    const rune = at(priced(read(CRI, lot(CRI, 1, 10)), { ...RICH, crystal: 99 }), 10035);
+    expect(rune).toMatchObject({ worth: null, worthText: null });
+    expect(rune.priceText).toContain('1 NCG');
+  });
+
+  it('sorts by worth, with what has no price last', () => {
+    const rows = priced(read(CRI, lot(CRI, 1, 10))).rows;
+    expect(sortRunes(rows, 'GRADE')).toBe(rows);
+    // Mjolnir has its stones: 3 NCG for 4 million CP and 23 points of bonus.
+    expect(sortRunes(rows, 'CP').map((each) => each.id)).toEqual([10051, 10035, 10001]);
+    const free = priced(read(CRI), { ...RICH, stones: new Map([[CRI, 10]]) }).rows;
+    expect(sortRunes(free, 'BONUS').map((each) => each.id)).toEqual([10035, 10051, 10001]);
+  });
 });

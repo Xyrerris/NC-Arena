@@ -1,6 +1,6 @@
 # Plan — Runes: from reading to enhancing
 
-Phase 1 (read only) is done: ADR-0054. **Each later phase starts only when the owner says so.** The facts below were
+Phases 1 and 2 (read only) are done: ADR-0054, ADR-0055. **Each later phase starts only when the owner says so.** The facts below were
 read on 2026-12-23 from the chain, the market service and lib9c's `main`.
 
 | Phase | What                                                                               |
@@ -15,6 +15,7 @@ read on 2026-12-23 from the chain, the market service and lib9c's `main`.
   answers an HTML 404 page with status 200.
 - The answer's `fungibleAssetValueProducts` hold `ticker, quantity, price, unitPrice`. `unitPrice` is rounded to four
   decimals: use price / quantity.
+- Pages of 1,000 work and lose nothing at the seams that were checked; pages of 100 repeat many products.
 - `tickers` is a substring filter; today no ticker contains another. Pages repeat products: scan per ticker.
 
 ## Enhancing (phase 3)

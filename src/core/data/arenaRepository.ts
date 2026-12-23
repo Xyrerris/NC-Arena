@@ -37,6 +37,7 @@ import type {
   InventorySource,
   RuneSheets,
   RuneSource,
+  StoneMarketSource,
   TransactionSender,
   TransactionSource,
 } from '../common';
@@ -167,9 +168,11 @@ export const sheetLibrary: SheetLibrary = createSheetLibrary({
  * the chain sources it is not behind the backend flag: it is a public service that knows nothing
  * of the backend, so a build with no backend still has a market to read.
  */
-export const marketLibrary: MarketLibrary = createMarketLibrary({
-  source: new MarketServiceSource(endpointBook.market),
-});
+const marketService = new MarketServiceSource(endpointBook.market);
+export const marketLibrary: MarketLibrary = createMarketLibrary({ source: marketService });
+
+/** Rune stones on sale, from the same service. Read only when asked, and not kept. */
+export const stoneMarketSource: StoneMarketSource = marketService;
 
 /**
  * What an avatar owns, read from a plain node (docs/AVATAR_INVENTORY.md). Mimir has an

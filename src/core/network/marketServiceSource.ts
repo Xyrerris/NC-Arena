@@ -20,6 +20,9 @@
  * - **Level and skill are not filters.** `stat` does nothing at all. What the screen needs is
  *   decided on what comes back, which is why a scan is of the *item*, complete.
  * - A page of 1,000 is the size that works; 5,000 takes minutes and times out.
+ * - **Rune stones** are `…/products/fav?tickers=…`, a substring filter. They have no combat point, so
+ *   the order is `unit_price`: its ties shuffle between pages, but the first page of 1,000 holds the
+ *   cheapest and the commonest stone has 1,259 lots (2026-12-23), so what could be missed is dear.
  */
 
 import { z } from 'zod';
@@ -32,6 +35,8 @@ import {
   type MarketSource,
   type Result,
   type ScanOptions,
+  type StoneLot,
+  type StoneMarketSource,
 } from '../common';
 import type { Planet } from '../model';
 import type { NetworkError } from './errors';
@@ -89,6 +94,25 @@ export function marketItemsUrl(
   );
 }
 
+/** The URL of one page of a rune stone's lots. The ticker is a filter, so an odd one is refused. */
+export function marketStonesUrl(baseUrl: string, ticker: string, offset: number): string {
+  if (!/^[A-Z0-9_]+$/.test(ticker)) throw new Error(`Not a ticker: ${ticker}`);
+  return (
+    `${baseUrl.replace(/\/+$/, '')}/Market/products/fav` +
+    `?limit=${PAGE_SIZE}&offset=${offset}&order=unit_price&tickers=${ticker}`
+  );
+}
+
+const lotSchema = z.object({
+  productId: z.string().min(1),
+  ticker: z.string(),
+  price: z.number().finite().nonnegative(),
+  quantity: z.number().int().positive().safe(),
+  sellerAgentAddress: z.string(),
+});
+
+const lotPageSchema = z.object({ fungibleAssetValueProducts: z.array(lotSchema) });
+
 const listingSchema = z.object({
   productId: z.string().min(1),
   itemId: z.number().int().safe(),
@@ -144,7 +168,35 @@ const isTransient = (error: NetworkError): boolean => {
   return status !== null && (status >= 500 || status === 429);
 };
 
-export class MarketServiceSource implements MarketSource {
+const parseListings = (body: unknown): readonly MarketListing[] | null => {
+  const parsed = pageSchema.safeParse(body);
+  if (!parsed.success) return null;
+  return parsed.data.itemProducts.map((row) => ({
+    productId: row.productId,
+    itemId: row.itemId,
+    itemSubType: row.itemSubType,
+    level: row.level,
+    grade: row.grade,
+    elementalType: row.elementalType,
+    combatPoint: row.combatPoint,
+    price: row.price,
+    quantity: row.quantity,
+    unitPrice: row.unitPrice,
+    hasSkill: row.skillModels.length > 0,
+    sellerAvatarAddress: row.sellerAvatarAddress,
+    sellerAgentAddress: row.sellerAgentAddress,
+    tradableId: row.tradableId,
+    legacy: row.legacy,
+    registeredBlockIndex: row.registeredBlockIndex,
+  }));
+};
+
+const parseLots = (body: unknown): readonly StoneLot[] | null => {
+  const parsed = lotPageSchema.safeParse(body);
+  return parsed.success ? parsed.data.fungibleAssetValueProducts : null;
+};
+
+export class MarketServiceSource implements MarketSource, StoneMarketSource {
   readonly name = 'market-service';
 
   private readonly pageDelayMs: number;
@@ -168,10 +220,41 @@ export class MarketServiceSource implements MarketSource {
     itemId: number,
     options: ScanOptions = {},
   ): Promise<Result<readonly MarketListing[], MarketError>> {
+    return this.scan(
+      planet,
+      (base, offset) => marketItemsUrl(base, itemSubType, itemId, offset),
+      parseListings,
+      (row) => row.itemId === itemId,
+      options,
+    );
+  }
+
+  async scanStones(
+    planet: Planet,
+    ticker: string,
+    options: ScanOptions = {},
+  ): Promise<Result<readonly StoneLot[], MarketError>> {
+    return this.scan(
+      planet,
+      (base, offset) => marketStonesUrl(base, ticker, offset),
+      parseLots,
+      (row) => row.ticker === ticker,
+      options,
+    );
+  }
+
+  /** Every page of one question, without the repeats, or a failure. */
+  private async scan<TRow extends { readonly productId: string }>(
+    planet: Planet,
+    urlAt: (base: string, offset: number) => string,
+    parse: (body: unknown) => readonly TRow[] | null,
+    isAsked: (row: TRow) => boolean,
+    options: ScanOptions,
+  ): Promise<Result<readonly TRow[], MarketError>> {
     const base = this.endpoints[planet];
     if (base === undefined) return err(this.failed(`it does not serve ${planet}.`));
 
-    const seen = new Map<string, MarketListing>();
+    const seen = new Map<string, TRow>();
     let offset = 0;
     let stalePages = 0;
 
@@ -180,19 +263,19 @@ export class MarketServiceSource implements MarketSource {
 
       let url: string;
       try {
-        url = marketItemsUrl(base, itemSubType, itemId, offset);
+        url = urlAt(base, offset);
       } catch (cause) {
         return err(this.failed(cause instanceof Error ? cause.message : 'bad request.'));
       }
 
-      const read = await this.readPage(url, options.signal);
+      const read = await this.readPage(url, parse, options.signal);
       if (!read.ok) return read;
       const rows = read.value;
       if (rows.length === 0) return ok([...seen.values()]);
 
       // A listing of some other item means the filter was not applied: the service answered the
       // whole sub type. Nothing in such an answer can be trusted to be complete or to be ours.
-      if (rows.some((row) => row.itemId !== itemId)) {
+      if (!rows.every(isAsked)) {
         return err(this.failed('the service ignored the item filter.'));
       }
 
@@ -216,40 +299,21 @@ export class MarketServiceSource implements MarketSource {
     return err(this.failed(`it still had listings after ${this.maxPages} pages.`));
   }
 
-  private async readPage(
+  private async readPage<TRow>(
     url: string,
+    parse: (body: unknown) => readonly TRow[] | null,
     signal?: AbortSignal,
-  ): Promise<Result<readonly MarketListing[], MarketError>> {
+  ): Promise<Result<readonly TRow[], MarketError>> {
     for (let attempt = 1; ; attempt += 1) {
       const response = await new HttpClient(url, null).request<unknown>('', {
         headers: { 'User-Agent': USER_AGENT },
       });
 
       if (response.ok) {
-        const parsed = pageSchema.safeParse(response.value);
-        if (!parsed.success) {
-          return err(this.failed('the answer did not match the expected shape.'));
-        }
-        return ok(
-          parsed.data.itemProducts.map((row) => ({
-            productId: row.productId,
-            itemId: row.itemId,
-            itemSubType: row.itemSubType,
-            level: row.level,
-            grade: row.grade,
-            elementalType: row.elementalType,
-            combatPoint: row.combatPoint,
-            price: row.price,
-            quantity: row.quantity,
-            unitPrice: row.unitPrice,
-            hasSkill: row.skillModels.length > 0,
-            sellerAvatarAddress: row.sellerAvatarAddress,
-            sellerAgentAddress: row.sellerAgentAddress,
-            tradableId: row.tradableId,
-            legacy: row.legacy,
-            registeredBlockIndex: row.registeredBlockIndex,
-          })),
-        );
+        const rows = parse(response.value);
+        return rows === null
+          ? err(this.failed('the answer did not match the expected shape.'))
+          : ok(rows);
       }
 
       // Only an overloaded service is retried. A definitive answer (404, 422) would be the same

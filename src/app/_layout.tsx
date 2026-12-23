@@ -22,6 +22,7 @@ import {
   runeSheetLibrary,
   runeSource,
   sheetLibrary,
+  stoneMarketSource,
   transactionSender,
   transactionSource,
 } from '@/core/data/arenaRepository';
@@ -75,6 +76,7 @@ const ARENA_DATA: ArenaData = {
   inventory: inventorySource,
   runeSheets: runeSheetLibrary,
   runes: runeSource,
+  stoneMarket: stoneMarketSource,
   balance: balanceSource,
   keystore: keystoreStore,
   purchases: purchaseStore,

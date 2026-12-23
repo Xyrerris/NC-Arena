@@ -67,7 +67,9 @@ export class NodeRuneSheetSource implements SheetSource<RuneSheets> {
 const ownerSchema = z.object({
   state: z.string().nullish(),
   stateQuery: z.object({
-    avatar: z.object({ agentAddress: z.string().regex(/^0x[0-9a-fA-F]{40}$/) }).nullable(),
+    avatar: z
+      .object({ level: z.number().int(), agentAddress: z.string().regex(/^0x[0-9a-fA-F]{40}$/) })
+      .nullable(),
   }),
 });
 
@@ -102,7 +104,7 @@ export class NodeRuneSource implements RuneSource {
     const owner = await postGraphql(
       endpoint,
       `{ state(address: "${address}", accountAddress: "${RUNE_ACCOUNT}") ` +
-        `stateQuery { avatar(avatarAddress: "${address}") { agentAddress } } }`,
+        `stateQuery { avatar(avatarAddress: "${address}") { level agentAddress } } }`,
     );
     if (!owner.ok) return err(networkFailure(this.name, owner.error));
     const found = ownerSchema.safeParse(owner.value.data);
@@ -125,7 +127,7 @@ export class NodeRuneSource implements RuneSource {
       return err(this.failed(cause instanceof Error ? cause.message : 'undecodable state.'));
     }
 
-    const agent = stateQuery.avatar.agentAddress;
+    const { agentAddress: agent, level: avatarLevel } = stateQuery.avatar;
     const fields = tickers.map((ticker, index) => balance(`s${index}`, address, ticker, 0));
     const answer = await postGraphql(
       endpoint,
@@ -150,7 +152,14 @@ export class NodeRuneSource implements RuneSource {
       stones.set(ticker, held);
     }
     if (crystal === undefined) return err(this.failed('the crystal balance did not come back.'));
-    return ok({ levels, stones, crystal, ncg: Number(parsed.data.goldBalance) });
+    return ok({
+      levels,
+      stones,
+      crystal,
+      ncg: Number(parsed.data.goldBalance),
+      avatarLevel,
+      agentAddress: agent,
+    });
   }
 
   private failed(message: string): RuneError {

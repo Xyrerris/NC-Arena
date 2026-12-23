@@ -20,6 +20,7 @@ import type {
   InventorySource,
   RuneSheets,
   RuneSource,
+  StoneMarketSource,
   TransactionSender,
   TransactionSource,
 } from '../common';
@@ -64,6 +65,8 @@ export interface ArenaData {
   runeSheets?: SheetLibrary<RuneSheets>;
   /** The viewer's rune levels, stones, crystal and NCG. Optional like the rest. */
   runes?: RuneSource;
+  /** Rune stones on sale. Optional like the rest: only the Runes section reads it. */
+  stoneMarket?: StoneMarketSource;
   /**
    * How much NCG an account holds, for the purchase card (ADR-0044, step A). Optional like the
    * rest; without it the card says the balance could not be read instead of guessing one.

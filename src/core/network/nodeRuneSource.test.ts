@@ -28,7 +28,7 @@ describe('rune sources', () => {
       .query;
 
   const owner = (state: string | null) => ({
-    data: { state, stateQuery: { avatar: { agentAddress: AGENT } } },
+    data: { state, stateQuery: { avatar: { level: 400, agentAddress: AGENT } } },
   });
   const balances = {
     data: {
@@ -56,6 +56,8 @@ describe('rune sources', () => {
         ]),
         crystal: 3505,
         ncg: 12.5,
+        avatarLevel: 400,
+        agentAddress: AGENT,
       },
     });
     expect(query(mock, 1)).toContain(

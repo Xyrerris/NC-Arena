@@ -44,6 +44,23 @@ export const runesStrings = {
   unknown: (count: number) =>
     `${count} of your runes ${count === 1 ? 'is' : 'are'} not in the game’s sheets, and not counted.`,
 
+  readPrices: 'Read stone prices',
+  readPricesA11y: 'Read the market for the stones and rank what is worth enhancing',
+  readAgain: 'Read again',
+  stop: 'Stop',
+  stopA11y: 'Stop reading the market',
+  progressA11y: 'Reading the market',
+  reading: (done: number, total: number) => `Reading the market: ${done} of ${total} stones…`,
+  readStopped: (done: number, total: number) => `Stopped after ${done} of ${total} stones.`,
+  pricesFailed: (count: number) =>
+    `The price of ${count} ${count === 1 ? 'stone' : 'stones'} could not be read.`,
+  retryPrices: 'Retry failed',
+  pricesNote:
+    'Asking prices for the stones you are missing, in whole lots, plus the NCG of the level. The CP ' +
+    'is the rune’s own with the rune bonus, and counts only where it is equipped.',
+  sortA11y: (label: string) => `Sort by ${label}`,
+  sort: { GRADE: 'Grade', CP: 'CP per NCG', BONUS: 'Bonus per NCG' },
+
   filters: 'Filters',
   filtersBar: 'Filters:',
   filtersNone: 'any',
@@ -76,6 +93,17 @@ export const runesStrings = {
   crystal: (amount: string) => `${amount} crystal`,
   ncg: (amount: string) => `${amount} NCG`,
   gain: (bonus: string) => `Rune bonus +${bonus} at the next level`,
+  cpGain: (cp: string) => `+${cp} CP where it is equipped`,
+  nothingToBuy: 'Nothing to buy',
+  onlyLevelCost: (ncg: string) => `Nothing to buy, ${ncg} NCG for the level`,
+  toBuy: (stones: string, lots: number, ncg: string) =>
+    `To buy: ${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG`,
+  total: (ncg: string) => `${ncg} NCG in all`,
+  overBalance: 'more than you hold',
+  noneOnSale: 'No stones on sale',
+  notEnoughOnSale: (stones: string) => `Only ${stones} stones on sale, not enough`,
+  priceUnread: 'The price of its stones was not read',
+  perNcg: (cp: string, bonus: string) => `${cp} CP per NCG · bonus +${bonus} per 100 NCG`,
   isReady: 'Can be enhanced now',
   isShort: (short: readonly RuneShortage[]) =>
     `Not enough ${short.map((item) => SHORTAGE[item]).join(', ')}`,

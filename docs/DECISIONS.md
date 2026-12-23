@@ -3308,3 +3308,28 @@ Collection at 360 dp / 200 %. The later phases: [PLAN-runes.md](PLAN-runes.md).
 
 **Not covered.** `BoostScheduleSheet` (cost discounts, null on chain today) is not read: if it is used, the costs shown
 would be too high. Skills have no name, only chance, cooldown and the sheet's raw value.
+
+## ADR-0055 — What a rune level costs on the market, and which one is worth most
+
+**Status.** Accepted (2026-12-23, owner asked for phase 2). Extends ADR-0054; still read only.
+
+**Context.** Stones are the scarce part of an enhancement. The question is which level gives most for its NCG.
+
+**Decision.**
+
+- **The market is read only when asked,** for the stones of every rune below its highest level: 56 stones in about
+  6 seconds, three at a time. Nothing is kept beyond the screen. A stone that failed is said and can be read again alone.
+- **Cost = the missing stones in whole lots + the NCG of the level.** Lots cannot be split, so the surplus is paid for.
+  The account's own lots are left out, since a purchase refuses them. Crystal has no price in NCG: a level the crystal
+  does not reach shows its price but is not ranked.
+- **The lots are chosen by a heuristic,** `stonePurchase`. Against the exact optimum on 3,374 real cases it was the
+  same in 98.5 %, and at worst 12 NCG instead of 11. The exact search is too slow for 1,200 lots and 48,000 stones.
+- **CP is the rune's own, with the rune bonus** (lib9c's `CPHelper.TotalCP`): `total_cp` plus the CP of what the bonus
+  adds to its stats, at the bonus of the next level. It counts only where the rune is equipped, and the screen says so.
+  What a higher bonus adds to the other equipped runes is not in it: the rise of the bonus is shown and can be sorted by.
+- **Order:** levels with nothing to pay first, by gain; then by CP (or bonus) per NCG; then what has no known cost.
+
+**Checked (2026-12-23).** The whole chain, from the node and the market to the rows, on the owner's avatar on Heimdall.
+**Not seen:** the new part of the screen on an emulator.
+
+**Not covered.** Which runes are equipped, collection percentages over rune stats, and more than one level at a time.

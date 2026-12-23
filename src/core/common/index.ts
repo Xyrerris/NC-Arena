@@ -37,7 +37,15 @@ export type {
   MarketSource,
   ScanOptions,
 } from './marketSource';
-export type { AvatarRunes, RuneError, RuneFailure, RuneSheets, RuneSource } from './runeSource';
+export type {
+  AvatarRunes,
+  RuneError,
+  RuneFailure,
+  RuneSheets,
+  RuneSource,
+  StoneLot,
+  StoneMarketSource,
+} from './runeSource';
 export type { GameSheets, SheetError, SheetFailure, SheetSource } from './sheetSource';
 export type {
   StageError,

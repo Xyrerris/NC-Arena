@@ -1,8 +1,10 @@
 /** What the Runes screen shows, as plain values: the rows, the header and the filters (ADR-0054). */
 
 import {
+  stonePurchase,
   pointsToNextBracket,
   runeBonusPoints,
+  runeCp,
   runeLevelBonus,
   runeNext,
   type Rune,
@@ -10,12 +12,17 @@ import {
   type RunePlace,
 } from '@/core/collection';
 import { statFormatter, type AvatarRunes } from '@/core/common';
+import { formatNcg } from '@/core/purchase';
 
 import { runesStrings as words } from './strings';
+import type { StoneOutcomes } from './useStonePrices';
 
 export type RuneStatus = 'ALL' | 'READY' | 'OWNED' | 'MISSING';
 export const STATUSES: readonly RuneStatus[] = ['ALL', 'READY', 'OWNED', 'MISSING'];
 export const PLACES: readonly RunePlace[] = ['ADVENTURE', 'ARENA', 'WORLD_BOSS'];
+
+export type RuneSort = 'GRADE' | 'CP' | 'BONUS';
+export const SORTS: readonly RuneSort[] = ['CP', 'BONUS', 'GRADE'];
 
 export interface RuneFilters {
   readonly status: RuneStatus;
@@ -46,6 +53,12 @@ export interface RuneRowUi {
   readonly costText: string | null;
   readonly verdict: string;
   readonly gainText: string | null;
+  /** What the level costs on the market; null before a reading and for a finished rune. */
+  readonly priceText: string | null;
+  readonly worthText: string | null;
+  /** CP and bonus per NCG; null when the cost is unknown or the level cannot be reached. */
+  readonly gains: { readonly CP: number; readonly BONUS: number };
+  readonly worth: { readonly CP: number; readonly BONUS: number } | null;
   readonly a11y: string;
 }
 
@@ -109,7 +122,64 @@ const figuresOf = (rune: Rune, level: number): readonly RuneFigureUi[] => {
   return figures;
 };
 
-const toRow = (rune: Rune, held: AvatarRunes, gain: number): RuneRowUi => {
+const sameAccount = (a: string, b: string): boolean =>
+  a.toLowerCase().replace(/^0x/, '') === b.toLowerCase().replace(/^0x/, '');
+
+interface PriceUi {
+  readonly text: string;
+  /** NCG in all, or null when the stones cannot be had. */
+  readonly ncg: number | null;
+}
+
+/** What the next level costs in NCG: the stones that are missing, in whole lots, and its own fee. */
+const priceOf = (
+  rune: Rune,
+  cost: { readonly stones: number; readonly ncg: number },
+  held: AvatarRunes,
+  outcomes: StoneOutcomes,
+): PriceUi => {
+  const exact = statFormatter.exact;
+  const missing = cost.stones - (held.stones.get(rune.ticker) ?? 0);
+  if (missing <= 0) {
+    return {
+      text: cost.ncg === 0 ? words.nothingToBuy : words.onlyLevelCost(exact(cost.ncg)),
+      ncg: cost.ncg,
+    };
+  }
+  const outcome = outcomes.get(rune.ticker);
+  if (outcome?.kind !== 'ready') return { text: words.priceUnread, ncg: null };
+  // A purchase from the buyer's own account is refused.
+  const lots = outcome.listings.filter(
+    (lot) => !sameAccount(lot.sellerAgentAddress, held.agentAddress),
+  );
+  const purchase = stonePurchase(lots, missing);
+  if (purchase === null) {
+    const onSale = lots.reduce((sum, lot) => sum + lot.quantity, 0);
+    return {
+      text: onSale === 0 ? words.noneOnSale : words.notEnoughOnSale(exact(onSale)),
+      ncg: null,
+    };
+  }
+  const ncg = purchase.ncg + cost.ncg;
+  return {
+    ncg,
+    text: [
+      words.toBuy(exact(purchase.stones), purchase.lots.length, formatNcg(purchase.ncg)),
+      cost.ncg === 0 ? null : words.total(formatNcg(ncg)),
+      ncg > held.ncg ? words.overBalance : null,
+    ]
+      .filter((part) => part !== null)
+      .join(' · '),
+  };
+};
+
+const toRow = (
+  rune: Rune,
+  held: AvatarRunes,
+  bonus: { readonly now: number; readonly next: number },
+  outcomes: StoneOutcomes | null,
+): RuneRowUi => {
+  const gain = bonus.next - bonus.now;
   const level = held.levels.get(rune.id) ?? 0;
   const next = runeNext(rune, level, held);
   const ready = next.kind === 'COST' && next.short.length === 0;
@@ -134,7 +204,35 @@ const toRow = (rune: Rune, held: AvatarRunes, gain: number): RuneRowUi => {
         : ready
           ? words.isReady
           : words.isShort(next.short);
-  const gainText = next.kind === 'MAX' || gain === 0 ? null : words.gain(bonusPercent(gain));
+  const cpGain = Math.floor(
+    runeCp(rune.levels[level], bonus.next, held.avatarLevel) -
+      runeCp(rune.levels[level - 1], bonus.now, held.avatarLevel),
+  );
+  const gainText =
+    next.kind === 'MAX'
+      ? null
+      : [
+          words.cpGain(statFormatter.exact(cpGain)),
+          gain === 0 ? null : words.gain(bonusPercent(gain)),
+        ]
+          .filter((part) => part !== null)
+          .join(' · ');
+
+  const price =
+    outcomes === null || next.kind !== 'COST' ? null : priceOf(rune, next.cost, held, outcomes);
+  // Crystal has no price in NCG: a level it blocks is not ranked as if it were only a matter of NCG.
+  const ncg =
+    price === null || next.kind !== 'COST' || next.short.includes('CRYSTAL') ? null : price.ncg;
+  const perNcg = (value: number, cost: number): number =>
+    cost > 0 ? value / cost : value > 0 ? Infinity : 0;
+  const worth = ncg === null ? null : { CP: perNcg(cpGain, ncg), BONUS: perNcg(gain, ncg) };
+  const worthText =
+    ncg === null || ncg === 0
+      ? null
+      : words.perNcg(
+          statFormatter.exact(Math.floor(cpGain / ncg)),
+          bonusPercent(Math.floor((gain * 100) / ncg)),
+        );
 
   return {
     id: rune.id,
@@ -150,6 +248,11 @@ const toRow = (rune: Rune, held: AvatarRunes, gain: number): RuneRowUi => {
     costText,
     verdict,
     gainText,
+    priceText: price?.text ?? null,
+    worthText,
+    worth,
+    // Only what can be reached is told apart by its gain; the rest keeps its order.
+    gains: worth === null ? { CP: 0, BONUS: 0 } : { CP: cpGain, BONUS: gain },
     a11y: [
       rune.name,
       levelText,
@@ -161,18 +264,32 @@ const toRow = (rune: Rune, held: AvatarRunes, gain: number): RuneRowUi => {
       costText,
       verdict,
       gainText,
+      price?.text ?? null,
+      worthText,
     ]
       .filter((part) => part !== null)
       .join(', '),
   };
 };
 
-export function toRunesUi(book: RuneBook, held: AvatarRunes): RunesUi {
+/** `outcomes` is what the market answered, or null when it was never asked. */
+export function toRunesUi(
+  book: RuneBook,
+  held: AvatarRunes,
+  outcomes: StoneOutcomes | null = null,
+): RunesUi {
   const points = runeBonusPoints(book.runes, held.levels);
   const bonus = runeLevelBonus(book.bonus, points);
   const bracket = pointsToNextBracket(book.bonus, points);
   const rows = book.runes
-    .map((rune) => toRow(rune, held, runeLevelBonus(book.bonus, points + rune.bonusCoef) - bonus))
+    .map((rune) =>
+      toRow(
+        rune,
+        held,
+        { now: bonus, next: runeLevelBonus(book.bonus, points + rune.bonusCoef) },
+        outcomes,
+      ),
+    )
     .sort((a, b) => b.grade - a.grade || a.id - b.id);
   const known = new Set(book.runes.map((rune) => rune.id));
   const pointsText = statFormatter.exact(points);
@@ -188,6 +305,19 @@ export function toRunesUi(book: RuneBook, held: AvatarRunes): RunesUi {
     unknown: [...held.levels.keys()].filter((id) => !known.has(id)).length,
   };
 }
+
+/**
+ * Best worth first. What costs nothing is ahead of everything, the biggest gain first; what has no
+ * known cost comes last, in the order it came in (by grade).
+ */
+export const sortRunes = (rows: readonly RuneRowUi[], sort: RuneSort): readonly RuneRowUi[] => {
+  if (sort === 'GRADE') return rows;
+  const value = (row: RuneRowUi): number => row.worth?.[sort] ?? -1;
+  return [...rows].sort((a, b) => {
+    const [x, y] = [value(a), value(b)];
+    return x === y ? b.gains[sort] - a.gains[sort] || b.grade - a.grade || a.id - b.id : y - x;
+  });
+};
 
 export const filterRunes = (
   rows: readonly RuneRowUi[],

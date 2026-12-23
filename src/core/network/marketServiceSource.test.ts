@@ -4,7 +4,12 @@
  * been seen to behave, most of them traps that look like an answer (NC-Market's measurements).
  */
 
-import { MarketServiceSource, PAGE_SIZE, marketItemsUrl } from './marketServiceSource';
+import {
+  MarketServiceSource,
+  PAGE_SIZE,
+  marketItemsUrl,
+  marketStonesUrl,
+} from './marketServiceSource';
 
 const BASE = 'https://b.9capi.com/marketProviderHeimdall';
 const ITEM = 10110000;
@@ -260,5 +265,57 @@ describe('MarketServiceSource', () => {
       ok: false,
       error: { reason: 'FAILED', message: expect.stringContaining('2 pages') },
     });
+  });
+});
+
+describe('scanStones', () => {
+  const TICKER = 'RUNESTONE_CRI';
+  const lot = (n: number, overrides: Record<string, unknown> = {}) => ({
+    productId: `lot-${n}`,
+    ticker: TICKER,
+    price: 1 + n,
+    quantity: 10,
+    sellerAgentAddress: '0aa07AbEb5791302C14F9B1F633af96A4c05C7cB',
+    unitPrice: 0.1,
+    ...overrides,
+  });
+  const answer = (...pages: unknown[][]) => {
+    const spy = jest.spyOn(globalThis, 'fetch');
+    for (const page of pages) {
+      spy.mockResolvedValueOnce(
+        new Response(JSON.stringify({ itemProducts: [], fungibleAssetValueProducts: page }), {
+          status: 200,
+        }),
+      );
+    }
+    return spy;
+  };
+  const source = new MarketServiceSource(undefined, { pageDelayMs: 0, sleep: async () => {} });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('asks by ticker, and refuses one that would be another question', () => {
+    expect(marketStonesUrl(`${BASE}/`, TICKER, 1000)).toBe(
+      `${BASE}/Market/products/fav?limit=1000&offset=1000&order=unit_price&tickers=RUNESTONE_CRI`,
+    );
+    for (const odd of ['', 'A&B', 'rune']) {
+      expect(() => marketStonesUrl(BASE, odd, 0)).toThrow('Not a ticker');
+    }
+  });
+
+  it('reads every page and drops the repeats', async () => {
+    const first = Array.from({ length: PAGE_SIZE }, (_, n) => lot(n));
+    const spy = answer(first, [lot(PAGE_SIZE - 1), lot(PAGE_SIZE)]);
+    const result = await source.scanStones('heimdall', TICKER);
+    expect(result.ok && result.value.length).toBe(PAGE_SIZE + 1);
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('takes none on sale as an answer, and another stone as a failure', async () => {
+    answer([]);
+    expect(await source.scanStones('odin', TICKER)).toEqual({ ok: true, value: [] });
+    answer([lot(1), lot(2, { ticker: 'RUNESTONE_CRI2' })]);
+    expect((await source.scanStones('odin', TICKER)).ok).toBe(false);
+    answer([lot(1, { quantity: 0 })]);
+    expect((await source.scanStones('odin', TICKER)).ok).toBe(false);
   });
 });

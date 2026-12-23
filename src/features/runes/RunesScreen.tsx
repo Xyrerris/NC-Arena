@@ -1,7 +1,7 @@
 /**
  * The Runes section (ADR-0054): every rune of the game with the viewer's level, what it gives now
- * and at the next level, and whether that level can be paid. Read only: nothing here buys or
- * enhances. The whole reading is one unit, so a balance that did not come back is a failure and
+ * and at the next level, and whether that level can be paid; on request, what its stones cost
+ * on the market and which level is worth most (ADR-0055). Read only: nothing here buys or enhances. The whole reading is one unit, so a balance that did not come back is a failure and
  * never a "cannot".
  */
 
@@ -33,16 +33,20 @@ import type { ViewerAvatar } from '@/core/model';
 import {
   NO_FILTERS,
   PLACES,
+  SORTS,
   STATUSES,
   filterRunes,
   filtersSummary,
+  sortRunes,
   toRunesUi,
   type RuneFilters,
   type RuneRowUi,
+  type RuneSort,
   type RunesUi,
 } from './runesUiState';
 import { runesStrings as words } from './strings';
 import { useRunes, type RunesFailure } from './useRunes';
+import { useStonePrices, type StonePrices } from './useStonePrices';
 import { useYouAction } from './useYouAction';
 
 const FAILURE: Record<RunesFailure, string> = {
@@ -84,8 +88,27 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
   const { data, failure, running, refresh } = useRunes(avatar);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [open, setOpen] = useState(false);
-  const ui = useMemo(() => (data === null ? null : toRunesUi(data.book, data.held)), [data]);
-  const rows = useMemo(() => (ui === null ? [] : filterRunes(ui.rows, filters)), [ui, filters]);
+  const [sort, setSort] = useState<RuneSort>('GRADE');
+  // A finished rune needs no stones.
+  const tickers = useMemo(
+    () =>
+      data === null
+        ? []
+        : data.book.runes
+            .filter((rune) => (data.held.levels.get(rune.id) ?? 0) < rune.levels.length)
+            .map((rune) => rune.ticker),
+    [data],
+  );
+  const prices = useStonePrices(avatar.planet, tickers);
+  const outcomes = prices.phase === 'idle' ? null : prices.outcomes;
+  const ui = useMemo(
+    () => (data === null ? null : toRunesUi(data.book, data.held, outcomes)),
+    [data, outcomes],
+  );
+  const rows = useMemo(
+    () => (ui === null ? [] : sortRunes(filterRunes(ui.rows, filters), sort)),
+    [ui, filters, sort],
+  );
 
   if (data === null || ui === null) {
     return failure === null ? (
@@ -120,6 +143,16 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
               />
             )}
           </Summary>
+          <Prices
+            prices={prices}
+            onStart={() => {
+              // The question the reading answers; the other orders are one tap away.
+              if (prices.phase === 'idle') setSort('CP');
+              prices.start();
+            }}
+            sort={sort}
+            onSort={setSort}
+          />
           <Filters
             rows={ui.rows}
             filters={filters}
@@ -181,6 +214,86 @@ function Summary({
         <Notice text={words.unknown(ui.unknown)} tone="warning" testID="runes-unknown" />
       )}
       {children}
+    </View>
+  );
+}
+
+function Prices({
+  prices,
+  onStart,
+  sort,
+  onSort,
+}: {
+  prices: StonePrices;
+  onStart: () => void;
+  sort: RuneSort;
+  onSort: (sort: RuneSort) => void;
+}) {
+  const { color } = useTheme();
+  const { phase, total, failed } = prices;
+  const done = prices.outcomes.size;
+  return (
+    <View style={[styles.filters, { borderColor: color.divider }]}>
+      <View style={styles.action}>
+        {phase === 'running' ? (
+          <ThemedButton
+            label={words.stop}
+            accessibilityLabel={words.stopA11y}
+            variant="secondary"
+            onPress={prices.stop}
+            testID="runes-prices-stop"
+          />
+        ) : (
+          <ThemedButton
+            label={phase === 'idle' ? words.readPrices : words.readAgain}
+            accessibilityLabel={words.readPricesA11y}
+            variant={phase === 'idle' ? 'primary' : 'secondary'}
+            onPress={onStart}
+            testID="runes-prices-read"
+          />
+        )}
+      </View>
+      {phase === 'running' && total > 0 ? (
+        <Meter fraction={done / total} accessibilityLabel={words.progressA11y} />
+      ) : null}
+      {phase === 'running' || phase === 'stopped' ? (
+        <Notice
+          text={phase === 'running' ? words.reading(done, total) : words.readStopped(done, total)}
+          live
+          testID="runes-prices-status"
+        />
+      ) : null}
+      {failed > 0 && phase !== 'running' ? (
+        <Notice
+          text={words.pricesFailed(failed)}
+          tone="warning"
+          testID="runes-prices-failed"
+          action={{
+            label: words.retryPrices,
+            onPress: prices.retryFailed,
+            testID: 'runes-prices-retry',
+          }}
+        />
+      ) : null}
+      {phase === 'idle' ? null : (
+        <>
+          <ThemedText variant="bodySmall" tone="muted">
+            {words.pricesNote}
+          </ThemedText>
+          <View style={styles.chips}>
+            {SORTS.map((each) => (
+              <FilterChip
+                key={each}
+                label={words.sort[each]}
+                accessibilityLabel={words.sortA11y(words.sort[each])}
+                selected={sort === each}
+                onPress={() => onSort(each)}
+                testID={`runes-sort-${each}`}
+              />
+            ))}
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -336,6 +449,16 @@ function RuneRow({ row }: { row: RuneRowUi }) {
           {row.gainText}
         </ThemedText>
       )}
+      {row.priceText === null ? null : (
+        <ThemedText variant="bodySmall" tone="body">
+          {row.priceText}
+        </ThemedText>
+      )}
+      {row.worthText === null ? null : (
+        <ThemedText variant="label" tone="strong">
+          {row.worthText}
+        </ThemedText>
+      )}
       <View style={styles.verdict}>
         {row.ready ? <Icon name="check" tone="accent" size={FOLD} /> : null}
         <ThemedText variant="label" tone={row.ready ? 'accent' : 'muted'} style={styles.value}>
@@ -359,6 +482,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     gap: space[8],
   },
+  action: { flexDirection: 'row' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   toggle: {
     flex: 1,

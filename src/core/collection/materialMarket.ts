@@ -45,31 +45,35 @@ export function materialCandidates(
   return found.sort((a, b) => b.grade - a.grade || a.itemId - b.itemId);
 }
 
-export type MaterialOutcome =
-  | { readonly kind: 'ready'; readonly listings: readonly MarketListing[] }
-  | { readonly kind: 'failed' };
+export type MaterialOutcome<TListing = MarketListing> =
+  { readonly kind: 'ready'; readonly listings: readonly TListing[] } | { readonly kind: 'failed' };
 
-export type ScanMaterial = (
-  candidate: MaterialCandidate,
+export type ScanMaterial<TCandidate = MaterialCandidate, TListing = MarketListing> = (
+  candidate: TCandidate,
   signal: AbortSignal,
-) => Promise<Result<readonly MarketListing[], MarketError>>;
+) => Promise<Result<readonly TListing[], MarketError>>;
 
-export interface ReadMaterialOptions {
+export interface ReadMaterialOptions<TCandidate = MaterialCandidate, TListing = MarketListing> {
   readonly signal: AbortSignal;
   /** Called once per candidate as soon as it is answered, in whatever order the scans finish. */
-  readonly onSettled: (candidate: MaterialCandidate, outcome: MaterialOutcome) => void;
+  readonly onSettled: (candidate: TCandidate, outcome: MaterialOutcome<TListing>) => void;
   readonly concurrency?: number;
 }
 
 /**
  * Asks about every candidate, `concurrency` at a time, and reports each answer as it comes. A
  * failed scan is reported and the read goes on; a stopped one (the signal, or the scan saying
- * CANCELLED) ends the read quietly, with nothing more to report.
+ * CANCELLED) ends the read quietly, with nothing more to report. The Runes section asks it about
+ * rune stones, so what a candidate and a listing are is the caller's.
  */
-export async function readMaterialMarket(
-  candidates: readonly MaterialCandidate[],
-  scan: ScanMaterial,
-  { signal, onSettled, concurrency = MATERIAL_SCAN_CONCURRENCY }: ReadMaterialOptions,
+export async function readMaterialMarket<TCandidate, TListing>(
+  candidates: readonly TCandidate[],
+  scan: ScanMaterial<TCandidate, TListing>,
+  {
+    signal,
+    onSettled,
+    concurrency = MATERIAL_SCAN_CONCURRENCY,
+  }: ReadMaterialOptions<TCandidate, TListing>,
 ): Promise<void> {
   let next = 0;
   const worker = async (): Promise<void> => {

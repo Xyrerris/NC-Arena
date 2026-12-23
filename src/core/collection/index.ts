@@ -12,6 +12,7 @@ export * from './reconciliation';
 export * from './runeProgress';
 export * from './runeSheet';
 export * from './runeState';
+export * from './runeValue';
 export * from './sampleSheet';
 export * from './unlockedState';
 export * from './upgradeCost';
