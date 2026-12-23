@@ -93,7 +93,7 @@ export const runesStrings = {
   crystal: (amount: string) => `${amount} crystal`,
   ncg: (amount: string) => `${amount} NCG`,
   gain: (bonus: string) => `Rune bonus +${bonus} at the next level`,
-  cpGain: (cp: string) => `+${cp} CP where it is equipped`,
+  cpGain: (cp: string) => `+${cp} CP with the rune bonus, where it is equipped`,
   nothingToBuy: 'Nothing to buy',
   onlyLevelCost: (ncg: string) => `Nothing to buy, ${ncg} NCG for the level`,
   toBuy: (stones: string, lots: number, ncg: string) =>

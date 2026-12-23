@@ -56,7 +56,8 @@ describe('toRunesUi', () => {
     expect(row(10051)).toMatchObject({
       costText: 'Level 2: 1.200 of 200 stones · 5.000 crystal · 3 NCG',
       verdict: 'Not enough NCG',
-      gainText: '+4.452.368 CP where it is equipped · Rune bonus +23% at the next level',
+      gainText:
+        '+4.452.368 CP with the rune bonus, where it is equipped · Rune bonus +23% at the next level',
     });
     expect(row(10051).a11y).toContain('ATK 1.184.221 to 1.219.747');
   });

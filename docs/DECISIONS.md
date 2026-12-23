@@ -3322,7 +3322,7 @@ would be too high. Skills have no name, only chance, cooldown and the sheet's ra
 - **Cost = the missing stones in whole lots + the NCG of the level.** Lots cannot be split, so the surplus is paid for.
   The account's own lots are left out, since a purchase refuses them. Crystal has no price in NCG: a level the crystal
   does not reach shows its price but is not ranked.
-- **The lots are chosen by a heuristic,** `stonePurchase`. Against the exact optimum on 3,374 real cases it was the
+- **The lots are chosen by a heuristic,** `stonePurchase`. Against the exact optimum on 3,374 real cases (levels asking for up to 3,000 stones) it was the
   same in 98.5 %, and at worst 12 NCG instead of 11. The exact search is too slow for 1,200 lots and 48,000 stones.
 - **CP is the rune's own, with the rune bonus** (lib9c's `CPHelper.TotalCP`): `total_cp` plus the CP of what the bonus
   adds to its stats, at the bonus of the next level. It counts only where the rune is equipped, and the screen says so.
