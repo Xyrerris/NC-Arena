@@ -58,6 +58,8 @@ export const runesStrings = {
   pricesNote:
     'Asking prices for the stones you are missing, in whole lots, plus the NCG of the level. The CP ' +
     'is the rune’s own with the rune bonus, and counts only where it is equipped.',
+  toBuyOnly: 'Stones to buy',
+  toBuyOnlyA11y: 'Show only the runes with stones to buy',
   sortA11y: (label: string) => `Sort by ${label}`,
   sort: { GRADE: 'Grade', CP: 'CP per NCG', BONUS: 'Bonus per NCG' },
 

@@ -111,9 +111,9 @@ it('filters by status, grade, stat and place, all together', () => {
 
 it('says which filters are in use', () => {
   expect(filtersSummary(NO_FILTERS)).toBe('any');
-  expect(filtersSummary({ status: 'READY', grade: 9, stat: 'HP', place: 'ARENA' })).toBe(
-    'Can enhance · Grade 9 · HP · Arena',
-  );
+  expect(
+    filtersSummary({ toBuy: true, status: 'READY', grade: 9, stat: 'HP', place: 'ARENA' }),
+  ).toBe('Stones to buy · Can enhance · Grade 9 · HP · Arena');
 });
 
 describe('with the market read', () => {
@@ -167,6 +167,15 @@ describe('with the market read', () => {
     const rune = at(priced(read(CRI, lot(CRI, 1, 10)), { ...RICH, crystal: 99 }), 10035);
     expect(rune).toMatchObject({ worth: null, worthText: null });
     expect(rune.priceText).toContain('1 NCG');
+  });
+
+  it('keeps only the runes with stones to buy at a known price', () => {
+    const wanted = (outcomes: StoneOutcomes) =>
+      filterRunes(priced(outcomes).rows, { ...NO_FILTERS, toBuy: true }).map((each) => each.id);
+    // Mjolnir has its stones and Fenrir is finished.
+    expect(wanted(read(CRI, lot(CRI, 1, 10)))).toEqual([10035]);
+    expect(wanted(read(CRI, lot(CRI, 1, 4)))).toEqual([]);
+    expect(wanted(new Map([[CRI, { kind: 'failed' }]]))).toEqual([]);
   });
 
   it('sorts by worth, with what has no price last', () => {

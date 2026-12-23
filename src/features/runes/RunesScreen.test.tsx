@@ -143,6 +143,20 @@ describe('RunesScreen', () => {
     expect(screen.queryByTestId('runes-prices-status')).toBeNull();
   });
 
+  it('shows only the stones to buy, and all again', async () => {
+    await mount();
+    expect(screen.queryByTestId('runes-to-buy')).toBeNull();
+    await press('runes-prices-read');
+    await press('runes-to-buy');
+    expect(screen.getByTestId('runes-row-10051')).toBeTruthy();
+    // It already holds the 60 stones of its next level.
+    expect(screen.queryByTestId('runes-row-10001')).toBeNull();
+    expect(text('runes-filters-summary')).toBe(words.toBuyOnly);
+
+    await press('runes-to-buy');
+    expect(screen.getByTestId('runes-row-10001')).toBeTruthy();
+  });
+
   it('reads again only the stones that failed', async () => {
     scanStones.mockResolvedValueOnce(err({ reason: 'OFFLINE', message: 'x' }));
     await mount();

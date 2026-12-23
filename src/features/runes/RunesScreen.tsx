@@ -152,6 +152,8 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
             }}
             sort={sort}
             onSort={setSort}
+            toBuy={filters.toBuy}
+            onToBuy={() => setFilters((now) => ({ ...now, toBuy: !now.toBuy }))}
           />
           <Filters
             rows={ui.rows}
@@ -223,11 +225,15 @@ function Prices({
   onStart,
   sort,
   onSort,
+  toBuy,
+  onToBuy,
 }: {
   prices: StonePrices;
   onStart: () => void;
   sort: RuneSort;
   onSort: (sort: RuneSort) => void;
+  toBuy: boolean;
+  onToBuy: () => void;
 }) {
   const { color } = useTheme();
   const { phase, total, failed } = prices;
@@ -280,6 +286,15 @@ function Prices({
           <ThemedText variant="bodySmall" tone="muted">
             {words.pricesNote}
           </ThemedText>
+          <View style={styles.chips}>
+            <FilterChip
+              label={words.toBuyOnly}
+              accessibilityLabel={words.toBuyOnlyA11y}
+              selected={toBuy}
+              onPress={onToBuy}
+              testID="runes-to-buy"
+            />
+          </View>
           <View style={styles.chips}>
             {SORTS.map((each) => (
               <FilterChip

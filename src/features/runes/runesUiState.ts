@@ -29,8 +29,16 @@ export interface RuneFilters {
   readonly grade: number | null;
   readonly stat: string | null;
   readonly place: RunePlace | null;
+  /** Only the runes with stones to buy at a known price. */
+  readonly toBuy: boolean;
 }
-export const NO_FILTERS: RuneFilters = { status: 'ALL', grade: null, stat: null, place: null };
+export const NO_FILTERS: RuneFilters = {
+  status: 'ALL',
+  grade: null,
+  stat: null,
+  place: null,
+  toBuy: false,
+};
 
 /** One figure: now, and at the next level where there is one and it differs. */
 export interface RuneFigureUi {
@@ -55,6 +63,8 @@ export interface RuneRowUi {
   readonly gainText: string | null;
   /** What the level costs on the market; null before a reading and for a finished rune. */
   readonly priceText: string | null;
+  /** There are stones to buy, and enough of them on sale. */
+  readonly toBuy: boolean;
   readonly worthText: string | null;
   /** CP and bonus per NCG; null when the cost is unknown or the level cannot be reached. */
   readonly gains: { readonly CP: number; readonly BONUS: number };
@@ -127,6 +137,7 @@ const sameAccount = (a: string, b: string): boolean =>
 
 interface PriceUi {
   readonly text: string;
+  readonly toBuy: boolean;
   /** NCG in all, or null when the stones cannot be had. */
   readonly ncg: number | null;
 }
@@ -143,11 +154,12 @@ const priceOf = (
   if (missing <= 0) {
     return {
       text: cost.ncg === 0 ? words.nothingToBuy : words.onlyLevelCost(exact(cost.ncg)),
+      toBuy: false,
       ncg: cost.ncg,
     };
   }
   const outcome = outcomes.get(rune.ticker);
-  if (outcome?.kind !== 'ready') return { text: words.priceUnread, ncg: null };
+  if (outcome?.kind !== 'ready') return { text: words.priceUnread, toBuy: false, ncg: null };
   // A purchase from the buyer's own account is refused.
   const lots = outcome.listings.filter(
     (lot) => !sameAccount(lot.sellerAgentAddress, held.agentAddress),
@@ -157,12 +169,14 @@ const priceOf = (
     const onSale = lots.reduce((sum, lot) => sum + lot.quantity, 0);
     return {
       text: onSale === 0 ? words.noneOnSale : words.notEnoughOnSale(exact(onSale)),
+      toBuy: false,
       ncg: null,
     };
   }
   const ncg = purchase.ncg + cost.ncg;
   return {
     ncg,
+    toBuy: true,
     text: [
       words.toBuy(exact(purchase.stones), purchase.lots.length, formatNcg(purchase.ncg)),
       cost.ncg === 0 ? null : words.total(formatNcg(ncg)),
@@ -249,6 +263,7 @@ const toRow = (
     verdict,
     gainText,
     priceText: price?.text ?? null,
+    toBuy: price?.toBuy ?? false,
     worthText,
     worth,
     // Only what can be reached is told apart by its gain; the rest keeps its order.
@@ -321,19 +336,21 @@ export const sortRunes = (rows: readonly RuneRowUi[], sort: RuneSort): readonly 
 
 export const filterRunes = (
   rows: readonly RuneRowUi[],
-  { status, grade, stat, place }: RuneFilters,
+  { status, grade, stat, place, toBuy }: RuneFilters,
 ): readonly RuneRowUi[] =>
   rows.filter(
     (row) =>
       (status === 'ALL' || (status === 'READY' ? row.ready : row.owned === (status === 'OWNED'))) &&
+      (!toBuy || row.toBuy) &&
       (grade === null || row.grade === grade) &&
       (stat === null || row.stats.has(stat)) &&
       (place === null || row.places.includes(place)),
   );
 
 /** What the folded filter bar says is in use. */
-export const filtersSummary = ({ status, grade, stat, place }: RuneFilters): string => {
+export const filtersSummary = ({ status, grade, stat, place, toBuy }: RuneFilters): string => {
   const parts = [
+    toBuy ? words.toBuyOnly : null,
     status === 'ALL' ? null : words.status[status],
     grade === null ? null : words.grade(grade),
     stat,

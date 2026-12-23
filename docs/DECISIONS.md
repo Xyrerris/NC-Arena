@@ -3328,6 +3328,8 @@ would be too high. Skills have no name, only chance, cooldown and the sheet's ra
   adds to its stats, at the bonus of the next level. It counts only where the rune is equipped, and the screen says so.
   What a higher bonus adds to the other equipped runes is not in it: the rise of the bonus is shown and can be sorted by.
 - **Order:** levels with nothing to pay first, by gain; then by CP (or bonus) per NCG; then what has no known cost.
+- **"Stones to buy"** (2026-12-24, owner) shows only the runes with stones to buy at a known price: what costs nothing
+  comes first, so without it the prices were many rows down and hard to find.
 
 **Checked (2026-12-23).** The whole chain, from the node and the market to the rows, on the owner's avatar on Heimdall.
 Seen on
