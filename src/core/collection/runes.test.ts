@@ -41,6 +41,11 @@ describe('parseRuneSheets', () => {
       { optionCsv: RUNE_SHEETS.optionCsv.replace('10001,2,', '10001,4,') },
       /not in order/,
     ],
+    [
+      'a stat that is a percentage',
+      { optionCsv: RUNE_SHEETS.optionCsv.replace('HP,1000,Add', 'HP,1000,Percentage') },
+      /not an amount/,
+    ],
     ['a cost that is not a number', { costCsv: RUNE_SHEETS.costCsv.replace('400', 'x') }, /number/],
     [
       'an unknown place',

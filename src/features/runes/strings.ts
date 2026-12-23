@@ -25,7 +25,7 @@ export const runesStrings = {
   offline: 'Could not reach the network. Check the connection.',
   failed: 'The network answered, but not with the runes.',
   malformed: 'The rune sheets came back in a form this app cannot read.',
-  noState: 'This avatar’s runes are not where the game keeps them now. Open the game with it once.',
+  noState: 'The chain holds no rune record for this avatar, so its runes cannot be listed.',
   noSuchAvatar: 'There is no avatar at the address you saved.',
   retry: 'Try again',
   stale: 'The last reading failed, so these figures are from before it.',

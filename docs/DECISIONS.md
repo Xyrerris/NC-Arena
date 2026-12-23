@@ -3295,16 +3295,16 @@ more than a view of Collection, so it is a section: Arena, Collection, Runes, Eq
   `RuneLevelBonusSheet`, about 1 MB) in a library of their own, so Collection and Equip neither wait for them nor fall
   back because of them. Levels: raw state of account `0x…22` under the avatar's address. Stones: balances of the
   **avatar**; crystal and NCG: balances of the **account**.
-- **A reading is complete or a failure.** No rune state on an avatar that exists is its own message (an avatar never
-  opened since the runes moved), never "56 missing". A row or a state in an unknown layout throws.
+- **A reading is complete or a failure.** No rune state on an avatar that exists is its own message, never "56 missing". A row or a state in an unknown layout throws.
 - **Figures are without the bonus,** and the screen says so. The bonus is lib9c's `CalculateRuneLevelBonus` in whole
   numbers. No total CP is shown.
 - **Rename:** only what is seen. The route `/upgrade`, `features/upgrade` and "Plan an upgrade" keep their names.
 - **The section bar's labels stop growing at 1.7×:** with four sections on 360 dp "Collection" broke inside the word.
 
 **Checked (2026-12-23).** Both planets' full sheets parse, with a cost for every level. For the owner's avatar on
-Heimdall: 53 of 56 runes, 75,477 points, +769.441 %. Seen on the throwaway emulator, light and dark, at 1× and at
-360 dp / 200 %.
+Heimdall: 53 of 56 runes, 75,477 points, +769.441 %. Seen on the throwaway emulator: light at 1× and at 360 dp / 200 %
+(Runes, Equip), dark at 1× with the filters open. **Not seen:** the row of a skill rune, any failure state, Arena and
+Collection at 360 dp / 200 %. The later phases: [PLAN-runes.md](PLAN-runes.md).
 
 **Not covered.** `BoostScheduleSheet` (cost discounts, null on chain today) is not read: if it is used, the costs shown
 would be too high. Skills have no name, only chance, cooldown and the sheet's raw value.

@@ -125,7 +125,12 @@ const parseTickers = (csv: string): ReadonlyMap<number, string> => {
   return tickers;
 };
 
-const STAT_COLUMNS = [1, 2, 3].map((n) => [`stat_type_${n}`, `value_${n}`] as const);
+/** The chain's own header spells the third value type without its underscore. */
+const STAT_COLUMNS = [
+  ['stat_type_1', 'value_1', 'value_type_1'],
+  ['stat_type_2', 'value_2', 'value_type_2'],
+  ['stat_type_3', 'value_3', 'value_type3'],
+] as const;
 
 const parseLevels = (csv: string): ReadonlyMap<number, readonly RuneLevel[]> => {
   const byRune = new Map<number, RuneLevel[]>();
@@ -137,9 +142,12 @@ const parseLevels = (csv: string): ReadonlyMap<number, readonly RuneLevel[]> => 
       row.fail(`the levels of rune ${id} are not in order`);
     }
     const stats: RuneStat[] = [];
-    for (const [stat, value] of STAT_COLUMNS) {
+    for (const [stat, value, type] of STAT_COLUMNS) {
       const name = row.text(stat);
-      if (name !== '' && name !== 'NONE') stats.push({ stat: name, value: row.integer(value) });
+      if (name === '' || name === 'NONE') continue;
+      // A percentage shown as an amount would be a wrong figure.
+      if (row.text(type) !== 'Add') row.fail(`${stat} is not an amount`);
+      stats.push({ stat: name, value: row.integer(value) });
     }
     levels.push({
       cp: row.integer('total_cp'),
