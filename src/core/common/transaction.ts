@@ -12,9 +12,9 @@
  * product kind and the legacy flag, the item sub type as a *name*, and the tradable id. Ids that are
  * GUIDs are written the way .NET writes them (`Guid.ToByteArray`): the first three groups
  * little-endian, which is not the order they are printed in. It is the layout NC-Market's
- * `PurchaseAction.cs` builds and checks against lib9c's own `BuyProduct`; this file is checked
- * against that description and against a round trip, not against the chain — a field in the wrong
- * place fails on chain, after a signature and a gas fee.
+ * `PurchaseAction.cs` builds and checks against lib9c's own `BuyProduct`, and the tests rebuild, byte
+ * for byte, a costume and a title purchase the chain executed — a field in the wrong place fails on
+ * chain, after a signature and a gas fee.
  *
  * **The check.** The node returns the transaction unsigned and is trusted with nothing else. What
  * comes back is what the key is about to sign, so nothing is signed until the action, the public
@@ -58,11 +58,24 @@ const MAX_GAS_RAW = 10n ** 13n;
 
 export const BUY_PRODUCT_TYPE_ID = 'buy_product3';
 
-/** The equipment the market sells, by the names lib9c's `ItemSubType` gives them. */
-export const EQUIPMENT_TYPES = ['Weapon', 'Armor', 'Belt', 'Necklace', 'Ring'] as const;
-export type EquipmentType = (typeof EQUIPMENT_TYPES)[number];
+/**
+ * What can be bought, by the names lib9c's `ItemSubType` gives them: everything the market sells as
+ * a `NonFungible` product, one item with an id of its own. Materials are `Fungible` lots and are
+ * not covered: `productEntry` writes `NonFungible`, which would be wrong for them.
+ */
+export const BUYABLE_TYPES = [
+  'Weapon',
+  'Armor',
+  'Belt',
+  'Necklace',
+  'Ring',
+  'Food',
+  'FullCostume',
+  'Title',
+] as const;
+export type BuyableType = (typeof BUYABLE_TYPES)[number];
 
-/** Everything about a listing that the action names. Equipment only: the layout is not verified for the rest. */
+/** Everything about a listing that the action names. */
 export interface PurchaseOffer {
   /** A GUID, as the market service prints it. */
   readonly productId: string;
@@ -71,7 +84,7 @@ export interface PurchaseOffer {
   /** In NCG. Must be an exact multiple of the currency's smallest unit. */
   readonly price: number;
   readonly legacy: boolean;
-  readonly equipmentType: EquipmentType;
+  readonly itemType: BuyableType;
   readonly tradableId: string;
 }
 
@@ -143,11 +156,8 @@ function productEntry(
   if (productId === null || tradableId === null) {
     return fail('BAD_OFFER', 'A product or tradable id is not a GUID.');
   }
-  if (!EQUIPMENT_TYPES.includes(offer.equipmentType)) {
-    return fail(
-      'BAD_OFFER',
-      `"${String(offer.equipmentType)}" is not equipment: only equipment is covered.`,
-    );
+  if (!BUYABLE_TYPES.includes(offer.itemType)) {
+    return fail('BAD_OFFER', `"${String(offer.itemType)}" is not a kind of item that is covered.`);
   }
   const amount = rawAmount(offer.price, decimalPlaces);
   if (amount === null) {
@@ -160,7 +170,7 @@ function productEntry(
     sellerAvatar,
     'NonFungible',
     offer.legacy,
-    offer.equipmentType,
+    offer.itemType,
     tradableId,
   ]);
 }

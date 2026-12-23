@@ -35,7 +35,7 @@ export interface MarketListing {
   /** In NCG, for the whole lot: what a buyer pays. For a single piece it is also the unit price. */
   readonly price: number;
   /**
-   * Units in the lot. Equipment and costumes are sold singly (1); a material or a food is a
+   * Units in the lot. Equipment, costumes, titles and food are sold singly (1); a material is a
    * *lot* of several, bought whole, and a collection asks for a count of them.
    */
   readonly quantity: number;

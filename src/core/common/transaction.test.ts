@@ -49,7 +49,7 @@ const OFFER: PurchaseOffer = {
   sellerAvatarAddress: '0xC6e87ae0fCb89d16C339149Da0044812f6eb0a79',
   price: 142.5,
   legacy: false,
-  equipmentType: 'Weapon',
+  itemType: 'Weapon',
   tradableId: 'ffeeddcc-bbaa-9988-7766-554433221100',
 };
 
@@ -230,9 +230,9 @@ describe('buildBuyProduct', () => {
     ['a price with too many decimals', { offer: { ...OFFER, price: 1.234 } }, 'decimals'],
     ['an action id that is not 16 bytes', { actionId: new Uint8Array(3) }, '16 bytes'],
     [
-      'something that is not equipment',
-      { offer: { ...OFFER, equipmentType: 'Hourglass' as never } },
-      'not equipment',
+      'a material, which is a fungible product with another layout',
+      { offer: { ...OFFER, itemType: 'Hourglass' as never } },
+      'not a kind of item',
     ],
   ])('refuses %s', (_name, change, why) => {
     const result = buildBuyProduct({
@@ -246,6 +246,88 @@ describe('buildBuyProduct', () => {
 
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.message).toContain(why);
+  });
+});
+
+describe('purchases the chain executed', () => {
+  // The raw actions of real transactions with status SUCCESS, read from a node on 2026-12-23.
+  const EXECUTED: readonly {
+    raw: string;
+    buyerAvatar: string;
+    actionId: string;
+    offer: PurchaseOffer;
+  }[] = [
+    {
+      // Heimdall transaction 7ca893c4463870fa652c6d5277d5b9a61f593aad1585b281bdb1899a30c5ef9d.
+      raw:
+        '6475373a747970655f69647531323a6275795f70726f647563743375363a76616c7565736475313a' +
+        '6132303a9d879d25cb96792dc59961417def0657f206821c75323a696431363ae1c0a09da2e56e4d' +
+        '9e6f5623720feeca75313a706c6c31363a943e10487b82f54ca28d978bdf2760ce6c647531333a64' +
+        '6563696d616c506c61636573313a0275373a6d696e746572736e75363a7469636b657275333a4e43' +
+        '476569323030656532303aa3ec27fb8cf1e1278cecfb0fa0066dacafb2f0b032303a36d80eaa6362' +
+        'f8480a9507c561fa1ec7b3b5cea17531313a4e6f6e46756e6769626c65667531313a46756c6c436f' +
+        '7374756d6531363a7dbdfc0538f29c44af10d5854a77ecbc65656565',
+      buyerAvatar: '9d879d25cb96792dc59961417def0657f206821c',
+      actionId: 'e1c0a09da2e56e4d9e6f5623720feeca',
+      offer: {
+        productId: '48103e94-827b-4cf5-a28d-978bdf2760ce',
+        sellerAgentAddress: 'a3ec27fb8cf1e1278cecfb0fa0066dacafb2f0b0',
+        sellerAvatarAddress: '36d80eaa6362f8480a9507c561fa1ec7b3b5cea1',
+        price: 2,
+        legacy: false,
+        itemType: 'FullCostume',
+        tradableId: '05fcbd7d-f238-449c-af10-d5854a77ecbc',
+      },
+    },
+    {
+      // Heimdall transaction 6282f0de9236a1cfd6e7bc9f4408fdb0b271358225969b2e9d2b2d64fb783044.
+      raw:
+        '6475373a747970655f69647531323a6275795f70726f647563743375363a76616c7565736475313a' +
+        '6132303a5198e8383bf0d877ae754150feacb19f2b17603175323a696431363afc892b6faf9ba844' +
+        'be538af8d4e923da75313a706c6c31363a3ede6090fd813f43aaef666f411996c06c647531333a64' +
+        '6563696d616c506c61636573313a0275373a6d696e746572736e75363a7469636b657275333a4e43' +
+        '47656932313030656532303a5f1b44cbd1153e23101126def96c68f62c86397432303ae4f384d2d0' +
+        '0fcf2a9065725756b5087ccdaa95427531313a4e6f6e46756e6769626c656675353a5469746c6531' +
+        '363a8f12ffe469629a449626f9bd0da1fce465656565',
+      buyerAvatar: '5198e8383bf0d877ae754150feacb19f2b176031',
+      actionId: 'fc892b6faf9ba844be538af8d4e923da',
+      offer: {
+        productId: '9060de3e-81fd-433f-aaef-666f411996c0',
+        sellerAgentAddress: '5f1b44cbd1153e23101126def96c68f62c863974',
+        sellerAvatarAddress: 'e4f384d2d00fcf2a9065725756b5087ccdaa9542',
+        price: 21,
+        legacy: false,
+        itemType: 'Title',
+        tradableId: 'e4ff128f-6269-449a-9626-f9bd0da1fce4',
+      },
+    },
+  ];
+
+  it.each(EXECUTED)('rebuilds a $offer.itemType purchase byte for byte', (executed) => {
+    const built = buildBuyProduct({
+      buyerAvatar: executed.buyerAvatar,
+      offer: executed.offer,
+      currency: NCG,
+      decimalPlaces: 2,
+      actionId: hexToBytes(executed.actionId),
+    });
+
+    expect(built.ok && plainValueHex(built.value)).toBe(executed.raw);
+  });
+
+  it('writes a food as the same non-fungible product, under its own name', () => {
+    const built = buildBuyProduct({
+      buyerAvatar: BUYER,
+      offer: { ...OFFER, itemType: 'Food' },
+      currency: NCG,
+      decimalPlaces: 2,
+      actionId: ACTION_ID,
+    });
+    if (!built.ok) throw new Error(built.error.message);
+    const [product] = dictGet(dictGet(built.value, 'values'), 'p') as BencodexValue[][];
+
+    expect(product?.[4]).toBe('NonFungible');
+    expect(product?.[6]).toBe('Food');
   });
 });
 

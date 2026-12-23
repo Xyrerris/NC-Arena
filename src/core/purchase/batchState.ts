@@ -22,7 +22,7 @@ import { purchaseStrings as words } from './strings';
 export interface BatchPlan {
   /** Every listing to buy, in the order of the offers and of the lots within each. */
   readonly items: readonly BatchItem[];
-  /** Selected offers left out because a purchase cannot do them yet (not single equipment). */
+  /** Selected offers left out because a purchase cannot do them yet (materials, sold in lots). */
   readonly excluded: number;
   /** What the items cost together, in NCG. */
   readonly total: number;

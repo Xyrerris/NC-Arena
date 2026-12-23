@@ -2850,7 +2850,7 @@ which opens a sheet that lists exactly what will be bought and runs it. The deci
   purchase (`pref.purchaseBatchLimit`, set on the You tab). `checkBatch` refuses before anything is written
   if there is no ceiling, the total is above it, the balance is unknown or below the total, an offer is
   twice in it, or a piece is not single equipment.
-- **Only single equipment, for now.** `toPurchaseOffer` covers the five equipment sub types with quantity 1.
+- **Only single equipment, for now.** _(Superseded by ADR-0053: food, costumes and titles too.)_ `toPurchaseOffer` covers the five equipment sub types with quantity 1.
   Costumes, materials and food are lots/fungibles whose `buy_product3` layout has never been checked against
   the chain, and the real purchase made on 2026-10-20 was a piece of equipment. Offers that are not single
   equipment are left out of the batch, whole, and the sheet says how many.
@@ -3254,3 +3254,28 @@ other. A full bag is about 2 MB of hex per read, against 0.55 MB before.
 
 **Not used.** Mimir's `inventory` has `exp` as `Long`, but for a test avatar it held 255 pieces against the
 node's 7571.
+
+## ADR-0053 — Food, costumes and titles can be bought
+
+**Status.** Accepted (2026-12-23). Amends ADR-0044 ("Only single equipment, for now").
+
+**Context.** The app listed food, costumes and titles but refused to buy them: `toPurchaseOffer` allowed only
+the five equipment sub types, because the layout had never been checked for the rest and they were believed
+to be lots. They are not.
+
+**Evidence (2026-12-23).**
+
+- lib9c's `BuyProduct` treats a `Costume` (titles included) and an `ItemUsable` (equipment and food) as one
+  item each; only the sub type's name changes in the action.
+- **Costumes and titles:** other players' purchases with status `SUCCESS` on Heimdall and Odin are written
+  exactly so (`NonFungible`, not legacy, `FullCostume` / `Title`). Two of them are rebuilt byte for byte in
+  `transaction.test.ts` (`7ca893c4…`, `6282f0de…`).
+- **Food:** no purchase was found in the blocks scanned, so there is no accepted transaction to compare with.
+  It rests on lib9c's source, on the product state on chain (40 of 40 on each planet are `NonFungible` with the
+  market's `tradableId`), and on all 18,241 food listings on Heimdall having quantity 1.
+
+**Decision.** `BUYABLE_TYPES` adds `Food` (0), `FullCostume` (1) and `Title` (18), for single purchases and
+batches. The list stays explicit and the quantity must still be 1. The refusal is now `NOT_BUYABLE`.
+
+**Not covered.** Materials (11, 15, 16) are `Fungible` lots and stay refused. No food, costume or title has been
+bought through the app yet: the first real one of each is the owner's, and food should be a cheap one.

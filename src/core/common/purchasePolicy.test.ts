@@ -78,14 +78,14 @@ describe('checkPurchase', () => {
     ['the price moved', { fresh: listing({ price: 700, unitPrice: 700 }) }, 'PRICE_MOVED'],
     ['the lot changed size', { fresh: listing({ quantity: 2 }) }, 'PRICE_MOVED'],
     [
-      'it is a costume',
-      { shown: listing({ itemSubType: 1 }), fresh: listing({ itemSubType: 1 }) },
-      'NOT_EQUIPMENT',
+      'it is a material',
+      { shown: listing({ itemSubType: 11 }), fresh: listing({ itemSubType: 11 }) },
+      'NOT_BUYABLE',
     ],
     [
       'it is a lot',
       { shown: listing({ quantity: 3 }), fresh: listing({ quantity: 3 }) },
-      'NOT_EQUIPMENT',
+      'NOT_BUYABLE',
     ],
     ['the offer was already bought', { log: [record()] }, 'ALREADY'],
     [
@@ -162,24 +162,28 @@ describe('the mode', () => {
 });
 
 describe('toPurchaseOffer', () => {
-  it('names what the action needs of a single piece of equipment', () => {
+  it('names what the action needs of a single item', () => {
     expect(toPurchaseOffer(listing({ itemSubType: 9 }))).toEqual({
       productId: '00112233-4455-6677-8899-aabbccddeeff',
       sellerAgentAddress: '0aa07AbEb5791302C14F9B1F633af96A4c05C7cB',
       sellerAvatarAddress: 'C6e87ae0fCb89d16C339149Da0044812f6eb0a79',
       price: 701,
       legacy: false,
-      equipmentType: 'Necklace',
+      itemType: 'Necklace',
       tradableId: 'ffeeddcc-bbaa-9988-7766-554433221100',
     });
   });
 
-  it('maps each equipment route to its name, and refuses everything else', () => {
+  it('maps each route that can be bought to its name, and refuses materials and lots', () => {
     expect(
-      [6, 7, 8, 9, 10].map((sub) => toPurchaseOffer(listing({ itemSubType: sub }))?.equipmentType),
-    ).toEqual(['Weapon', 'Armor', 'Belt', 'Necklace', 'Ring']);
-    expect(toPurchaseOffer(listing({ itemSubType: 1 }))).toBeNull();
-    expect(toPurchaseOffer(listing({ itemSubType: 11 }))).toBeNull();
+      [0, 1, 6, 7, 8, 9, 10, 18].map(
+        (sub) => toPurchaseOffer(listing({ itemSubType: sub }))?.itemType,
+      ),
+    ).toEqual(['Food', 'FullCostume', 'Weapon', 'Armor', 'Belt', 'Necklace', 'Ring', 'Title']);
+    for (const sub of [2, 11, 12, 15, 16, 19, 20, 21]) {
+      expect(toPurchaseOffer(listing({ itemSubType: sub }))).toBeNull();
+    }
     expect(toPurchaseOffer(listing({ quantity: 2 }))).toBeNull();
+    expect(toPurchaseOffer(listing({ itemSubType: 0, quantity: 2 }))).toBeNull();
   });
 });

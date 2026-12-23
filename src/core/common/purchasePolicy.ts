@@ -31,12 +31,7 @@
 
 import type { MarketListing } from './marketSource';
 import type { PurchaseRecord } from './purchaseLog';
-import {
-  EQUIPMENT_TYPES,
-  addressBytes,
-  type EquipmentType,
-  type PurchaseOffer,
-} from './transaction';
+import { addressBytes, type BuyableType, type PurchaseOffer } from './transaction';
 
 export type PurchaseMode = 'dry-run' | 'live';
 
@@ -56,13 +51,19 @@ export const resolveMode = (
   liveBuilt: boolean = LIVE_SENDING_BUILT,
 ): PurchaseMode => (stored === 'live' && liveBuilt ? 'live' : DEFAULT_PURCHASE_MODE);
 
-/** lib9c's `ItemSubType` numbers of the equipment the market sells, as the service's route spells them. */
-const EQUIPMENT_BY_SUB_TYPE: Readonly<Record<number, EquipmentType>> = {
+/**
+ * lib9c's `ItemSubType` numbers of what can be bought, as the service's route spells them. Named one
+ * by one: materials (11, 15, 16...) are `Fungible` products, another layout, and stay out.
+ */
+const BUYABLE_BY_SUB_TYPE: Readonly<Record<number, BuyableType>> = {
+  0: 'Food',
+  1: 'FullCostume',
   6: 'Weapon',
   7: 'Armor',
   8: 'Belt',
   9: 'Necklace',
   10: 'Ring',
+  18: 'Title',
 };
 
 /**
@@ -78,10 +79,10 @@ export const limitRefusal = (price: number, limitNcg: number | null) => {
     : null;
 };
 
-/** What the purchase action names of a listing, or null when it is not equipment this layout covers. */
+/** What the purchase action names of a listing, or null when it is not something this layout covers. */
 export function toPurchaseOffer(listing: MarketListing): PurchaseOffer | null {
-  const equipmentType = EQUIPMENT_BY_SUB_TYPE[listing.itemSubType];
-  if (equipmentType === undefined || !EQUIPMENT_TYPES.includes(equipmentType)) return null;
+  const itemType = BUYABLE_BY_SUB_TYPE[listing.itemSubType];
+  if (itemType === undefined) return null;
   if (listing.quantity !== 1) return null;
   return {
     productId: listing.productId,
@@ -89,13 +90,13 @@ export function toPurchaseOffer(listing: MarketListing): PurchaseOffer | null {
     sellerAvatarAddress: listing.sellerAvatarAddress,
     price: listing.price,
     legacy: listing.legacy,
-    equipmentType,
+    itemType,
     tradableId: listing.tradableId,
   };
 }
 
 export type RefusalCode =
-  | 'NOT_EQUIPMENT'
+  | 'NOT_BUYABLE'
   | 'GONE'
   | 'PRICE_MOVED'
   | 'ALREADY'
@@ -161,7 +162,7 @@ export function checkPurchase(input: PolicyInput): Refusal | null {
     );
   }
   if (toPurchaseOffer(fresh) === null) {
-    return refuse('NOT_EQUIPMENT', 'Only single pieces of equipment can be bought so far.');
+    return refuse('NOT_BUYABLE', 'Materials and lots of several units cannot be bought so far.');
   }
   if (
     input.log.some(

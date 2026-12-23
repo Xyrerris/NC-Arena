@@ -11,13 +11,13 @@ import { planOf, type BatchPlan } from '@/core/purchase';
 
 import { pieceAsListed, type MarketPiece } from './marketUiState';
 
-/** An offer the batch can take: every one of its lots is a single piece of equipment. */
+/** An offer the batch can take: every one of its lots is something a purchase can do. */
 export const canBatch = (offer: Offer): boolean =>
   offer.picks.every((listing) => toPurchaseOffer(listing) !== null);
 
 /**
- * The batch a selection makes. An offer is bought whole or not at all: if any of its lots is not a
- * single piece of equipment the offer is left out, since buying part of a count would leave the
+ * The batch a selection makes. An offer is bought whole or not at all: if any of its lots
+ * cannot be bought (a material) the offer is left out, since buying part of a count would leave the
  * collection no nearer.
  */
 export const batchPlan = (

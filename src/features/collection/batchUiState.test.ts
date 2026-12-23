@@ -73,14 +73,28 @@ describe('batchPlan', () => {
     expect(batchLines(plan)[0]?.facts).toContain('seller 0x');
   });
 
-  it('leaves out an offer that is not single equipment, whole, and counts it', () => {
+  it('takes food, costumes and titles as it takes equipment', () => {
+    const plan = batchPlan([
+      {
+        offer: offer([listing('f1', { itemSubType: 0 }), listing('f2', { itemSubType: 0 })]),
+        piece: piece('Steak'),
+      },
+      { offer: offer([listing('c', { itemSubType: 1 })]), piece: piece('Black Dress') },
+      { offer: offer([listing('t', { itemSubType: 18 })]), piece: piece('Newbie') },
+    ]);
+
+    expect(plan.items.map((i) => i.key)).toEqual(['f1', 'f2', 'c', 't']);
+    expect(plan.excluded).toBe(0);
+  });
+
+  it('leaves out an offer that cannot be bought, whole, and counts it', () => {
     const plan = batchPlan([
       { offer: offer([listing('a')]), piece: piece('Long Sword +0') },
       {
         offer: offer([listing('m', { itemSubType: 11, quantity: 5, unitPrice: 1, price: 5 })], 5),
         piece: piece('Mithril Dust'),
       },
-      // One lot of equipment and one that is not: the offer is bought whole or not at all.
+      // One lot that can be bought and one that cannot: the offer is bought whole or not at all.
       {
         offer: offer([listing('x'), listing('y', { quantity: 2 })]),
         piece: piece('Mixed'),

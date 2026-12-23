@@ -75,7 +75,7 @@ export const toMaterialRow = (scored: ScoredMaterial, catalog: EquipmentCatalog)
 };
 
 /**
- * The batch a selection makes. A listing the purchase cannot do (not a single piece of equipment) is
+ * The batch a selection makes. A listing the purchase cannot do (a lot of several units) is
  * left out and counted, as the collection's offers are.
  */
 export const upgradePlan = (

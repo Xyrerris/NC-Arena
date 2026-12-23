@@ -223,9 +223,12 @@ describe('checkBatch', () => {
     expect(checkBatch({ items: [item(1), item(2)], ...ok, balanceNcg: 19 })?.code).toBe('SHORT');
   });
 
-  it('refuses the same offer twice, and anything that is not a single piece of equipment', () => {
+  it('refuses the same offer twice, and anything that cannot be bought', () => {
     expect(checkBatch({ items: [item(1), item(1)], ...ok })?.code).toBe('DUPLICATE');
     expect(checkBatch({ items: [item(1, { itemSubType: 11 })], ...ok })?.code).toBe('NOT_BUYABLE');
+    for (const itemSubType of [0, 1, 18]) {
+      expect(checkBatch({ items: [item(1, { itemSubType })], ...ok })).toBeNull();
+    }
     expect(checkBatch({ items: [item(1, { quantity: 5 })], ...ok })?.code).toBe('NOT_BUYABLE');
   });
 });

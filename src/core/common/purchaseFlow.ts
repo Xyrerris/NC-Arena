@@ -123,7 +123,7 @@ export async function runPurchase(request: PurchaseRequest): Promise<PurchaseOut
   const refusal = checkPurchase({ ...request, log: stored.records });
   if (refusal !== null) return { kind: 'refused', refusal };
 
-  // `checkPurchase` has refused a missing offer and anything that is not single equipment.
+  // `checkPurchase` has refused a missing offer and anything that cannot be bought.
   const fresh = request.fresh as MarketListing;
   const offer = toPurchaseOffer(fresh) as PurchaseOffer;
 
@@ -305,7 +305,7 @@ export async function runBulkPurchase(request: BulkPurchaseRequest): Promise<Bul
           });
     refusals.push(refusal);
     if (refusal !== null) continue;
-    // `checkPurchase` has refused a missing offer and anything that is not single equipment.
+    // `checkPurchase` has refused a missing offer and anything that cannot be bought.
     const fresh = entry.fresh as MarketListing;
     accepted.push(index);
     offers.push(toPurchaseOffer(fresh) as PurchaseOffer);

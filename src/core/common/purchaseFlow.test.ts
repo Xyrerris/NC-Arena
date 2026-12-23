@@ -205,6 +205,27 @@ const status = (
 ): Result<TransactionResult, TransactionSourceError> =>
   ok({ status: value, blockIndex, exceptions });
 
+describe('runPurchase, for what is not equipment', () => {
+  it.each([
+    ['food', 0, 'Food'],
+    ['a costume', 1, 'FullCostume'],
+    ['a title', 18, 'Title'],
+  ])('signs and stages %s, named as lib9c names it', async (_what, itemSubType, name) => {
+    const s = setup();
+    const sender = fakeSender(s.events);
+    const offer = listing({ itemSubType, hasSkill: false });
+
+    const outcome = await runPurchase(
+      s.request({ mode: 'live', sender, shown: offer, fresh: offer }),
+    );
+
+    expect(outcome.kind).toBe('sent');
+    expect(sender.stagedBytes).toHaveLength(1);
+    const staged = new TextDecoder('latin1').decode(sender.stagedBytes[0]);
+    expect(staged).toContain(`NonFungiblefu${name.length}:${name}16:`);
+  });
+});
+
 describe('runBulkPurchase', () => {
   const second = listing({
     productId: '00112233-4455-6677-8899-aabbccddee02',

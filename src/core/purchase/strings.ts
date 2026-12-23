@@ -28,8 +28,8 @@ export const purchaseStrings = {
       ? 'No batch limit is set, so no selection can be bought. Set one on the You screen.'
       : `Batch limit: ${limit} NCG`,
   batchExcluded: (count: number) =>
-    `${count} selected ${count === 1 ? 'offer' : 'offers'} left out: only single pieces of ` +
-    'equipment can be bought from here so far.',
+    `${count} selected ${count === 1 ? 'offer' : 'offers'} left out: materials and lots of ` +
+    'several units cannot be bought from here so far.',
   batchNothing: 'Nothing in the selection can be bought from here yet.',
   batchOrder:
     'Bought in groups of up to 10, in this order. Each piece is checked again, and each group is one ' +

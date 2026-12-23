@@ -7,6 +7,9 @@ itself is in [HANDOFF-collection.md](HANDOFF-collection.md); read that first if 
 
 ## Status 2026-10-20 — read this first
 
+- **Food, costumes and titles can be bought, 2026-12-23 (ADR-0053).** Single purchases and batches. Costumes and
+  titles are checked against real transactions; food against lib9c and the product state only. None has been
+  bought through the app yet. Materials are still refused. Where this file says "equipment only", read this.
 - **A real purchase has been made.** The owner bought one piece through the app with the send switched on:
   the item arrived and the NCG deducted was exactly the price shown. So the chain **does** accept this
   signature (DER, low-S) and this `buy_product3` layout, and the "first real send" caveats below are settled.

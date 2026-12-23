@@ -70,8 +70,7 @@ export function checkBatch(input: BatchCheckInput): BatchRefusal | null {
   if (items.some((item) => toPurchaseOffer(item.shown) === null)) {
     return {
       code: 'NOT_BUYABLE',
-      message:
-        'Only single pieces of equipment can be bought so far; the batch holds something else.',
+      message: 'Materials and lots of several units cannot be bought so far; the batch holds some.',
     };
   }
   if (new Set(items.map((item) => item.shown.productId)).size !== items.length) {
@@ -119,7 +118,7 @@ const SKIPPABLE: ReadonlySet<RefusalCode> = new Set([
   'ALREADY',
   'SELF',
   'OVER_LIMIT',
-  'NOT_EQUIPMENT',
+  'NOT_BUYABLE',
 ]);
 
 /** Whether the batch goes on after this outcome. Everything not named here ends it. */

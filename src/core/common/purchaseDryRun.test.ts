@@ -43,7 +43,7 @@ const OFFER: PurchaseOffer = {
   sellerAvatarAddress: 'C6e87ae0fCb89d16C339149Da0044812f6eb0a79',
   price: 701,
   legacy: false,
-  equipmentType: 'Weapon',
+  itemType: 'Weapon',
   tradableId: 'ffeeddcc-bbaa-9988-7766-554433221100',
 };
 
