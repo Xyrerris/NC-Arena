@@ -18,6 +18,8 @@ import type {
   AvatarSource,
   BalanceSource,
   InventorySource,
+  RuneSheets,
+  RuneSource,
   TransactionSender,
   TransactionSource,
 } from '../common';
@@ -58,6 +60,10 @@ export interface ArenaData {
    * it already has. Optional like the rest: without it the screen shows no ownership at all.
    */
   inventory?: InventorySource;
+  /** The rune sheets, apart from `sheets` because only the Runes section reads them (ADR-0054). */
+  runeSheets?: SheetLibrary<RuneSheets>;
+  /** The viewer's rune levels, stones, crystal and NCG. Optional like the rest. */
+  runes?: RuneSource;
   /**
    * How much NCG an account holds, for the purchase card (ADR-0044, step A). Optional like the
    * rest; without it the card says the balance could not be read instead of guessing one.

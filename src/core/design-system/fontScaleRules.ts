@@ -16,6 +16,12 @@ export const stacksAt = (fontScale: number, windowWidth: number): boolean =>
 /** A sheet is not a screen: its title stops growing here (CHECKPOINT_7, Q3). */
 export const SHEET_TITLE_MAX_SCALE = 1.3;
 
+/**
+ * A section bar's label stops growing here: with four sections on a 360 dp screen each has 90 dp, and
+ * at 200 % "Collection" broke inside the word.
+ */
+export const TAB_LABEL_MAX_SCALE = 1.7;
+
 /** The rank column is about three digits of the live text size; React Native has no `em`. */
 export const RANK_COLUMN_EMS = 2.1;
 

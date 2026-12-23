@@ -90,7 +90,7 @@ purpose); R5 is closed as the cost of decision 6. Fable 5.2 reviewed on 2026-12-
    and rank numerals; mono numerals; hairline lists instead of cards; one filled action per screen; quiet underlined
    tabs; **fixed app bar**. Dark **and** light themes.
 2. **Fonts: the bundled trio** (Barlow, Cinzel, JetBrains Mono). `react-native-svg` for icons (ADR-0003).
-3. **Bottom bar: Option 1** (three sections, docked, hidden on pushed screens and while the keyboard is open).
+3. **Bottom bar: Option 1** (three sections, four since ADR-0054: Arena, Collection, Runes, Equip; docked, hidden on pushed screens and while the keyboard is open).
 4. **AA contrast stays the floor.**
 5. **Flow changes need the owner's approval each time** (filters in a sheet, prose into info sheets, "Read again" in a
    toolbar, sticky Save, …). The approved ones: the tappable viewer card, helper text only on focus, the pinned Save,

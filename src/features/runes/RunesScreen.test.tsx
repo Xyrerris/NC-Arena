@@ -1,0 +1,161 @@
+/**
+ * The Runes screen from the outside: no avatar, a reading, a failure that says which one it is, and
+ * a refresh that fails over figures that stay.
+ */
+
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { err, ok, type AvatarRunes, type RuneSheets } from '@/core/common';
+import { ArenaDataProvider, createSheetLibrary, type RosterRepository } from '@/core/data';
+import { createStubLiveData, createTestDatabase, createTestRepository } from '@/core/testing';
+import type { TestDatabase } from '@/core/testing';
+import { RUNE_SHEETS } from '@/core/testing/runeFixtures';
+
+import { RunesScreen } from './RunesScreen';
+import { runesStrings as words } from './strings';
+
+const METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 24, left: 0, right: 0, bottom: 16 },
+};
+const AVATAR = {
+  planet: 'heimdall',
+  address: '0x1023d8f22c6f5a8701e56a95e18fb2dbe436b41f',
+} as const;
+const HELD: AvatarRunes = {
+  levels: new Map([[10001, 1]]),
+  stones: new Map([
+    ['RUNESTONE_FENRIR1', 60],
+    ['RUNESTONE_MJOLNIR', 0],
+    ['RUNESTONE_CRI', 0],
+  ]),
+  crystal: 3000,
+  ncg: 12.7,
+};
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
+describe('RunesScreen', () => {
+  let handle: TestDatabase;
+  let repository: RosterRepository;
+  let readRunes: jest.Mock;
+  let sheets: RuneSheets;
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    mockPush.mockClear();
+    handle = createTestDatabase();
+    repository = createTestRepository(handle.db).repository;
+    jest.spyOn(repository, 'getViewerAvatar').mockReturnValue(AVATAR);
+    readRunes = jest.fn(() => Promise.resolve(ok(HELD)));
+    sheets = { ...RUNE_SHEETS };
+  });
+  afterEach(async () => {
+    await cleanup();
+    handle.close();
+  });
+
+  const mount = async (): Promise<void> => {
+    const runeSheets = createSheetLibrary<RuneSheets>({
+      source: { name: 'test', read: () => Promise.resolve(ok(sheets)) },
+    });
+    await render(
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ArenaDataProvider
+          value={{
+            repository,
+            useLiveData: createStubLiveData(),
+            runeSheets,
+            runes: { name: 'test', readRunes },
+          }}
+        >
+          <RunesScreen />
+        </ArenaDataProvider>
+      </SafeAreaProvider>,
+    );
+    await act(async () => {});
+  };
+  const press = async (testID: string): Promise<void> => {
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(testID));
+    });
+  };
+  const text = (testID: string): unknown => screen.getByTestId(testID).props.children;
+
+  it('asks for the avatar when there is none, and reads nothing', async () => {
+    jest.spyOn(repository, 'getViewerAvatar').mockReturnValue(null);
+    await mount();
+    await press('runes-open-viewer');
+
+    expect(mockPush).toHaveBeenCalledWith('/you/avatar');
+    expect(readRunes).not.toHaveBeenCalled();
+  });
+
+  it('shows what is owned, held and ready', async () => {
+    await mount();
+
+    expect(readRunes).toHaveBeenCalledWith(AVATAR, [
+      'RUNESTONE_FENRIR1',
+      'RUNESTONE_MJOLNIR',
+      'RUNESTONE_CRI',
+    ]);
+    expect(text('runes-owned')).toBe('1 of 3 runes');
+    expect(text('runes-balance')).toBe('You hold 3.000 crystal and 12 NCG');
+    expect(text('runes-ready')).toBe(words.ready(1));
+    expect(screen.getByTestId('runes-row-10001').props.accessibilityLabel).toContain(words.isReady);
+  });
+
+  it('narrows the list, and resets', async () => {
+    await mount();
+    await press('runes-filters-toggle');
+    await press('runes-status-MISSING');
+    expect(screen.queryByTestId('runes-row-10001')).toBeNull();
+    await press('runes-stat-HP');
+    expect(screen.getByTestId('runes-empty')).toBeTruthy();
+
+    await press('runes-filters-reset');
+    expect(screen.getByTestId('runes-row-10001')).toBeTruthy();
+    expect(text('runes-filters-summary')).toBe(words.filtersNone);
+  });
+
+  it.each([
+    ['OFFLINE', words.offline],
+    ['NO_STATE', words.noState],
+  ])('says why a reading failed (%s), and tries again', async (reason, message) => {
+    readRunes.mockResolvedValueOnce(err({ reason, message: 'x' }));
+    await mount();
+    expect(screen.getByText(message)).toBeTruthy();
+
+    await press('runes-retry');
+    expect(text('runes-owned')).toBe('1 of 3 runes');
+  });
+
+  it('does not show an address with no avatar as an empty set of runes', async () => {
+    readRunes.mockResolvedValueOnce(ok(null));
+    await mount();
+    expect(screen.getByText(words.noSuchAvatar)).toBeTruthy();
+    expect(screen.queryByTestId('runes-list')).toBeNull();
+  });
+
+  it('says when the sheets cannot be read', async () => {
+    sheets = { ...RUNE_SHEETS, costCsv: 'id' };
+    await mount();
+    expect(screen.getByText(words.malformed)).toBeTruthy();
+  });
+
+  it('keeps the figures when a refresh fails, and says so', async () => {
+    await mount();
+    readRunes.mockResolvedValueOnce(err({ reason: 'OFFLINE', message: 'x' }));
+    await act(async () => {
+      const list = screen.getByTestId('runes-list').props as {
+        refreshControl: { props: { onRefresh: () => void } };
+      };
+      list.refreshControl.props.onRefresh();
+    });
+
+    expect(text('runes-refresh-error')).toBe(`${words.offline} ${words.stale}`);
+    expect(text('runes-owned')).toBe('1 of 3 runes');
+  });
+});

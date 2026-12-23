@@ -13,12 +13,16 @@
 import type { GameSheets, Result, SheetError, SheetSource } from '../common';
 import type { Planet } from '../model';
 
-export interface SheetLibrary {
-  load(planet: Planet): Promise<Result<GameSheets, SheetError>>;
+export interface SheetLibrary<TSheets = GameSheets> {
+  load(planet: Planet): Promise<Result<TSheets, SheetError>>;
 }
 
-export function createSheetLibrary({ source }: { source: SheetSource }): SheetLibrary {
-  const reads = new Map<Planet, Promise<Result<GameSheets, SheetError>>>();
+export function createSheetLibrary<TSheets = GameSheets>({
+  source,
+}: {
+  source: SheetSource<TSheets>;
+}): SheetLibrary<TSheets> {
+  const reads = new Map<Planet, Promise<Result<TSheets, SheetError>>>();
 
   return {
     load(planet) {

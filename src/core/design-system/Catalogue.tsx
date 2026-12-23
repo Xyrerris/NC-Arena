@@ -118,7 +118,7 @@ function RedesignSamples() {
   const { color: themed } = useTheme();
   const [overlay, setOverlay] = useState<'sheet' | 'pinned' | 'dialog' | null>(null);
   const [toast, setToast] = useState(false);
-  const [section, setSection] = useState<'arena' | 'collection' | 'upgrade'>('arena');
+  const [section, setSection] = useState<'arena' | 'collection' | 'runes' | 'upgrade'>('arena');
   const close = () => setOverlay(null);
   const noop = () => undefined;
 
@@ -178,7 +178,8 @@ function RedesignSamples() {
           items={[
             { key: 'arena', label: 'Arena', icon: 'trophy' },
             { key: 'collection', label: 'Collection', icon: 'grid' },
-            { key: 'upgrade', label: 'Upgrade', icon: 'up' },
+            { key: 'runes', label: 'Runes', icon: 'rune' },
+            { key: 'upgrade', label: 'Equip', icon: 'up' },
           ]}
           selected={section}
           onSelect={setSection}

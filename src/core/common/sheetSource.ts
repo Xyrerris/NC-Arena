@@ -46,8 +46,8 @@ export interface SheetError {
   readonly message: string;
 }
 
-export interface SheetSource {
+export interface SheetSource<TSheets = GameSheets> {
   readonly name: string;
   /** `planet` picks the chain whose item sheet is read; the collection sheet is the game's own. */
-  read(planet: Planet): Promise<Result<GameSheets, SheetError>>;
+  read(planet: Planet): Promise<Result<TSheets, SheetError>>;
 }

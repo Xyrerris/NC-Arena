@@ -1,5 +1,5 @@
 /**
- * The section bar: Arena, Collection, Upgrade. May not import core/db or core/network, nor
+ * The section bar: Arena, Collection, Runes, Equip. May not import core/db or core/network, nor
  * another feature.
  */
 

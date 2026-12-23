@@ -19,6 +19,8 @@ import {
   marketLibrary,
   purchaseStore,
   refreshEndpoints,
+  runeSheetLibrary,
+  runeSource,
   sheetLibrary,
   transactionSender,
   transactionSource,
@@ -71,6 +73,8 @@ const ARENA_DATA: ArenaData = {
   sheets: sheetLibrary,
   market: marketLibrary,
   inventory: inventorySource,
+  runeSheets: runeSheetLibrary,
+  runes: runeSource,
   balance: balanceSource,
   keystore: keystoreStore,
   purchases: purchaseStore,
@@ -182,6 +186,7 @@ function ArenaStack() {
       {/* The sections swap with no transition, so the bar under them stays still. */}
       <Stack.Screen name="index" options={SECTION_OPTIONS} />
       <Stack.Screen name="collection" options={SECTION_OPTIONS} />
+      <Stack.Screen name="runes" options={SECTION_OPTIONS} />
       <Stack.Screen name="upgrade" options={SECTION_OPTIONS} />
     </Stack>
   );

@@ -8,6 +8,7 @@ import { useContext } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { TAB_LABEL_MAX_SCALE } from './fontScaleRules';
 import { Icon } from './Icon';
 import type { IconName } from './icons';
 import { ThemedText } from './ThemedText';
@@ -74,7 +75,12 @@ export function BottomBar<TKey extends string>({
             <View style={[styles.pill, on && { backgroundColor: color.accentWash }]}>
               <Icon name={item.icon} tone={on ? 'accent' : 'muted'} />
             </View>
-            <ThemedText variant="labelSmall" tone={on ? 'primary' : 'muted'} align="center">
+            <ThemedText
+              variant="labelSmall"
+              tone={on ? 'primary' : 'muted'}
+              align="center"
+              maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}
+            >
               {item.label}
             </ThemedText>
           </Pressable>

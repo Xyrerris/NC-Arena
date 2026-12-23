@@ -1,7 +1,7 @@
-/** The words of the Upgrade section (the upgrade plan, phase 3). */
+/** The words of the Upgrade section (the upgrade plan, phase 3), called "Equip" on screen. */
 
 export const upgradeStrings = {
-  title: 'Upgrade',
+  title: 'Equip',
   youA11y: 'You',
   intro:
     'Equipment bought as material for raising another piece, ranked by NCG per billion experience ' +

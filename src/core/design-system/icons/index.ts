@@ -14,8 +14,9 @@ import { MinusGlyph } from './minus';
 import { EditGlyph } from './edit';
 import { ImageGlyph } from './image';
 import { InfoGlyph } from './info';
+import { RuneGlyph } from './rune';
 
-/** Every glyph of the approved mockup (24 px box, stroked, never filled). */
+/** Every glyph of the approved mockup, and `rune` (24 px box, stroked, never filled). */
 export const glyphs = {
   plus: PlusGlyph,
   refresh: RefreshGlyph,
@@ -33,6 +34,7 @@ export const glyphs = {
   edit: EditGlyph,
   image: ImageGlyph,
   info: InfoGlyph,
+  rune: RuneGlyph,
 } as const;
 
 export type IconName = keyof typeof glyphs;

@@ -51,10 +51,24 @@ describe('SectionTabs', () => {
     expect(mockReplace).toHaveBeenCalledWith('/');
   });
 
+  it('goes to the runes, between the collection and the equipment', async () => {
+    await render(<SectionTabs current="collection" />);
+
+    await press('Runes');
+
+    expect(mockReplace).toHaveBeenCalledWith('/runes');
+    expect(screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel)).toEqual([
+      'Arena',
+      'Collection',
+      'Runes',
+      'Equip',
+    ]);
+  });
+
   it('goes to the upgrade section by replacing the route', async () => {
     await render(<SectionTabs current="collection" />);
 
-    await press('Upgrade');
+    await press('Equip');
 
     expect(mockReplace).toHaveBeenCalledWith('/upgrade');
   });

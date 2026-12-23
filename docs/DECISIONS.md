@@ -3279,3 +3279,32 @@ batches. The list stays explicit and the quantity must still be 1. The refusal i
 
 **Not covered.** Materials (11, 15, 16) are `Fungible` lots and stay refused. No food, costume or title has been
 bought through the app yet: the first real one of each is the owner's, and food should be a cheap one.
+
+## ADR-0054 — A Runes section, read only for now; Upgrade is called "Equip"
+
+**Status.** Accepted (2026-12-23, owner). Amends the three-section bar of the redesign (Checkpoint 4, Option 1).
+
+**Context.** The owner wants to follow the runes, and later buy their stones and enhance them from the app. That is
+more than a view of Collection, so it is a section: Arena, Collection, Runes, Equip.
+
+**Decision.**
+
+- **Phase 1 only reads.** Level, stats and CP now and at the next level, stones, crystal and NCG needed, what can be
+  enhanced now, the rune bonus. Market prices, enhancement and stone purchases are later phases and have no code.
+- **Sources, all from a node.** Five sheets (`RuneSheet`, `RuneListSheet`, `RuneOptionSheet`, `RuneCostSheet`,
+  `RuneLevelBonusSheet`, about 1 MB) in a library of their own, so Collection and Equip neither wait for them nor fall
+  back because of them. Levels: raw state of account `0x…22` under the avatar's address. Stones: balances of the
+  **avatar**; crystal and NCG: balances of the **account**.
+- **A reading is complete or a failure.** No rune state on an avatar that exists is its own message (an avatar never
+  opened since the runes moved), never "56 missing". A row or a state in an unknown layout throws.
+- **Figures are without the bonus,** and the screen says so. The bonus is lib9c's `CalculateRuneLevelBonus` in whole
+  numbers. No total CP is shown.
+- **Rename:** only what is seen. The route `/upgrade`, `features/upgrade` and "Plan an upgrade" keep their names.
+- **The section bar's labels stop growing at 1.7×:** with four sections on 360 dp "Collection" broke inside the word.
+
+**Checked (2026-12-23).** Both planets' full sheets parse, with a cost for every level. For the owner's avatar on
+Heimdall: 53 of 56 runes, 75,477 points, +769.441 %. Seen on the throwaway emulator, light and dark, at 1× and at
+360 dp / 200 %.
+
+**Not covered.** `BoostScheduleSheet` (cost discounts, null on chain today) is not read: if it is used, the costs shown
+would be too high. Skills have no name, only chance, cooldown and the sheet's raw value.

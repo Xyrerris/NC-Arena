@@ -35,6 +35,8 @@ import type {
   BalanceSource,
   CollectionSource,
   InventorySource,
+  RuneSheets,
+  RuneSource,
   TransactionSender,
   TransactionSource,
 } from '../common';
@@ -53,6 +55,8 @@ import {
   NodeBalanceSource,
   NodeCollectionSource,
   NodeInventorySource,
+  NodeRuneSheetSource,
+  NodeRuneSource,
   NodeTransactionSender,
   NodeTransactionSource,
   PlanetRegistrySource,
@@ -174,6 +178,14 @@ export const marketLibrary: MarketLibrary = createMarketLibrary({
  * backend flag.
  */
 export const inventorySource: InventorySource = new NodeInventorySource(endpointBook.nodes);
+
+/** The rune sheets, fetched when the Runes section opens and kept for the run (ADR-0054). */
+export const runeSheetLibrary: SheetLibrary<RuneSheets> = createSheetLibrary({
+  source: new NodeRuneSheetSource(endpointBook.nodes),
+});
+
+/** What an avatar's runes are and what it holds to enhance them, from a plain node. */
+export const runeSource: RuneSource = new NodeRuneSource(endpointBook.nodes);
 
 /** Who is at an avatar address, read from the same two public services. */
 export const avatarSource: AvatarSource = new FallbackAvatarSource([
