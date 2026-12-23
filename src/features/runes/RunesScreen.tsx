@@ -233,7 +233,7 @@ function Prices({
   const { phase, total, failed } = prices;
   const done = prices.outcomes.size;
   return (
-    <View style={[styles.filters, { borderColor: color.divider }]}>
+    <View style={[styles.prices, { borderColor: color.divider }]}>
       <View style={styles.action}>
         {phase === 'running' ? (
           <ThemedButton
@@ -480,6 +480,13 @@ const styles = StyleSheet.create({
     paddingVertical: space[8],
     borderTopWidth: 1,
     borderBottomWidth: 1,
+    gap: space[8],
+  },
+  /** No line below: the filters that follow draw their own. */
+  prices: {
+    paddingHorizontal: layout.screenGutter,
+    paddingVertical: space[8],
+    borderTopWidth: 1,
     gap: space[8],
   },
   action: { flexDirection: 'row' },

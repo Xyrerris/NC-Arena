@@ -3330,6 +3330,8 @@ would be too high. Skills have no name, only chance, cooldown and the sheet's ra
 - **Order:** levels with nothing to pay first, by gain; then by CP (or bonus) per NCG; then what has no known cost.
 
 **Checked (2026-12-23).** The whole chain, from the node and the market to the rows, on the owner's avatar on Heimdall.
-**Not seen:** the new part of the screen on an emulator.
+Seen on
+the throwaway emulator: dark at 1× (reading, stopped, read, priced rows, a skill rune) and light at 360 dp / 200 %.
+**Not seen:** a stone that failed to be read, and the list reordering while it is being scrolled.
 
 **Not covered.** Which runes are equipped, collection percentages over rune stats, and more than one level at a time.
