@@ -22,7 +22,7 @@ Android only, by decision (ARCHITECTURE.md §9.6 costs iOS; nothing has bought i
 
 ```
 npm ci
-npm run android      # boots the Galaxy S22 Ultra AVD, then expo run:android
+npm run android      # boots the Galaxy S22 Ultra AVD and runs there, never on a phone
 npm run verify       # what CI runs: typecheck, lint, the rule probes, format, tests, coverage
 ```
 

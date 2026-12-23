@@ -4,10 +4,11 @@
  * is a single command on a cold machine instead of "open Android Studio, start the AVD, wait,
  * then run".
  *
- * It is deliberately a no-op when `adb devices` already lists something booted. That covers
- * three cases with one rule: a developer who left the emulator open, a physical handset on
- * USB, and CI runners that provision their own device — none of them want a second emulator
- * started underneath them.
+ * Only the wanted AVD counts. A handset on USB, or another emulator, is ignored: it used to be
+ * taken as "a device is there", so with the owner's phone plugged in the app was installed on the
+ * phone. With `--run` the script goes on to `expo run:android --device <that AVD>`, because
+ * without a name Expo picks the first device adb lists. Anything after `--run` is passed to Expo.
+ * To target something else on purpose: `ANDROID_AVD=<name>`, or `npx expo run:android --device`.
  *
  * Where the SDK lives is `scripts/android-sdk.mjs`' problem, and it is resolved on first use
  * rather than at import, so that "no SDK installed" prints the message below instead of a
@@ -15,6 +16,7 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 
 import { adbPath, emulatorPath } from './android-sdk.mjs';
@@ -67,10 +69,15 @@ const isUsable = (serial) =>
   adbQuiet('-s', serial, 'shell', 'getprop', 'sys.boot_completed') === '1' &&
   adbQuiet('-s', serial, 'shell', 'getprop', 'init.svc.bootanim') !== 'running';
 
-const firstUsableDevice = () => attachedSerials().find((serial) => isUsable(serial)) ?? null;
-
 /** Accepts `Galaxy S22 Ultra` for the AVD that `emulator -list-avds` calls `Galaxy_S22_Ultra`. */
 const normalise = (name) => name.replace(/[\s_-]+/g, '').toLowerCase();
+
+/** The serial of the running emulator that is `avd`, or null. adb ends the name with `\r\r\n`. */
+const serialOf = (avd) =>
+  attachedSerials()
+    .filter((serial) => serial.startsWith('emulator-'))
+    .find((serial) => adbQuiet('-s', serial, 'emu', 'avd', 'name').split(/[\r\n]/)[0] === avd) ??
+  null;
 
 const resolveAvd = () => {
   const result = run(emulatorPath(), ['-list-avds']);
@@ -107,8 +114,8 @@ const launch = (avd) => {
 const waitForBoot = (avd) => {
   const deadline = Date.now() + BOOT_TIMEOUT_MS;
   while (Date.now() < deadline) {
-    const serial = firstUsableDevice();
-    if (serial) return serial;
+    const serial = serialOf(avd);
+    if (serial && isUsable(serial)) return serial;
     sleep(POLL_INTERVAL_MS);
   }
   throw new Error(
@@ -117,18 +124,25 @@ const waitForBoot = (avd) => {
   );
 };
 
-const main = () => {
-  const running = firstUsableDevice();
-  if (running) {
-    console.log(`Device ${running} is already attached — leaving it alone.`);
-    return;
-  }
+/** Expo's CLI, run with this Node rather than through a shell, so arguments need no quoting. */
+const runAndroid = (avd, args) => {
+  const cli = createRequire(import.meta.url).resolve('expo/bin/cli');
+  const result = spawnSync(process.execPath, [cli, 'run:android', '--device', avd, ...args], {
+    stdio: 'inherit',
+  });
+  if (result.error) throw result.error;
+  process.exitCode = result.status ?? 1;
+};
 
+const main = () => {
+  const [flag, ...expoArgs] = process.argv.slice(2);
   const avd = resolveAvd();
-  console.log(`Starting emulator "${avd}"...`);
-  launch(avd);
-  const serial = waitForBoot(avd);
-  console.log(`${avd} booted as ${serial}.`);
+  if (serialOf(avd) === null) {
+    console.log(`Starting emulator "${avd}"...`);
+    launch(avd);
+  }
+  console.log(`${avd} is ready as ${waitForBoot(avd)}.`);
+  if (flag === '--run') runAndroid(avd, expoArgs);
 };
 
 try {

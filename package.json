@@ -5,7 +5,7 @@
   "main": "index.ts",
   "scripts": {
     "start": "expo start --dev-client",
-    "android": "node scripts/start-emulator.mjs && expo run:android",
+    "android": "node scripts/start-emulator.mjs --run",
     "emulator": "node scripts/start-emulator.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
