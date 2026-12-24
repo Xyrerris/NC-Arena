@@ -156,6 +156,14 @@ describe('runEnhancement', () => {
     expect(last()).toMatchObject({ productId: `${KEY}1`, itemId: 10001, status: 'sent' });
   });
 
+  it('sends one when two begin at the same moment', async () => {
+    const { run, staged } = setup();
+    const [first, second] = await Promise.all([run(), run({ recordId: 'other' })]);
+    expect(first.kind).toBe('sent');
+    expect(second).toMatchObject({ kind: 'refused', refusal: { code: 'UNSETTLED' } });
+    expect(staged).toHaveLength(1);
+  });
+
   it('sends nothing in a dry run, even when handed a sender, and frees the level', async () => {
     const { run, staged, last } = setup();
     expect((await run({ mode: 'dry-run' })).kind).toBe('dry-run');

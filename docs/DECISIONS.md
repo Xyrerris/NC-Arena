@@ -3363,4 +3363,5 @@ built the transaction for a test key, and every check up to the signature passed
 emulator: the button and the sheet, dark at 1× without a keystore, light at 360 dp / 200 % with the passphrase field.
 
 **Not covered.** No enhancement has been sent for real: the first is the owner's, on a cheap level. The live sheet and the
-outcome messages were tested, not seen on a device. Several levels at once, and buying the missing stones (phase 4).
+outcome messages were tested, not seen on a device. Several levels at once, and buying the missing stones (phase 4). Clearing an
+enhancement by hand while its transaction is still on its way lets a second one through, and both would climb.
