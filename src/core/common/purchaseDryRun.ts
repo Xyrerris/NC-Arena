@@ -92,8 +92,6 @@ export async function dryRunBulkPurchase(
   input: BulkDryRunInput,
 ): Promise<Result<DryRun, DryRunError>> {
   const { planet, source, privateKey } = input;
-  const publicKey = secp256k1.getPublicKey(privateKey, false);
-  const agent = addressOfPublicKey(publicKey);
 
   let gold = input.gold;
   if (gold === undefined) {
@@ -110,7 +108,23 @@ export async function dryRunBulkPurchase(
     actionId: input.actionId,
   });
   if (!built.ok) return stop('build', built.error.message);
-  const plain = built.value;
+  return signAction({ planet, source, privateKey, plain: built.value });
+}
+
+/**
+ * Any one action, from its plain value to the signed bytes, with every check on the way. What the
+ * action says is the caller's; that nothing else is signed is decided here.
+ */
+export async function signAction({
+  planet,
+  source,
+  privateKey,
+  plain,
+}: Pick<DryRunInput, 'planet' | 'source' | 'privateKey'> & {
+  readonly plain: BencodexValue;
+}): Promise<Result<DryRun, DryRunError>> {
+  const publicKey = secp256k1.getPublicKey(privateKey, false);
+  const agent = addressOfPublicKey(publicKey);
 
   const nonce = await source.nextNonce(planet, `0x${agent}`);
   if (!nonce.ok) return stop('nonce', nonce.error.message);

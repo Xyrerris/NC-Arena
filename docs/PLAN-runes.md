@@ -1,6 +1,6 @@
 # Plan — Runes: from reading to enhancing
 
-Phases 1 and 2 (read only) are done: ADR-0054, ADR-0055. **Each later phase starts only when the owner says so.** The facts below were
+Phases 1 to 3 are done: ADR-0054, ADR-0055, ADR-0056. **The first real enhancement is still to be made, by the owner.** **Each later phase starts only when the owner says so.** The facts below were
 read on 2026-12-23 from the chain, the market service and lib9c's `main`.
 
 | Phase | What                                                                               |
@@ -24,7 +24,8 @@ read on 2026-12-23 from the chain, the market service and lib9c's `main`.
 - `t` means "climb this many levels", so a transaction sent twice enhances twice and spends twice.
 - Successful examples (Heimdall): `27a8056c69079a61df57e39a7bccec348ecb395f6f07787bee1f24440b1ba2ab`,
   `035b1a255a7b300cf365470088d67104b20b26937be5e12795e52ab6af0f40fa`.
-- `BoostScheduleSheet` (cost discounts) is null on chain but lib9c reads it: check it before showing a final cost.
+- `BoostScheduleSheet` (null on chain) can only discount stones and crystal, so the cost shown is at most too high.
+- Every try pays its cost and succeeds by `level_up_success_rate`; all 4,047 rows of both planets say 10000 (certain).
 
 ## Buying stones (phase 4)
 

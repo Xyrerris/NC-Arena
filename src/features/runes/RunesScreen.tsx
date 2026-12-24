@@ -1,8 +1,9 @@
 /**
  * The Runes section (ADR-0054): every rune of the game with the viewer's level, what it gives now
  * and at the next level, and whether that level can be paid; on request, what its stones cost
- * on the market and which level is worth most (ADR-0055). Read only: nothing here buys or enhances. The whole reading is one unit, so a balance that did not come back is a failure and
- * never a "cannot".
+ * on the market and which level is worth most (ADR-0055). A level that can be paid is enhanced from
+ * its row (ADR-0056); nothing here buys. The whole reading is one unit, so a balance that did not
+ * come back is a failure and never a "cannot".
  */
 
 import { FlashList } from '@shopify/flash-list';
@@ -10,7 +11,8 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { statFormatter } from '@/core/common';
+import { statFormatter, type AvatarRunes } from '@/core/common';
+import type { RuneStep } from '@/core/common/runeEnhancement';
 import { useViewerAvatar } from '@/core/data';
 import {
   AppBar,
@@ -30,6 +32,7 @@ import {
 } from '@/core/design-system';
 import type { ViewerAvatar } from '@/core/model';
 
+import { EnhanceSheet } from './EnhanceSheet';
 import {
   NO_FILTERS,
   PLACES,
@@ -84,11 +87,19 @@ export function RunesScreen() {
   );
 }
 
+interface Enhancing {
+  readonly row: RuneRowUi;
+  readonly step: RuneStep;
+  readonly held: AvatarRunes;
+}
+
 function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
   const { data, failure, running, refresh } = useRunes(avatar);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [open, setOpen] = useState(false);
   const [sort, setSort] = useState<RuneSort>('GRADE');
+  // The row as it was when the sheet opened: a refresh under it must not change what it asks.
+  const [enhancing, setEnhancing] = useState<Enhancing | null>(null);
   // A finished rune needs no stones.
   const tickers = useMemo(
     () =>
@@ -124,59 +135,77 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
   }
 
   return (
-    <FlashList
-      data={rows}
-      refreshing={running}
-      onRefresh={refresh}
-      keyExtractor={(row) => String(row.id)}
-      renderItem={({ item }) => <RuneRow row={item} />}
-      ListHeaderComponent={
-        <View>
-          <Summary ui={ui} crystal={data.held.crystal} ncg={data.held.ncg}>
-            {failure === null ? null : (
-              <Notice
-                text={`${FAILURE[failure]} ${words.stale}`}
-                tone="negative"
-                live
-                testID="runes-refresh-error"
-                action={{ label: words.retry, onPress: refresh, testID: 'runes-refresh-retry' }}
-              />
-            )}
-          </Summary>
-          <Prices
-            prices={prices}
-            onStart={() => {
-              // The question the reading answers; the other orders are one tap away.
-              if (prices.phase === 'idle') setSort('CP');
-              prices.start();
-            }}
-            sort={sort}
-            onSort={setSort}
-            toBuy={filters.toBuy}
-            onToBuy={() => setFilters((now) => ({ ...now, toBuy: !now.toBuy }))}
+    <>
+      <FlashList
+        data={rows}
+        refreshing={running}
+        onRefresh={refresh}
+        keyExtractor={(row) => String(row.id)}
+        renderItem={({ item }) => (
+          <RuneRow
+            row={item}
+            onEnhance={(step) => setEnhancing({ row: item, step, held: data.held })}
           />
-          <Filters
-            rows={ui.rows}
-            filters={filters}
-            onChange={setFilters}
-            open={open}
-            onToggle={() => setOpen((current) => !current)}
+        )}
+        ListHeaderComponent={
+          <View>
+            <Summary ui={ui} crystal={data.held.crystal} ncg={data.held.ncg}>
+              {failure === null ? null : (
+                <Notice
+                  text={`${FAILURE[failure]} ${words.stale}`}
+                  tone="negative"
+                  live
+                  testID="runes-refresh-error"
+                  action={{ label: words.retry, onPress: refresh, testID: 'runes-refresh-retry' }}
+                />
+              )}
+            </Summary>
+            <Prices
+              prices={prices}
+              onStart={() => {
+                // The question the reading answers; the other orders are one tap away.
+                if (prices.phase === 'idle') setSort('CP');
+                prices.start();
+              }}
+              sort={sort}
+              onSort={setSort}
+              toBuy={filters.toBuy}
+              onToBuy={() => setFilters((now) => ({ ...now, toBuy: !now.toBuy }))}
+            />
+            <Filters
+              rows={ui.rows}
+              filters={filters}
+              onChange={setFilters}
+              open={open}
+              onToggle={() => setOpen((current) => !current)}
+            />
+          </View>
+        }
+        ListEmptyComponent={
+          <EmptyState
+            inline
+            testID="runes-empty"
+            title={words.emptyTitle}
+            message={words.emptyBody}
           />
-        </View>
-      }
-      ListEmptyComponent={
-        <EmptyState
-          inline
-          testID="runes-empty"
-          title={words.emptyTitle}
-          message={words.emptyBody}
+        }
+        // A filter that empties the list must not scroll its own panel away.
+        maintainVisibleContentPosition={KEEP_OFFSET}
+        contentContainerStyle={styles.list}
+        testID="runes-list"
+      />
+      {enhancing === null ? null : (
+        <EnhanceSheet
+          avatar={avatar}
+          name={enhancing.row.name}
+          step={enhancing.step}
+          held={enhancing.held}
+          gain={enhancing.row.gainText}
+          onClose={() => setEnhancing(null)}
+          onEnhanced={refresh}
         />
-      }
-      // A filter that empties the list must not scroll its own panel away.
-      maintainVisibleContentPosition={KEEP_OFFSET}
-      contentContainerStyle={styles.list}
-      testID="runes-list"
-    />
+      )}
+    </>
   );
 }
 
@@ -416,70 +445,84 @@ function Filters({
   );
 }
 
-function RuneRow({ row }: { row: RuneRowUi }) {
+function RuneRow({ row, onEnhance }: { row: RuneRowUi; onEnhance: (step: RuneStep) => void }) {
   const { color } = useTheme();
+  const { step } = row;
   return (
-    // One swipe stop per rune.
-    <View
-      accessible
-      accessibilityLabel={row.a11y}
-      style={[styles.row, { borderBottomColor: color.divider }]}
-      testID={`runes-row-${row.id}`}
-    >
-      <View style={styles.heading}>
-        <ThemedText variant="titleMedium" tone="primary" style={styles.name}>
-          {row.name}
-        </ThemedText>
-        <ThemedText variant="label" tone={row.owned ? 'strong' : 'muted'}>
-          {row.levelText}
-        </ThemedText>
-      </View>
-      <ThemedText variant="bodySmall" tone="muted">
-        {row.facts}
-      </ThemedText>
-      <View style={styles.figures}>
-        {row.figures.map((figure) => (
-          <View key={figure.label} style={styles.figure}>
-            <ThemedText variant="label" tone="muted">
-              {figure.label}
-            </ThemedText>
-            <ThemedText variant="numericSmall" tone="primary" style={styles.value}>
-              {figure.value}
-              {figure.next === null ? null : (
-                <ThemedText variant="numericSmall" tone="accent">
-                  {`${words.arrow}${figure.next}`}
-                </ThemedText>
-              )}
-            </ThemedText>
-          </View>
-        ))}
-      </View>
-      {row.costText === null ? null : (
-        <ThemedText variant="bodySmall" tone="body">
-          {row.costText}
-        </ThemedText>
-      )}
-      {row.gainText === null ? null : (
+    <View style={[styles.row, { borderBottomColor: color.divider }]}>
+      {/* One swipe stop for what the rune says; its button is another. */}
+      <View
+        accessible
+        accessibilityLabel={row.a11y}
+        style={styles.says}
+        testID={`runes-row-${row.id}`}
+      >
+        <View style={styles.heading}>
+          <ThemedText variant="titleMedium" tone="primary" style={styles.name}>
+            {row.name}
+          </ThemedText>
+          <ThemedText variant="label" tone={row.owned ? 'strong' : 'muted'}>
+            {row.levelText}
+          </ThemedText>
+        </View>
         <ThemedText variant="bodySmall" tone="muted">
-          {row.gainText}
+          {row.facts}
         </ThemedText>
-      )}
-      {row.priceText === null ? null : (
-        <ThemedText variant="bodySmall" tone="body">
-          {row.priceText}
-        </ThemedText>
-      )}
-      {row.worthText === null ? null : (
-        <ThemedText variant="label" tone="strong">
-          {row.worthText}
-        </ThemedText>
-      )}
-      <View style={styles.verdict}>
-        {row.ready ? <Icon name="check" tone="accent" size={FOLD} /> : null}
-        <ThemedText variant="label" tone={row.ready ? 'accent' : 'muted'} style={styles.value}>
-          {row.verdict}
-        </ThemedText>
+        <View style={styles.figures}>
+          {row.figures.map((figure) => (
+            <View key={figure.label} style={styles.figure}>
+              <ThemedText variant="label" tone="muted">
+                {figure.label}
+              </ThemedText>
+              <ThemedText variant="numericSmall" tone="primary" style={styles.value}>
+                {figure.value}
+                {figure.next === null ? null : (
+                  <ThemedText variant="numericSmall" tone="accent">
+                    {`${words.arrow}${figure.next}`}
+                  </ThemedText>
+                )}
+              </ThemedText>
+            </View>
+          ))}
+        </View>
+        {row.costText === null ? null : (
+          <ThemedText variant="bodySmall" tone="body">
+            {row.costText}
+          </ThemedText>
+        )}
+        {row.gainText === null ? null : (
+          <ThemedText variant="bodySmall" tone="muted">
+            {row.gainText}
+          </ThemedText>
+        )}
+        {row.priceText === null ? null : (
+          <ThemedText variant="bodySmall" tone="body">
+            {row.priceText}
+          </ThemedText>
+        )}
+        {row.worthText === null ? null : (
+          <ThemedText variant="label" tone="strong">
+            {row.worthText}
+          </ThemedText>
+        )}
+        <View style={styles.verdict}>
+          {row.ready ? <Icon name="check" tone="accent" size={FOLD} /> : null}
+          <ThemedText variant="label" tone={row.ready ? 'accent' : 'muted'} style={styles.value}>
+            {row.verdict}
+          </ThemedText>
+        </View>
       </View>
+      {step === null ? null : (
+        <View style={styles.action}>
+          <ThemedButton
+            label={words.enhance}
+            accessibilityLabel={words.enhanceA11y(row.name, step.from + 1)}
+            variant="secondary"
+            onPress={() => onEnhance(step)}
+            testID={`runes-enhance-${row.id}`}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -519,9 +562,10 @@ const styles = StyleSheet.create({
   row: {
     paddingHorizontal: layout.screenGutter,
     paddingVertical: space[12],
-    gap: space[4],
+    gap: space[8],
     borderBottomWidth: 1,
   },
+  says: { gap: space[4] },
   // Wraps, so at a large text size the level goes under the name instead of squeezing it.
   heading: {
     flexDirection: 'row',

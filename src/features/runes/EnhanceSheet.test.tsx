@@ -1,0 +1,212 @@
+/**
+ * Enhancing from a rune's row (ADR-0056), with a fake node and a fake sender: nothing here reaches a
+ * chain. The build's switch stays off, so `resolveMode` is replaced to let the live sheet be seen.
+ *
+ * What each case is for: only the confirmation sends, a rune that moved is not signed for, and what
+ * is not known is never said to have failed.
+ */
+
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { ok, type AvatarRunes, type RuneSheets, type TransactionStatus } from '@/core/common';
+import { parsePurchaseLog } from '@/core/common/purchaseLog';
+import { transactionId } from '@/core/common/transaction';
+import { ArenaDataProvider, createSheetLibrary } from '@/core/data';
+import {
+  TEST_AGENT_ADDRESS,
+  createFakeTransactionSource,
+  createStubLiveData,
+  createTestDatabase,
+  createTestRepository,
+  writeTestKeystore,
+  type TestDatabase,
+} from '@/core/testing';
+import { RUNE_SHEETS } from '@/core/testing/runeFixtures';
+
+import { RunesScreen } from './RunesScreen';
+import { runesStrings as words } from './strings';
+
+jest.mock('@/core/common/purchasePolicy', () => ({
+  ...jest.requireActual('@/core/common/purchasePolicy'),
+  resolveMode: (stored: string | null) => (stored === 'live' ? 'live' : 'dry-run'),
+}));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
+const METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 24, left: 0, right: 0, bottom: 16 },
+};
+const AVATAR = {
+  planet: 'heimdall',
+  address: '0x1023d8f22c6f5a8701e56a95e18fb2dbe436b41f',
+} as const;
+const PASSPHRASE = 'hunter2';
+const heldAt = (level: number, stones: number): AvatarRunes => ({
+  levels: new Map([[10001, level]]),
+  stones: new Map([['RUNESTONE_FENRIR1', stones]]),
+  crystal: 4000,
+  ncg: 12.7,
+  avatarLevel: 100,
+  agentAddress: `0x${TEST_AGENT_ADDRESS}`,
+});
+
+describe('EnhanceSheet', () => {
+  let handle: TestDatabase;
+  let mode: 'live' | 'dry-run';
+  let keystoreText: string | null;
+  let log: string | null;
+  let held: AvatarRunes;
+  let status: TransactionStatus;
+  let staged: Uint8Array[];
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    mockPush.mockClear();
+    handle = createTestDatabase();
+    mode = 'live';
+    keystoreText = writeTestKeystore(PASSPHRASE);
+    log = null;
+    held = heldAt(1, 70);
+    status = 'SUCCESS';
+    staged = [];
+  });
+  afterEach(async () => {
+    await cleanup();
+    handle.close();
+  });
+
+  const press = async (testID: string): Promise<void> => {
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(testID));
+    });
+  };
+  const open = async (): Promise<void> => {
+    const { repository } = createTestRepository(handle.db);
+    jest.spyOn(repository, 'getViewerAvatar').mockReturnValue(AVATAR);
+    const runeSheets = createSheetLibrary<RuneSheets>({
+      source: { name: 'test', read: () => Promise.resolve(ok(RUNE_SHEETS)) },
+    });
+    await render(
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ArenaDataProvider
+          value={{
+            repository,
+            useLiveData: createStubLiveData(),
+            runeSheets,
+            runes: { name: 'test', readRunes: () => Promise.resolve(ok(held)) },
+            stoneMarket: { name: 'test', scanStones: () => Promise.resolve(ok([])) },
+            transactions: createFakeTransactionSource(),
+            keystore: { get: () => keystoreText, set: () => {}, clear: () => {} },
+            purchases: {
+              getLimit: () => null,
+              setLimit: () => {},
+              getBatchLimit: () => null,
+              setBatchLimit: () => {},
+              getLog: () => log,
+              setLog: (json) => {
+                log = json;
+              },
+              getMode: () => mode,
+              setMode: () => {},
+            },
+            sender: {
+              name: 'fake',
+              stage: (_planet, signed) => {
+                staged.push(signed);
+                return Promise.resolve(ok(transactionId(signed)));
+              },
+              result: () => {
+                if (status === 'SUCCESS') held = heldAt(2, 10);
+                return Promise.resolve(ok({ status, blockIndex: 9, exceptions: ['A.Odd'] }));
+              },
+            },
+          }}
+        >
+          <RunesScreen />
+        </ArenaDataProvider>
+      </SafeAreaProvider>,
+    );
+    await act(async () => {});
+    await press('runes-enhance-10001');
+  };
+  const type = async (text: string): Promise<void> => {
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('enhance-passphrase'), text);
+    });
+  };
+  const said = (text: string | RegExp) =>
+    waitFor(() => screen.getByText(text), { timeout: 10_000 });
+  const text = (testID: string): unknown => screen.getByTestId(testID).props.children;
+
+  it('is offered only where the level can be paid, and says what it takes and leaves', async () => {
+    await open();
+    expect(screen.queryByTestId('runes-enhance-10051')).toBeNull();
+    expect(text('enhance-levels')).toBe('Level 1 to 2');
+    expect(text('enhance-cost')).toBe('Costs 60 stones · 3.000 crystal');
+    expect(text('enhance-left')).toBe('Leaves you 10 stones · 1.000 crystal');
+  });
+
+  it('sends only from the confirmation, once, and shows the new level', async () => {
+    await open();
+    expect(screen.queryByTestId('enhance-passphrase')).toBeNull();
+    await press('enhance-real');
+    expect(staged).toHaveLength(0);
+    await type(PASSPHRASE);
+    await press('enhance-confirm');
+    await said(/the rune is at level 2/);
+
+    expect(staged).toHaveLength(1);
+    expect(parsePurchaseLog(log).records.map((r) => r.status)).toEqual(['confirmed']);
+    expect(screen.queryByTestId('enhance-real')).toBeNull();
+    expect(JSON.stringify(log)).not.toContain(PASSPHRASE);
+    // The row behind the sheet was read again.
+    await waitFor(() => expect(screen.queryByTestId('runes-enhance-10001')).toBeNull());
+  });
+
+  it('sends nothing in a dry run', async () => {
+    mode = 'dry-run';
+    await open();
+    expect(screen.queryByTestId('enhance-real')).toBeNull();
+    await type(PASSPHRASE);
+    await press('enhance-try');
+    await said(/nothing sent/);
+    expect(staged).toHaveLength(0);
+  });
+
+  it('refuses a wrong passphrase, and a rune that has moved since', async () => {
+    await open();
+    await press('enhance-real');
+    await type('nope');
+    await press('enhance-confirm');
+    await said(words.enhanceWrong);
+
+    held = heldAt(2, 70);
+    await press('enhance-real');
+    await type(PASSPHRASE);
+    await press('enhance-confirm');
+    await said(/at level 2 now, not 1/);
+    expect(staged).toHaveLength(0);
+    expect(log).toBeNull();
+  });
+
+  it('says why the chain refused it', async () => {
+    status = 'FAILURE';
+    await open();
+    await press('enhance-real');
+    await type(PASSPHRASE);
+    await press('enhance-confirm');
+    await said(words.enhanceRefused('Odd.'));
+    expect(parsePurchaseLog(log).records.at(-1)?.status).toBe('failed');
+  });
+
+  it('sends the person to the wallet when there is no keystore', async () => {
+    keystoreText = null;
+    await open();
+    expect(screen.queryByTestId('enhance-real')).toBeNull();
+    await press('enhance-open-you');
+    expect(mockPush).toHaveBeenCalledWith('/you/wallet');
+    expect(screen.queryByTestId('enhance-sheet')).toBeNull();
+  });
+});

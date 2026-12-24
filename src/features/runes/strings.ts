@@ -63,6 +63,43 @@ export const runesStrings = {
   sortA11y: (label: string) => `Sort by ${label}`,
   sort: { GRADE: 'Grade', CP: 'CP per NCG', BONUS: 'Bonus per NCG' },
 
+  enhance: 'Enhance',
+  enhanceA11y: (name: string, level: number) => `Enhance ${name} to level ${level}`,
+  enhanceTitle: 'Before enhancing',
+  enhanceClose: 'Close',
+  enhanceCloseA11y: 'Close without enhancing',
+  enhanceLevels: (from: number, to: number) =>
+    from === 0 ? `New rune, level ${to}` : `Level ${from} to ${to}`,
+  enhanceCost: (parts: string) => `Costs ${parts}`,
+  enhanceLeft: (parts: string) => `Leaves you ${parts}`,
+  enhanceStones: (count: string) => `${count} stones`,
+  enhanceTry: 'Try enhancing (dry run)',
+  enhanceReal: 'Enhance for real',
+  enhanceConfirm: (to: number) => `Confirm level ${to}`,
+  enhanceWarning: (cost: string) =>
+    `You are about to spend ${cost}. It cannot be undone once it is sent.`,
+  enhanceDryNote: 'A dry run: checked and signed here, and nothing is sent.',
+  enhanceLiveNote:
+    'Real enhancement: it spends from the account of your keystore. The NCG limit per purchase ' +
+    'counts here too; stones and crystal have no limit.',
+  enhanceUnavailable: 'This build cannot enhance: the network or the account is missing.',
+  enhanceNoKeystore: 'There is no keystore on this device.',
+  enhanceWrong: 'Wrong passphrase, or the keystore was changed.',
+  enhanceWorking: 'Checking and signing… this can take a few seconds.',
+  enhanceSigned: (id: string) =>
+    `Checked and signed, nothing sent. The transaction would have the id ${id}.`,
+  enhanceStopped: (stage: string, message: string) => `Stopped at "${stage}": ${message}`,
+  enhanceNotAccepted: (message: string) =>
+    `The network did not accept it, so nothing was spent: ${message}`,
+  enhanceSent: (id: string) => `Sent (${id}). Waiting for the chain…`,
+  enhanceUncertain: (id: string) =>
+    `The send got no clear answer, so it may have gone through. Waiting for the chain (${id})…`,
+  enhanceDone: (level: number, id: string) =>
+    `Done: the rune is at level ${level} (transaction ${id}).`,
+  enhanceRefused: (reason: string) => `The chain refused it, so nothing was spent: ${reason}`,
+  enhanceUnknown: (message: string, id: string) =>
+    `${message} Do not enhance this rune again until you have looked at its level (transaction ${id}).`,
+
   filters: 'Filters',
   filtersBar: 'Filters:',
   filtersNone: 'any',

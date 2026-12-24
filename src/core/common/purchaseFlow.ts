@@ -167,7 +167,7 @@ export type Carried =
  * stops, a live one stages, and every record the transaction covers moves together. The id is known
  * before sending, so even a send with no answer leaves records that say `sent`.
  */
-async function carryOut(
+export async function carryOut(
   request: Pick<PurchaseRequest, 'mode' | 'sender' | 'planet' | 'log'>,
   recordIds: readonly string[],
   result: Result<DryRun, DryRunError>,
@@ -379,6 +379,8 @@ export interface AwaitRequest {
   readonly invalidGraceMs?: number;
   /** Told after each look, so a screen can show that it is still waiting. */
   readonly onLook?: (status: string) => void;
+  /** Why the chain refused, in the words of what was sent; a purchase's when absent. */
+  readonly describe?: (exceptions: readonly string[]) => string;
 }
 
 /** Why a transaction the chain refused was refused, in words a buyer follows. */
@@ -423,7 +425,7 @@ export async function awaitPurchase(request: AwaitRequest): Promise<AwaitOutcome
         settle({ status: 'confirmed', note: 'executed on the chain' });
         return { kind: 'confirmed', blockIndex: look.value.blockIndex };
       case 'FAILURE': {
-        const reason = describeFailure(look.value.exceptions);
+        const reason = (request.describe ?? describeFailure)(look.value.exceptions);
         settle({ status: 'failed', note: `the chain refused it: ${reason}` });
         return {
           kind: 'failed',

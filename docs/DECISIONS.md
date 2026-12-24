@@ -3337,3 +3337,30 @@ the throwaway emulator: dark at 1× (reading, stopped, read, priced rows, a skil
 **Not seen:** a stone that failed to be read, and the list reordering while it is being scrolled.
 
 **Not covered.** Which runes are equipped, collection percentages over rune stats, and more than one level at a time.
+
+## ADR-0056 — Enhancing a rune from its row
+
+**Status.** Accepted (2026-12-24, owner asked for phase 3). Extends ADR-0054, ADR-0055; the sending rules are ADR-0044's.
+
+**Context.** `runeEnhancement2` says "climb `t` levels from wherever the rune is when this executes". It names no level and
+no cost, so a second one, sent by mistake, climbs again and pays again. A purchase has the product id to stop that; here
+nothing does.
+
+**Decision.**
+
+- **One level per transaction.** The button is only on a rune whose next level can be paid now and is certain to succeed.
+- **A level is never climbed twice.** The record is written before the key is touched, in the purchases' log, under
+  `rune/<avatar>/<rune>/<from level>`. A live record that did not fail blocks that level; one with no known end blocks
+  the whole rune, and is cleared by hand on the wallet page, as a purchase is.
+- **Read again just before signing.** Level, stones, crystal, NCG and account; a level that is not the one shown is refused.
+- **The rest is the purchases':** the same mode (dry run unless the build and the owner say otherwise), passphrase typed
+  each time, node's transaction checked field by field (`signAction`), send and wait (`carryOut`, `awaitPurchase`).
+- **The NCG limit per purchase counts** when the level costs NCG. Stones and crystal have no limit, and the sheet says so.
+- **The cost shown is the sheet's:** a boost could only make it lower.
+
+**Checked (2026-12-24).** The action is byte for byte that of two enhancements Heimdall executed. A real Heimdall node
+built the transaction for a test key, and every check up to the signature passed; nothing was sent. Seen on the throwaway
+emulator: the button and the sheet, dark at 1× without a keystore, light at 360 dp / 200 % with the passphrase field.
+
+**Not covered.** No enhancement has been sent for real: the first is the owner's, on a cheap level. The live sheet and the
+outcome messages were tested, not seen on a device. Several levels at once, and buying the missing stones (phase 4).

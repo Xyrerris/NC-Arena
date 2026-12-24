@@ -7,6 +7,8 @@
  * be told, in the same place, what the app will and will not do with it.
  */
 
+import { isEnhancement } from '@/core/common/runeEnhancement';
+
 export const SECTION_TITLE = 'Wallet keystore';
 export const SECTION_HINT =
   'Paste your Nine Chronicles keystore (the JSON file) so the app can check that it is yours.';
@@ -87,19 +89,20 @@ export const batchLimitLine = (limit: number | null): string =>
 export const UNSETTLED_TITLE = 'Purchases not settled';
 export const UNSETTLED_HINT =
   'A real purchase whose end is not known keeps its offer blocked, so it is not bought twice. ' +
-  'Look at your inventory and your balance; only if you are sure, clear it.';
+  'Look at your inventory and your balance, or at the level of the rune; only if you are sure, clear it.';
 export const UNSETTLED_CLEAR = 'I checked: clear it';
 export const UNSETTLED_CLEAR_A11Y = (what: string): string =>
   `Clear the unsettled purchase of ${what}, after checking the inventory and the balance`;
 
 /** One unsettled purchase as a line: what, how much, its state, and the note the flow left. */
 export const unsettledLine = (record: {
+  readonly productId: string;
   readonly itemId: number;
   readonly price: number;
   readonly status: string;
   readonly note: string | null;
 }): string =>
-  `${record.itemId} · ${String(record.price).replace('.', ',')} NCG · ${record.status}` +
+  `${isEnhancement(record.productId) ? 'Rune ' : ''}${record.itemId} · ${String(record.price).replace('.', ',')} NCG · ${record.status}` +
   (record.note === null ? '' : ` · ${record.note}`);
 
 /** `0x1a2b…c3d4`: enough to tell accounts apart on a phone. */

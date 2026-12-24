@@ -12,6 +12,7 @@ import {
   type RunePlace,
 } from '@/core/collection';
 import { statFormatter, type AvatarRunes } from '@/core/common';
+import type { RuneStep } from '@/core/common/runeEnhancement';
 import { formatNcg } from '@/core/purchase';
 
 import { runesStrings as words } from './strings';
@@ -63,6 +64,8 @@ export interface RuneRowUi {
   readonly gainText: string | null;
   /** What the level costs on the market; null before a reading and for a finished rune. */
   readonly priceText: string | null;
+  /** The next level, when it can be paid now and is certain to succeed. */
+  readonly step: RuneStep | null;
   /** There are stones to buy, and enough of them on sale. */
   readonly toBuy: boolean;
   readonly worthText: string | null;
@@ -131,6 +134,9 @@ const figuresOf = (rune: Rune, level: number): readonly RuneFigureUi[] => {
   }
   return figures;
 };
+
+/** `RuneCostSheet`'s rate of a level that cannot be missed. */
+const CERTAIN = 10_000;
 
 const sameAccount = (a: string, b: string): boolean =>
   a.toLowerCase().replace(/^0x/, '') === b.toLowerCase().replace(/^0x/, '');
@@ -262,6 +268,17 @@ const toRow = (
     costText,
     verdict,
     gainText,
+    step:
+      next.kind === 'COST' && next.short.length === 0 && next.cost.rate === CERTAIN
+        ? {
+            runeId: rune.id,
+            ticker: rune.ticker,
+            from: level,
+            stones: next.cost.stones,
+            crystal: next.cost.crystal,
+            ncg: next.cost.ncg,
+          }
+        : null,
     priceText: price?.text ?? null,
     toBuy: price?.toBuy ?? false,
     worthText,

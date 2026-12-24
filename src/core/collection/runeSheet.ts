@@ -37,6 +37,8 @@ export interface RuneCost {
   readonly stones: number;
   readonly crystal: number;
   readonly ncg: number;
+  /** Out of 10000. The cost is paid even when the level is missed; today every level is certain. */
+  readonly rate: number;
 }
 
 export interface Rune {
@@ -177,6 +179,7 @@ const parseCosts = (csv: string): ReadonlyMap<number, readonly RuneCost[]> => {
       stones: row.integer('rune_stone_quantity'),
       crystal: row.integer('crystal_quantity'),
       ncg: row.integer('ncg_quantity'),
+      rate: row.integer('level_up_success_rate'),
     });
   }
   return byRune;
