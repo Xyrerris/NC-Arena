@@ -3396,3 +3396,7 @@ and sheet with one lot, dark at 1× and light at 360 dp / 200 %.
 
 **Not covered.** No stones have been bought for real: the first is the owner's, on a cheap lot. The live sheet, the outcomes
 and a list of several lots were tested, not seen on a device.
+
+After a confirmed purchase, only the new reading of the stones held stops a second one for the same level: a node that
+answers from before that block would let it through, and the surplus stones would be kept. Confirmed records are never
+trimmed from the log, and a payment writes up to 20 of them.
