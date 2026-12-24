@@ -193,19 +193,76 @@ export function buildBuyProducts(args: BuyProductsArgs): Result<BencodexValue, T
     if (!entry.ok) return entry;
     products.push(entry.value);
   }
-  return ok(
-    dict([
-      ['type_id', BUY_PRODUCT_TYPE_ID],
-      [
-        'values',
-        dict([
-          ['a', buyer],
-          ['id', args.actionId],
-          ['p', products],
-        ]),
-      ],
-    ]),
-  );
+  return ok(buyAction(buyer, args.actionId, products));
+}
+
+const buyAction = (
+  buyer: Uint8Array,
+  actionId: Uint8Array,
+  products: readonly BencodexValue[],
+): BencodexValue =>
+  dict([
+    ['type_id', BUY_PRODUCT_TYPE_ID],
+    [
+      'values',
+      dict([
+        ['a', buyer],
+        ['id', actionId],
+        ['p', products],
+      ]),
+    ],
+  ]);
+
+/** lib9c's `BuyProduct.Capacity`: the chain refuses an action with more products. */
+export const MAX_PRODUCTS = 20;
+
+export interface BuyStonesArgs {
+  readonly buyerAvatar: string;
+  readonly offers: readonly {
+    readonly productId: string;
+    readonly rawPrice: bigint;
+    readonly sellerAgent: Uint8Array;
+    readonly sellerAvatar: Uint8Array;
+  }[];
+  readonly currency: BencodexValue;
+  readonly actionId: Uint8Array;
+}
+
+/**
+ * `buy_product3` for lots of rune stones. Five fields each, and **neither the stone nor how many**:
+ * the chain checks only the price and the seller, so whoever builds this must have read the lot
+ * itself from the chain first (`stoneOffer.ts`).
+ */
+export function buildBuyStones(args: BuyStonesArgs): Result<BencodexValue, TransactionError> {
+  const buyer = addressBytes(args.buyerAvatar);
+  if (buyer === null) {
+    return fail('BAD_ADDRESS', 'The avatar address is not 40 hexadecimal digits.');
+  }
+  if (args.actionId.length !== 16) return fail('BAD_OFFER', 'An action id is 16 bytes.');
+  const ids = new Set(args.offers.map(({ productId }) => productId.toLowerCase()));
+  if (ids.size === 0 || ids.size > MAX_PRODUCTS || ids.size !== args.offers.length) {
+    return fail('BAD_OFFER', `One payment holds 1 to ${MAX_PRODUCTS} different lots.`);
+  }
+  const products: BencodexValue[] = [];
+  for (const offer of args.offers) {
+    const productId = guidBytes(offer.productId);
+    if (
+      productId === null ||
+      offer.rawPrice <= 0n ||
+      offer.sellerAgent.length !== 20 ||
+      offer.sellerAvatar.length !== 20
+    ) {
+      return fail('BAD_OFFER', 'A lot has a malformed id, price or seller.');
+    }
+    products.push([
+      productId,
+      [args.currency, offer.rawPrice],
+      offer.sellerAgent,
+      offer.sellerAvatar,
+      'FungibleAssetValue',
+    ]);
+  }
+  return ok(buyAction(buyer, args.actionId, products));
 }
 
 export function buildBuyProduct(args: BuyProductArgs): Result<BencodexValue, TransactionError> {

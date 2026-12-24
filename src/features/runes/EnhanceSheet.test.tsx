@@ -180,7 +180,7 @@ describe('EnhanceSheet', () => {
     await press('enhance-real');
     await type('nope');
     await press('enhance-confirm');
-    await said(words.enhanceWrong);
+    await said(words.spendWrong);
 
     held = heldAt(2, 70);
     await press('enhance-real');
@@ -197,7 +197,7 @@ describe('EnhanceSheet', () => {
     await press('enhance-real');
     await type(PASSPHRASE);
     await press('enhance-confirm');
-    await said(words.enhanceRefused('Odd.'));
+    await said(words.spendRefused('Odd.'));
     expect(parsePurchaseLog(log).records.at(-1)?.status).toBe('failed');
   });
 

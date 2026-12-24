@@ -23,6 +23,8 @@ export interface StonePrices {
   readonly start: () => void;
   readonly stop: () => void;
   readonly retryFailed: () => void;
+  /** Drops lots that are no longer to be had, so the prices are worked out from the others. */
+  readonly forget: (productIds: readonly string[]) => void;
 }
 
 const NOTHING_READ: StoneOutcomes = new Map();
@@ -64,12 +66,31 @@ export const useStonePrices = (planet: Planet, tickers: readonly string[]): Ston
     [stoneMarket, planet],
   );
 
+  const forget = useCallback((productIds: readonly string[]) => {
+    const gone = new Set(productIds);
+    setOutcomes(
+      (before) =>
+        new Map(
+          [...before].map(([ticker, outcome]) => [
+            ticker,
+            outcome.kind === 'ready'
+              ? {
+                  ...outcome,
+                  listings: outcome.listings.filter((lot) => !gone.has(lot.productId)),
+                }
+              : outcome,
+          ]),
+        ),
+    );
+  }, []);
+
   const failed = [...outcomes].filter(([, outcome]) => outcome.kind === 'failed');
   return {
     phase,
     outcomes,
     total,
     failed: failed.length,
+    forget,
     start: () => read(tickers, NOTHING_READ),
     stop: () => {
       run.current?.abort();

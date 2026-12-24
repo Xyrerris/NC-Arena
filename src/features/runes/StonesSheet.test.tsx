@@ -1,0 +1,237 @@
+/**
+ * Buying the stones of a level from its row (ADR-0057), with a fake market, chain and sender. The
+ * build's switch stays off, so `resolveMode` is replaced to let the live sheet be seen.
+ */
+
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { ok, type AvatarRunes, type RuneSheets, type StoneOffer } from '@/core/common';
+import { parsePurchaseLog } from '@/core/common/purchaseLog';
+import { transactionId } from '@/core/common/transaction';
+import { ArenaDataProvider, createSheetLibrary } from '@/core/data';
+import {
+  TEST_AGENT_ADDRESS,
+  createFakeTransactionSource,
+  createStubLiveData,
+  createTestDatabase,
+  createTestRepository,
+  writeTestKeystore,
+  type TestDatabase,
+} from '@/core/testing';
+import { RUNE_SHEETS } from '@/core/testing/runeFixtures';
+
+import { RunesScreen } from './RunesScreen';
+import { runesStrings as words } from './strings';
+
+jest.mock('@/core/common/purchasePolicy', () => ({
+  ...jest.requireActual('@/core/common/purchasePolicy'),
+  resolveMode: (stored: string | null) => (stored === 'live' ? 'live' : 'dry-run'),
+}));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+
+const METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 24, left: 0, right: 0, bottom: 16 },
+};
+const AVATAR = {
+  planet: 'heimdall',
+  address: '0x1023d8f22c6f5a8701e56a95e18fb2dbe436b41f',
+} as const;
+const T = 'RUNESTONE_FENRIR1';
+const PASSPHRASE = 'hunter2';
+const heldWith = (stones: number): AvatarRunes => ({
+  levels: new Map([[10001, 1]]),
+  stones: new Map([[T, stones]]),
+  crystal: 4000,
+  ncg: 12.7,
+  avatarLevel: 100,
+  agentAddress: `0x${TEST_AGENT_ADDRESS}`,
+});
+const lot = (n: number, price: number, quantity: number) => ({
+  productId: `00000000-0000-0000-0000-00000000000${n}`,
+  ticker: T,
+  price,
+  quantity,
+  sellerAgentAddress: 'f0',
+});
+/** 55 stones are missing: lots 1 and 2 for 3 NCG, and lot 3 alone for 9. */
+const LOTS = [lot(1, 2, 50), lot(2, 1, 20), lot(3, 9, 100)];
+
+describe('StonesSheet', () => {
+  let handle: TestDatabase;
+  let mode: 'live' | 'dry-run';
+  let batchLimit: number | null;
+  let log: string | null;
+  let held: AvatarRunes;
+  let sold: string[];
+  let onChainTicker: string;
+  let staged: Uint8Array[];
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    handle = createTestDatabase();
+    mode = 'live';
+    batchLimit = 50;
+    log = null;
+    held = heldWith(5);
+    sold = [];
+    onChainTicker = T;
+    staged = [];
+  });
+  afterEach(async () => {
+    await cleanup();
+    handle.close();
+  });
+
+  const press = async (testID: string): Promise<void> => {
+    await act(async () => {
+      fireEvent.press(screen.getByTestId(testID));
+    });
+  };
+  const open = async (): Promise<void> => {
+    const { repository } = createTestRepository(handle.db);
+    jest.spyOn(repository, 'getViewerAvatar').mockReturnValue(AVATAR);
+    const runeSheets = createSheetLibrary<RuneSheets>({
+      source: { name: 'test', read: () => Promise.resolve(ok(RUNE_SHEETS)) },
+    });
+    const transactions = createFakeTransactionSource();
+    const gold = await transactions.goldCurrency('heimdall');
+    if (!gold.ok) throw new Error('no gold');
+    const offerOf = (id: string): StoneOffer | null => {
+      const found = LOTS.find((each) => each.productId === id);
+      return found === undefined || sold.includes(id)
+        ? null
+        : {
+            productId: id,
+            ticker: onChainTicker,
+            quantity: found.quantity,
+            currency: gold.value.currency,
+            rawPrice: BigInt(found.price * 100),
+            sellerAgent: new Uint8Array(20).fill(1),
+            sellerAvatar: new Uint8Array(20).fill(2),
+          };
+    };
+    await render(
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ArenaDataProvider
+          value={{
+            repository,
+            useLiveData: createStubLiveData(),
+            runeSheets,
+            runes: { name: 'test', readRunes: () => Promise.resolve(ok(held)) },
+            stoneMarket: {
+              name: 'test',
+              scanStones: (_planet, ticker) => Promise.resolve(ok(ticker === T ? LOTS : [])),
+            },
+            stoneOffers: {
+              name: 'test',
+              readOffers: (_planet, ids) => Promise.resolve(ok(ids.map(offerOf))),
+            },
+            transactions,
+            keystore: { get: () => writeTestKeystore(PASSPHRASE), set: () => {}, clear: () => {} },
+            purchases: {
+              getLimit: () => 10,
+              setLimit: () => {},
+              getBatchLimit: () => batchLimit,
+              setBatchLimit: () => {},
+              getLog: () => log,
+              setLog: (json) => {
+                log = json;
+              },
+              getMode: () => mode,
+              setMode: () => {},
+            },
+            sender: {
+              name: 'fake',
+              stage: (_planet, signed) => {
+                staged.push(signed);
+                return Promise.resolve(ok(transactionId(signed)));
+              },
+              result: () => {
+                held = heldWith(75);
+                return Promise.resolve(ok({ status: 'SUCCESS', blockIndex: 9, exceptions: [] }));
+              },
+            },
+          }}
+        >
+          <RunesScreen />
+        </ArenaDataProvider>
+      </SafeAreaProvider>,
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId('runes-buy-10001')).toBeNull();
+    await press('runes-prices-read');
+    await press('runes-buy-10001');
+  };
+  const text = (testID: string): unknown => screen.getByTestId(testID).props.children;
+  const said = (what: string | RegExp) =>
+    waitFor(() => screen.getByText(what), { timeout: 10_000 });
+  const confirm = async (): Promise<void> => {
+    await press('stones-real');
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('stones-passphrase'), PASSPHRASE);
+    });
+    await press('stones-confirm');
+  };
+
+  it('says what is bought and what it leaves, then buys it once and leads to the level', async () => {
+    await open();
+    expect(text('stones-total')).toBe('70 stones in 2 lots, 3 NCG');
+    expect(text('stones-left')).toBe('Leaves you 9,7 NCG');
+    expect(screen.queryByTestId('stones-passphrase')).toBeNull();
+    expect(screen.queryByTestId('stones-enhance')).toBeNull();
+
+    await confirm();
+    await said(/Bought 70 stones/);
+    expect(staged).toHaveLength(1);
+    expect(parsePurchaseLog(log).records.map((r) => r.status)).toEqual(['confirmed', 'confirmed']);
+
+    await waitFor(() => screen.getByTestId('stones-enhance'));
+    await press('stones-enhance');
+    expect(screen.queryByTestId('stones-sheet')).toBeNull();
+    expect(text('enhance-levels')).toBe('Level 1 to 2');
+    expect(staged).toHaveLength(1);
+  });
+
+  it('sends nothing in a dry run', async () => {
+    mode = 'dry-run';
+    await open();
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId('stones-passphrase'), PASSPHRASE);
+    });
+    await press('stones-try');
+    await said(/nothing sent/);
+    expect(staged).toHaveLength(0);
+  });
+
+  it('buys nothing when a lot was sold, and prices the level again without it', async () => {
+    await open();
+    sold = [LOTS[0]?.productId ?? ''];
+    await confirm();
+    await said(/1 of the lots was sold/);
+    expect(staged).toHaveLength(0);
+    expect(log).toBeNull();
+
+    await press('stones-close');
+    await press('runes-buy-10001');
+    expect(text('stones-total')).toBe('100 stones in 1 lot, 9 NCG');
+  });
+
+  it('buys nothing when the chain holds other stones than the market says', async () => {
+    onChainTicker = 'RUNESTONE_CRI';
+    await open();
+    await confirm();
+    await said(/not the one shown here/);
+    expect(staged).toHaveLength(0);
+  });
+
+  it('says a limit is in the way before asking for the passphrase', async () => {
+    batchLimit = null;
+    await open();
+    expect(text('stones-blocked')).toContain('batch limit');
+    expect(screen.queryByTestId('stones-real')).toBeNull();
+    expect(screen.getByTestId('stones-open-you')).toBeTruthy();
+    expect(words.stonesLater(20, 3)).toContain('3 more');
+  });
+});

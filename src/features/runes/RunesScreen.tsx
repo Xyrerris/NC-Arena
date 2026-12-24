@@ -2,7 +2,7 @@
  * The Runes section (ADR-0054): every rune of the game with the viewer's level, what it gives now
  * and at the next level, and whether that level can be paid; on request, what its stones cost
  * on the market and which level is worth most (ADR-0055). A level that can be paid is enhanced from
- * its row (ADR-0056); nothing here buys. The whole reading is one unit, so a balance that did not
+ * its row (ADR-0056); the stones it is missing are bought there too (ADR-0057). The whole reading is one unit, so a balance that did not
  * come back is a failure and never a "cannot".
  */
 
@@ -13,6 +13,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { statFormatter, type AvatarRunes } from '@/core/common';
 import type { RuneStep } from '@/core/common/runeEnhancement';
+import type { StoneOrder } from '@/core/common/stoneBuying';
 import { useViewerAvatar } from '@/core/data';
 import {
   AppBar,
@@ -33,6 +34,7 @@ import {
 import type { ViewerAvatar } from '@/core/model';
 
 import { EnhanceSheet } from './EnhanceSheet';
+import { StonesSheet } from './StonesSheet';
 import {
   NO_FILTERS,
   PLACES,
@@ -100,6 +102,7 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
   const [sort, setSort] = useState<RuneSort>('GRADE');
   // The row as it was when the sheet opened: a refresh under it must not change what it asks.
   const [enhancing, setEnhancing] = useState<Enhancing | null>(null);
+  const [buying, setBuying] = useState<{ order: StoneOrder; ncg: number } | null>(null);
   // A finished rune needs no stones.
   const tickers = useMemo(
     () =>
@@ -134,6 +137,13 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
     );
   }
 
+  const enhance = (row: RuneRowUi, step: RuneStep): void =>
+    setEnhancing({ row, step, held: data.held });
+  // The stones just bought, once the avatar's own reading has them.
+  const supplied =
+    buying === null ? undefined : ui.rows.find((row) => row.id === buying.order.runeId);
+  const next = supplied?.step ?? null;
+
   return (
     <>
       <FlashList
@@ -144,7 +154,8 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
         renderItem={({ item }) => (
           <RuneRow
             row={item}
-            onEnhance={(step) => setEnhancing({ row: item, step, held: data.held })}
+            onEnhance={(step) => enhance(item, step)}
+            onBuy={(order) => setBuying({ order, ncg: data.held.ncg })}
           />
         )}
         ListHeaderComponent={
@@ -194,6 +205,24 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
         contentContainerStyle={styles.list}
         testID="runes-list"
       />
+      {buying === null ? null : (
+        <StonesSheet
+          avatar={avatar}
+          order={buying.order}
+          ncg={buying.ncg}
+          onClose={() => setBuying(null)}
+          onGone={prices.forget}
+          onBought={refresh}
+          onEnhance={
+            supplied === undefined || next === null
+              ? null
+              : () => {
+                  setBuying(null);
+                  enhance(supplied, next);
+                }
+          }
+        />
+      )}
       {enhancing === null ? null : (
         <EnhanceSheet
           avatar={avatar}
@@ -445,9 +474,17 @@ function Filters({
   );
 }
 
-function RuneRow({ row, onEnhance }: { row: RuneRowUi; onEnhance: (step: RuneStep) => void }) {
+function RuneRow({
+  row,
+  onEnhance,
+  onBuy,
+}: {
+  row: RuneRowUi;
+  onEnhance: (step: RuneStep) => void;
+  onBuy: (order: StoneOrder) => void;
+}) {
   const { color } = useTheme();
-  const { step } = row;
+  const { step, order } = row;
   return (
     <View style={[styles.row, { borderBottomColor: color.divider }]}>
       {/* One swipe stop for what the rune says; its button is another. */}
@@ -512,6 +549,17 @@ function RuneRow({ row, onEnhance }: { row: RuneRowUi; onEnhance: (step: RuneSte
           </ThemedText>
         </View>
       </View>
+      {order === null ? null : (
+        <View style={styles.action}>
+          <ThemedButton
+            label={words.buyStones}
+            accessibilityLabel={words.buyStonesA11y(row.name, order.from + 1)}
+            variant="secondary"
+            onPress={() => onBuy(order)}
+            testID={`runes-buy-${row.id}`}
+          />
+        </View>
+      )}
       {step === null ? null : (
         <View style={styles.action}>
           <ThemedButton

@@ -3365,3 +3365,34 @@ emulator: the button and the sheet, dark at 1× without a keystore, light at 360
 **Not covered.** No enhancement has been sent for real: the first is the owner's, on a cheap level. The live sheet and the
 outcome messages were tested, not seen on a device. Several levels at once, and buying the missing stones (phase 4). Clearing an
 enhancement by hand while its transaction is still on its way lets a second one through, and both would climb.
+
+## ADR-0057 — Buying the stones a level is missing
+
+**Status.** Accepted (2026-12-24, owner asked for phase 4). Extends ADR-0055 and ADR-0056; the sending rules are ADR-0044's.
+
+**Context.** `buy_product3` names a lot of stones by product id, price and seller. It says **neither which stone nor how
+many**, and the chain does not compare them: a wrong row in the market service would be signed unseen.
+
+**Decision.**
+
+- **What is paid for is read from the chain,** just before signing: each lot's own state (`stoneOffer.ts`). Stone,
+  quantity and price must be the ones shown, the currency the planet's NCG. Sellers are taken from the chain. A product
+  never changes under its id, so what was read is what is bought, or the purchase fails.
+- **One payment for all the lots, or none.** The chain takes 20 products at most; a level that needs more says how many are
+  left, and they are bought after.
+- **Offered only when stones are all that is missing** and the account covers the stones and the level's own NCG.
+- **Limits:** each lot under the limit per purchase; several lots, also under the batch limit. Said before the passphrase.
+- **Not twice:** a record per lot, by product id, in the purchases' log. While anything sent for a rune has no known end,
+  nothing is bought for it, since other lots of the same stone would do as well. Held stones and level are read again, and
+  must be as shown.
+- **A lot that is sold or different** stops the purchase and leaves the list, and the level is priced again without it.
+- **Buying and enhancing stay two payments,** each with its passphrase. After the first, the sheet leads to the second.
+- `useSpend` and `SpendSheet` hold what the two have in common.
+
+**Checked (2026-12-24).** The action is byte for byte that of two purchases executed on Heimdall and Odin. 263 lots of three
+stones on both planets: market service and chain agree on all. Both planets' nodes built a payment of 20 real lots for a test key
+and every check up to the signature passed; nothing was sent. Seen on the throwaway emulator with the owner's avatar: rows
+and sheet with one lot, dark at 1× and light at 360 dp / 200 %.
+
+**Not covered.** No stones have been bought for real: the first is the owner's, on a cheap lot. The live sheet, the outcomes
+and a list of several lots were tested, not seen on a device.

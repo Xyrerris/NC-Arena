@@ -27,6 +27,8 @@ const recordSchema = z.object({
   productId: z.string().min(1),
   planet: z.string().min(1),
   itemId: z.number().int().safe(),
+  /** What it is, in words, where the item id alone does not say. */
+  what: z.string().optional(),
   /** NCG, the price that was confirmed. */
   price: z.number().finite().nonnegative(),
   mode: z.enum(['dry-run', 'live']),

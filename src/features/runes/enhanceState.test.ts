@@ -1,4 +1,5 @@
-import { costOf, describeEnhance } from './enhanceState';
+import { costOf, enhanceWords } from './enhanceState';
+import { describeSpend } from './spendState';
 
 const STEP = { runeId: 1, ticker: 'T', from: 4, stones: 60, crystal: 0, ncg: 3 };
 const transactionId = 'ab'.repeat(32);
@@ -8,7 +9,8 @@ it('names only what the level costs', () => {
 });
 
 it('offers another press only when nothing is on its way, done or in doubt', () => {
-  const open = (state: Parameters<typeof describeEnhance>[0]) => describeEnhance(state, STEP).open;
+  const open = (state: Parameters<typeof describeSpend>[0]) =>
+    describeSpend(state, enhanceWords(STEP)).open;
   expect(open({ kind: 'idle' })).toBe(true);
   expect(open({ kind: 'problem', message: 'x' })).toBe(true);
   expect(open({ kind: 'working' })).toBe(false);
@@ -29,9 +31,9 @@ it('offers another press only when nothing is on its way, done or in doubt', () 
 });
 
 it('never calls an unknown end a failure', () => {
-  const { text } = describeEnhance(
+  const { text } = describeSpend(
     { kind: 'settled', transactionId, outcome: { kind: 'unknown', message: 'Still waiting.' } },
-    STEP,
+    enhanceWords(STEP),
   );
   expect(text).toContain('Do not enhance this rune again');
 });

@@ -38,6 +38,7 @@ import type {
   RuneSheets,
   RuneSource,
   StoneMarketSource,
+  StoneOfferSource,
   TransactionSender,
   TransactionSource,
 } from '../common';
@@ -58,6 +59,7 @@ import {
   NodeInventorySource,
   NodeRuneSheetSource,
   NodeRuneSource,
+  NodeStoneOfferSource,
   NodeTransactionSender,
   NodeTransactionSource,
   PlanetRegistrySource,
@@ -189,6 +191,9 @@ export const runeSheetLibrary: SheetLibrary<RuneSheets> = createSheetLibrary({
 
 /** What an avatar's runes are and what it holds to enhance them, from a plain node. */
 export const runeSource: RuneSource = new NodeRuneSource(endpointBook.nodes);
+
+/** Lots of stones as the chain holds them, read before one is paid for (ADR-0057). */
+export const stoneOfferSource: StoneOfferSource = new NodeStoneOfferSource(endpointBook.nodes);
 
 /** Who is at an avatar address, read from the same two public services. */
 export const avatarSource: AvatarSource = new FallbackAvatarSource([

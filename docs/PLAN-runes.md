@@ -1,6 +1,7 @@
 # Plan — Runes: from reading to enhancing
 
-Phases 1 to 3 are done: ADR-0054, ADR-0055, ADR-0056. **The first real enhancement is still to be made, by the owner.** **Each later phase starts only when the owner says so.** The facts below were
+All four phases are built: ADR-0054 to ADR-0057. **The first real enhancement and the first real purchase of stones are
+still to be made, by the owner.** The facts below were
 read on 2026-12-23 from the chain, the market service and lib9c's `main`.
 
 | Phase | What                                                                               |

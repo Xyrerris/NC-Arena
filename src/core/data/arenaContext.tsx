@@ -21,6 +21,7 @@ import type {
   RuneSheets,
   RuneSource,
   StoneMarketSource,
+  StoneOfferSource,
   TransactionSender,
   TransactionSource,
 } from '../common';
@@ -67,6 +68,8 @@ export interface ArenaData {
   runes?: RuneSource;
   /** Rune stones on sale. Optional like the rest: only the Runes section reads it. */
   stoneMarket?: StoneMarketSource;
+  /** The same lots as the chain holds them: what a purchase of stones is checked against. */
+  stoneOffers?: StoneOfferSource;
   /**
    * How much NCG an account holds, for the purchase card (ADR-0044, step A). Optional like the
    * rest; without it the card says the balance could not be read instead of guessing one.

@@ -145,6 +145,20 @@ describe('with the market read', () => {
     expect(rune.a11y).toContain('10 NCG');
   });
 
+  it('offers the stones only when they are all that is missing, 20 lots at a time', () => {
+    const order = (outcomes: StoneOutcomes, held = RICH) => at(priced(outcomes, held), 10035).order;
+    expect(order(read(CRI, lot(CRI, 1, 10)))).toMatchObject({ ticker: CRI, from: 0, later: 0 });
+    expect(order(read(CRI, lot(CRI, 1, 4)))).toBeNull();
+    expect(order(read(CRI, lot(CRI, 101, 10)))).toBeNull();
+    expect(order(read(CRI, lot(CRI, 1, 10)), { ...RICH, crystal: 99 })).toBeNull();
+
+    const cost = BOOK.runes.find((each) => each.id === 10035)?.costs[0]?.stones ?? 0;
+    const none = { ...RICH, stones: new Map([[CRI, cost - 25]]) };
+    const single = Array.from({ length: 30 }, (_, n) => lot(CRI, 1, 1, `f${n}`));
+    expect(order(read(CRI, ...single), none)).toMatchObject({ later: 5 });
+    expect(order(read(CRI, ...single), none)?.lots).toHaveLength(20);
+  });
+
   it('leaves out the lots of the same account, however the address is spelled', () => {
     const own = lot(CRI, 1, 10, 'abc0000000000000000000000000000000000001');
     expect(at(priced(read(CRI, own)), 10035).priceText).toBe('No stones on sale');

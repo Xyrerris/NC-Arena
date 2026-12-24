@@ -46,6 +46,7 @@ export type {
   StoneLot,
   StoneMarketSource,
 } from './runeSource';
+export type { StoneOffer, StoneOfferSource } from './stoneOffer';
 export type { GameSheets, SheetError, SheetFailure, SheetSource } from './sheetSource';
 export type {
   StageError,
