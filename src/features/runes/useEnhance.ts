@@ -1,4 +1,4 @@
-/** Runs the enhancement of one level (ADR-0056). */
+/** Runs the enhancement of the chosen levels (ADR-0056, ADR-0058). */
 
 import { useMemo } from 'react';
 

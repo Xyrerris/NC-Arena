@@ -10,6 +10,7 @@ import {
   filterRunes,
   filtersSummary,
   sortRunes,
+  climbGain,
   toRunesUi,
 } from './runesUiState';
 import type { StoneOutcomes } from './useStonePrices';
@@ -114,6 +115,25 @@ it('says which filters are in use', () => {
   expect(
     filtersSummary({ toBuy: true, status: 'READY', grade: 9, stat: 'HP', place: 'ARENA' }),
   ).toBe('Stones to buy · Can enhance · Grade 9 · HP · Arena');
+});
+
+it('says how far a rune can go with what is held, and what that gives', () => {
+  const held: AvatarRunes = {
+    ...HELD,
+    levels: new Map(),
+    stones: new Map([['RUNESTONE_FENRIR1', 519]]),
+    crystal: 99_999,
+  };
+  const row = toRunesUi(BOOK, held).rows.find((each) => each.id === 10001);
+  expect(row?.verdict).toBe('Can reach level 2 now');
+  expect(row?.steps.map((step) => [step.from, step.levels, step.stones])).toEqual([
+    [0, 1, 400],
+    [0, 2, 460],
+  ]);
+  // One level says the same as the row.
+  const cp = (text: string | null | undefined) => text?.split(' · ')[0];
+  expect(cp(climbGain(BOOK, held, 10001, 1))).toBe(cp(row?.gainText));
+  expect(climbGain(BOOK, held, 10001, 2)).toContain('Rune bonus +30,046%');
 });
 
 describe('with the market read', () => {

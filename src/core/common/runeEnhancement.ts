@@ -1,5 +1,6 @@
 /**
- * Enhancing a rune by one level, from the person's "enhance" to the signature or the send (ADR-0056).
+ * Enhancing a rune by one or more levels, from the person's "enhance" to the signature or the send (ADR-0056,
+ * ADR-0058).
  *
  * The action is lib9c's `runeEnhancement2`: the avatar, the rune, and how many levels to climb **from
  * wherever the rune is when it executes**. It names no level and no cost, so nothing on the chain
@@ -77,12 +78,14 @@ export function buildRuneEnhancement({
   );
 }
 
-/** One level of one rune, as the person saw it. */
+/** The levels of one rune to climb in one payment, as the person saw them. */
 export interface RuneStep {
   readonly runeId: number;
   readonly ticker: string;
   /** The level it is at; 0 is a rune not owned yet. */
   readonly from: number;
+  /** How many levels to climb; the costs are for all of them. */
+  readonly levels: number;
   readonly stones: number;
   readonly crystal: number;
   readonly ncg: number;
@@ -168,7 +171,10 @@ export function checkEnhancement(input: EnhancePolicyInput): EnhanceRefusal | nu
   ].filter((part) => part !== null);
   return missing.length === 0
     ? null
-    : { code: 'SHORT', message: `Not enough ${missing.join(' and ')} for this level.` };
+    : {
+        code: 'SHORT',
+        message: `Not enough ${missing.join(' and ')} for ${shown.levels === 1 ? 'this level' : `these ${shown.levels} levels`}.`,
+      };
 }
 
 export interface EnhanceRequest extends Omit<EnhancePolicyInput, 'log'> {
@@ -224,7 +230,7 @@ export async function runEnhancement(request: EnhanceRequest): Promise<EnhanceOu
   const plain = buildRuneEnhancement({
     avatar: avatar.address,
     runeId: shown.runeId,
-    levels: 1,
+    levels: shown.levels,
     actionId: request.actionId,
   });
   const signed = plain.ok

@@ -79,3 +79,19 @@ export function describeSpend(state: SpendState, own: SpendWords): SpendStatus {
     }
   }
 }
+
+/** Whether what is asked may still change: nothing was sent, or the chain refused it. */
+export function canChange(state: SpendState): boolean {
+  switch (state.kind) {
+    case 'idle':
+    case 'problem':
+      return true;
+    case 'done':
+      return state.outcome.kind !== 'sent';
+    case 'settled':
+      return state.outcome.kind === 'failed';
+    case 'working':
+    case 'waiting':
+      return false;
+  }
+}

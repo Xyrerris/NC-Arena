@@ -1,7 +1,7 @@
 import { costOf, enhanceWords } from './enhanceState';
-import { describeSpend } from './spendState';
+import { canChange, describeSpend } from './spendState';
 
-const STEP = { runeId: 1, ticker: 'T', from: 4, stones: 60, crystal: 0, ncg: 3 };
+const STEP = { runeId: 1, ticker: 'T', from: 4, levels: 1, stones: 60, crystal: 0, ncg: 3 };
 const transactionId = 'ab'.repeat(32);
 
 it('names only what the level costs', () => {
@@ -36,4 +36,25 @@ it('never calls an unknown end a failure', () => {
     enhanceWords(STEP),
   );
   expect(text).toContain('Do not enhance this rune again');
+});
+
+it('lets the levels change only while nothing was sent, or once the chain refused it', () => {
+  expect(canChange({ kind: 'idle' })).toBe(true);
+  expect(canChange({ kind: 'problem', message: 'x' })).toBe(true);
+  expect(canChange({ kind: 'working' })).toBe(false);
+  expect(canChange({ kind: 'waiting', transactionId, uncertain: false })).toBe(false);
+  const settled = (kind: 'failed' | 'unknown' | 'confirmed') =>
+    canChange({
+      kind: 'settled',
+      transactionId,
+      outcome:
+        kind === 'failed'
+          ? { kind, reason: 'x', pieceGone: false }
+          : kind === 'unknown'
+            ? { kind, message: 'x' }
+            : { kind, blockIndex: 1 },
+    });
+  expect(settled('failed')).toBe(true);
+  expect(settled('unknown')).toBe(false);
+  expect(settled('confirmed')).toBe(false);
 });

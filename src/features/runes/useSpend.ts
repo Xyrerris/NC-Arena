@@ -66,6 +66,8 @@ export interface Spend {
   readonly mode: PurchaseMode;
   readonly hasKeystore: boolean;
   readonly run: (passphrase: string) => void;
+  /** Forgets what the last attempt said, once it is over: what is asked has changed. */
+  readonly reset: () => void;
 }
 
 export const useSpend = (plan: SpendPlan): Spend => {
@@ -166,5 +168,9 @@ export const useSpend = (plan: SpendPlan): Spend => {
     [plan, keystore, transactions, purchases, sender, runes, mode],
   );
 
-  return { state, mode, hasKeystore: keystore?.get() != null, run };
+  const reset = useCallback((): void => {
+    if (!busy.current) setState({ kind: 'idle' });
+  }, []);
+
+  return { state, mode, hasKeystore: keystore?.get() != null, run, reset };
 };

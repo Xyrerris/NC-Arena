@@ -28,6 +28,6 @@ export const leftAfter = (step: RuneStep, held: AvatarRunes): string =>
   );
 
 export const enhanceWords = (step: RuneStep): SpendWords => ({
-  confirmed: (id) => words.enhanceDone(step.from + 1, id),
+  confirmed: (id) => words.enhanceDone(step.from + step.levels, id),
   unknown: words.enhanceUnknown,
 });

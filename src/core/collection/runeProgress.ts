@@ -66,3 +66,34 @@ export function runeNext(
   if (held.ncg < cost.ncg) short.push('NCG');
   return { kind: 'COST', cost, short };
 }
+
+/** `RuneCostSheet`'s rate of a level that cannot be missed. */
+export const CERTAIN_RATE = 10_000;
+
+export type RuneClimb = Pick<RuneCost, 'stones' | 'crystal' | 'ncg'>;
+
+/**
+ * What climbing one level costs in all, then two, and so on, as far as what is held pays for. It
+ * stops at a level that could be missed: that one would be paid without being climbed.
+ */
+export function runeClimbs(
+  rune: Rune,
+  level: number,
+  held: Pick<AvatarRunes, 'stones' | 'crystal' | 'ncg'>,
+): readonly RuneClimb[] {
+  const own = held.stones.get(rune.ticker) ?? 0;
+  const climbs: RuneClimb[] = [];
+  let total: RuneClimb = { stones: 0, crystal: 0, ncg: 0 };
+  for (let target = level + 1; target <= rune.levels.length; target += 1) {
+    const cost = rune.costs.find((row) => row.from <= target && target <= row.to);
+    if (cost === undefined || cost.rate !== CERTAIN_RATE) break;
+    total = {
+      stones: total.stones + cost.stones,
+      crystal: total.crystal + cost.crystal,
+      ncg: total.ncg + cost.ncg,
+    };
+    if (total.stones > own || total.crystal > held.crystal || total.ncg > held.ncg) break;
+    climbs.push(total);
+  }
+  return climbs;
+}

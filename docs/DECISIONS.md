@@ -3400,3 +3400,25 @@ and a list of several lots were tested, not seen on a device.
 After a confirmed purchase, only the new reading of the stones held stops a second one for the same level: a node that
 answers from before that block would let it through, and the surplus stones would be kept. Confirmed records are never
 trimmed from the log, and a payment writes up to 20 of them.
+
+## ADR-0058 — Enhancing several levels in one payment
+
+**Status.** Accepted (2026-12-25, owner's request). Replaces the first point of ADR-0056, "one level per transaction".
+
+**Decision.**
+
+- **The row says the highest level that can be reached now,** and the sheet opens on it. There the number of levels is
+  chosen, from one to that, and cost, what is left and gain follow at once. Past ten levels it also moves by ten.
+- **The most is what the chain would take** (`runeClimbs`): the costs of every level added up, against the stones, crystal and
+  NCG held. It stops before a level that could be missed, which the chain would charge without climbing it.
+- **One transaction, one passphrase, all or nothing:** the chain sums the costs and refuses the whole if one balance is short.
+- **The record keeps the level it starts from,** as in ADR-0056: one climb from a level blocks any other from it, of any
+  length. The limit per purchase counts on the NCG of all the levels, and is now said before the passphrase.
+- **The choice is locked once something is sent,** and changing it forgets what the last dry run or refusal said.
+
+**Checked (2026-12-25).** lib9c's `RuneEnhancement` read again: target level, sum, final balance. The bytes for eight levels are
+those of a transaction Heimdall executed (ADR-0056). Seen on the throwaway emulator with the owner's avatar, no keystore:
+rows, and the sheet with two levels, dark at 1× and light at 360 dp / 200 %.
+
+**Not covered.** No enhancement sent for real. The steps of ten and the live sheet were tested, not seen on a device. Buying
+stones still looks at the next level only.

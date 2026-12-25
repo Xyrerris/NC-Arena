@@ -113,7 +113,9 @@ describe('RunesScreen', () => {
     expect(text('runes-owned')).toBe('1 of 3 runes');
     expect(text('runes-balance')).toBe('You hold 3.000 crystal and 12 NCG');
     expect(text('runes-ready')).toBe(words.ready(1));
-    expect(screen.getByTestId('runes-row-10001').props.accessibilityLabel).toContain(words.isReady);
+    expect(screen.getByTestId('runes-row-10001').props.accessibilityLabel).toContain(
+      'Can reach level',
+    );
   });
 
   it('narrows the list, and resets', async () => {

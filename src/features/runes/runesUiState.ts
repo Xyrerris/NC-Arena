@@ -1,9 +1,11 @@
 /** What the Runes screen shows, as plain values: the rows, the header and the filters (ADR-0054). */
 
 import {
+  CERTAIN_RATE,
   stonePurchase,
   pointsToNextBracket,
   runeBonusPoints,
+  runeClimbs,
   runeCp,
   runeLevelBonus,
   runeNext,
@@ -67,8 +69,8 @@ export interface RuneRowUi {
   readonly gainText: string | null;
   /** What the level costs on the market; null before a reading and for a finished rune. */
   readonly priceText: string | null;
-  /** The next level, when it can be paid now and is certain to succeed. */
-  readonly step: RuneStep | null;
+  /** One level, two and so on, as far as can be paid now and is certain to succeed. */
+  readonly steps: readonly RuneStep[];
   /** The stones to buy, when they are all that the next level is missing. */
   readonly order: StoneOrder | null;
   /** There are stones to buy, and enough of them on sale. */
@@ -140,9 +142,6 @@ const figuresOf = (rune: Rune, level: number): readonly RuneFigureUi[] => {
   return figures;
 };
 
-/** `RuneCostSheet`'s rate of a level that cannot be missed. */
-const CERTAIN = 10_000;
-
 const sameAccount = (a: string, b: string): boolean =>
   a.toLowerCase().replace(/^0x/, '') === b.toLowerCase().replace(/^0x/, '');
 
@@ -204,6 +203,37 @@ const priceOf = (
   };
 };
 
+/** The CP a rune gives more after `levels` more, each time with the rune bonus of that moment. */
+const cpGainOf = (
+  rune: Rune,
+  held: AvatarRunes,
+  levels: number,
+  bonusNow: number,
+  bonusThen: number,
+): number => {
+  const level = held.levels.get(rune.id) ?? 0;
+  return Math.floor(
+    runeCp(rune.levels[level + levels - 1], bonusThen, held.avatarLevel) -
+      runeCp(rune.levels[level - 1], bonusNow, held.avatarLevel),
+  );
+};
+
+/** What climbing `levels` levels of a rune gives. */
+export function climbGain(
+  book: RuneBook,
+  held: AvatarRunes,
+  runeId: number,
+  levels: number,
+): string | null {
+  const rune = book.runes.find((each) => each.id === runeId);
+  if (rune === undefined) return null;
+  const points = runeBonusPoints(book.runes, held.levels);
+  const now = runeLevelBonus(book.bonus, points);
+  const then = runeLevelBonus(book.bonus, points + rune.bonusCoef * levels);
+  const cp = words.cpGain(statFormatter.exact(cpGainOf(rune, held, levels, now, then)));
+  return then === now ? cp : `${cp} · ${words.climbBonus(bonusPercent(then - now))}`;
+}
+
 const toRow = (
   rune: Rune,
   held: AvatarRunes,
@@ -214,6 +244,13 @@ const toRow = (
   const level = held.levels.get(rune.id) ?? 0;
   const next = runeNext(rune, level, held);
   const ready = next.kind === 'COST' && next.short.length === 0;
+  const steps = runeClimbs(rune, level, held).map((cost, index) => ({
+    runeId: rune.id,
+    ticker: rune.ticker,
+    from: level,
+    levels: index + 1,
+    ...cost,
+  }));
   const figures = figuresOf(rune, level);
   const facts = words.facts(rune.grade, rune.kind, rune.places);
   const levelText = level === 0 ? words.missing : words.level(level, rune.levels.length);
@@ -233,12 +270,11 @@ const toRow = (
       : next.kind === 'NO_COST'
         ? words.noCost
         : ready
-          ? words.isReady
+          ? steps.length === 0
+            ? words.isReady
+            : words.canReach(level + steps.length)
           : words.isShort(next.short);
-  const cpGain = Math.floor(
-    runeCp(rune.levels[level], bonus.next, held.avatarLevel) -
-      runeCp(rune.levels[level - 1], bonus.now, held.avatarLevel),
-  );
+  const cpGain = cpGainOf(rune, held, 1, bonus.now, bonus.next);
   const gainText =
     next.kind === 'MAX'
       ? null
@@ -279,24 +315,14 @@ const toRow = (
     costText,
     verdict,
     gainText,
-    step:
-      next.kind === 'COST' && next.short.length === 0 && next.cost.rate === CERTAIN
-        ? {
-            runeId: rune.id,
-            ticker: rune.ticker,
-            from: level,
-            stones: next.cost.stones,
-            crystal: next.cost.crystal,
-            ncg: next.cost.ncg,
-          }
-        : null,
+    steps,
     order:
       price?.purchase != null &&
       price.ncg !== null &&
       price.ncg <= held.ncg &&
       next.kind === 'COST' &&
       next.short.every((what) => what === 'STONES') &&
-      next.cost.rate === CERTAIN
+      next.cost.rate === CERTAIN_RATE
         ? {
             runeId: rune.id,
             runeName: rune.name,

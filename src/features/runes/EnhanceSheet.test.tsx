@@ -24,6 +24,7 @@ import {
 } from '@/core/testing';
 import { RUNE_SHEETS } from '@/core/testing/runeFixtures';
 
+import { EnhanceSheet } from './EnhanceSheet';
 import { RunesScreen } from './RunesScreen';
 import { runesStrings as words } from './strings';
 
@@ -43,11 +44,11 @@ const AVATAR = {
   address: '0x1023d8f22c6f5a8701e56a95e18fb2dbe436b41f',
 } as const;
 const PASSPHRASE = 'hunter2';
-const heldAt = (level: number, stones: number): AvatarRunes => ({
+const heldAt = (level: number, stones: number, crystal = 4000, ncg = 12.7): AvatarRunes => ({
   levels: new Map([[10001, level]]),
   stones: new Map([['RUNESTONE_FENRIR1', stones]]),
-  crystal: 4000,
-  ncg: 12.7,
+  crystal,
+  ncg,
   avatarLevel: 100,
   agentAddress: `0x${TEST_AGENT_ADDRESS}`,
 });
@@ -59,6 +60,8 @@ describe('EnhanceSheet', () => {
   let log: string | null;
   let held: AvatarRunes;
   let status: TransactionStatus;
+  let after: AvatarRunes;
+  let limit: number | null;
   let staged: Uint8Array[];
 
   beforeEach(() => {
@@ -69,6 +72,8 @@ describe('EnhanceSheet', () => {
     keystoreText = writeTestKeystore(PASSPHRASE);
     log = null;
     held = heldAt(1, 70);
+    after = heldAt(2, 10);
+    limit = null;
     status = 'SUCCESS';
     staged = [];
   });
@@ -82,7 +87,7 @@ describe('EnhanceSheet', () => {
       fireEvent.press(screen.getByTestId(testID));
     });
   };
-  const open = async (): Promise<void> => {
+  const open = async (rune = '10001'): Promise<void> => {
     const { repository } = createTestRepository(handle.db);
     jest.spyOn(repository, 'getViewerAvatar').mockReturnValue(AVATAR);
     const runeSheets = createSheetLibrary<RuneSheets>({
@@ -100,7 +105,7 @@ describe('EnhanceSheet', () => {
             transactions: createFakeTransactionSource(),
             keystore: { get: () => keystoreText, set: () => {}, clear: () => {} },
             purchases: {
-              getLimit: () => null,
+              getLimit: () => limit,
               setLimit: () => {},
               getBatchLimit: () => null,
               setBatchLimit: () => {},
@@ -118,7 +123,7 @@ describe('EnhanceSheet', () => {
                 return Promise.resolve(ok(transactionId(signed)));
               },
               result: () => {
-                if (status === 'SUCCESS') held = heldAt(2, 10);
+                if (status === 'SUCCESS') held = after;
                 return Promise.resolve(ok({ status, blockIndex: 9, exceptions: ['A.Odd'] }));
               },
             },
@@ -129,7 +134,7 @@ describe('EnhanceSheet', () => {
       </SafeAreaProvider>,
     );
     await act(async () => {});
-    await press('runes-enhance-10001');
+    await press(`runes-enhance-${rune}`);
   };
   const type = async (text: string): Promise<void> => {
     await act(async () => {
@@ -163,6 +168,93 @@ describe('EnhanceSheet', () => {
     expect(JSON.stringify(log)).not.toContain(PASSPHRASE);
     // The row behind the sheet was read again.
     await waitFor(() => expect(screen.queryByTestId('runes-enhance-10001')).toBeNull());
+  });
+
+  it('opens on the most levels, and the cost follows the choice', async () => {
+    held = heldAt(1, 130, 6500);
+    after = heldAt(3, 10, 500);
+    await open();
+    expect(text('enhance-levels')).toBe('Level 1 to 3');
+    expect(text('enhance-count')).toBe('2 levels');
+    expect(text('enhance-cost')).toBe('Costs 120 stones · 6.000 crystal');
+    expect(text('enhance-left')).toBe('Leaves you 10 stones · 500 crystal');
+
+    await press('enhance-fewer');
+    expect(text('enhance-levels')).toBe('Level 1 to 2');
+    expect(text('enhance-cost')).toBe('Costs 60 stones · 3.000 crystal');
+    await press('enhance-max');
+
+    await press('enhance-real');
+    await type(PASSPHRASE);
+    await press('enhance-confirm');
+    await said(/the rune is at level 3/);
+    expect(staged).toHaveLength(1);
+    expect(Buffer.from(staged[0] ?? []).toString('latin1')).toContain('u1:tu1:2');
+    // What was paid for can no longer be changed.
+    expect(screen.queryByTestId('enhance-count')).toBeNull();
+  });
+
+  it('forgets what a dry run said when the levels change', async () => {
+    mode = 'dry-run';
+    held = heldAt(1, 130, 6500);
+    await open();
+    await type(PASSPHRASE);
+    await press('enhance-try');
+    await said(/nothing sent/);
+    await press('enhance-one');
+    expect(screen.queryByTestId('enhance-status')).toBeNull();
+    expect(screen.getByTestId('enhance-try')).toBeTruthy();
+    expect(staged).toHaveLength(0);
+  });
+
+  it('says the NCG limit is in the way before the passphrase, and not for fewer levels', async () => {
+    held = {
+      ...heldAt(1, 0, 9000),
+      levels: new Map(),
+      stones: new Map([['RUNESTONE_MJOLNIR', 300]]),
+    };
+    limit = 2;
+    await open('10051');
+    expect(text('enhance-cost')).toBe('Costs 300 stones · 5.000 crystal · 3 NCG');
+    expect(text('enhance-blocked')).toContain('limit of 2 NCG');
+    expect(screen.queryByTestId('enhance-real')).toBeNull();
+    await press('enhance-one');
+    expect(screen.queryByTestId('enhance-blocked')).toBeNull();
+    expect(screen.getByTestId('enhance-real')).toBeTruthy();
+  });
+
+  it('moves by ten where there are many levels, never past the ends', async () => {
+    const { repository } = createTestRepository(handle.db);
+    const steps = Array.from({ length: 12 }, (_, index) => ({
+      runeId: 10001,
+      ticker: 'RUNESTONE_FENRIR1',
+      from: 1,
+      levels: index + 1,
+      stones: index + 1,
+      crystal: 0,
+      ncg: 0,
+    }));
+    await render(
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <ArenaDataProvider value={{ repository, useLiveData: createStubLiveData() }}>
+          <EnhanceSheet
+            avatar={AVATAR}
+            name="Fenrir"
+            steps={steps}
+            held={held}
+            gainOf={() => null}
+            onClose={() => {}}
+            onEnhanced={() => {}}
+          />
+        </ArenaDataProvider>
+      </SafeAreaProvider>,
+    );
+    const seen = [text('enhance-count')];
+    for (const by of ['-10', '-10', '10', '10']) {
+      await press(`enhance-by-${by}`);
+      seen.push(text('enhance-count'));
+    }
+    expect(seen).toEqual(['12 levels', '2 levels', '1 level', '11 levels', '12 levels']);
   });
 
   it('sends nothing in a dry run', async () => {

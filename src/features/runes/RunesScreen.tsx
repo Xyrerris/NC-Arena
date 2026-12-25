@@ -11,8 +11,8 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import type { RuneBook } from '@/core/collection';
 import { statFormatter, type AvatarRunes } from '@/core/common';
-import type { RuneStep } from '@/core/common/runeEnhancement';
 import type { StoneOrder } from '@/core/common/stoneBuying';
 import { useViewerAvatar } from '@/core/data';
 import {
@@ -43,6 +43,7 @@ import {
   filterRunes,
   filtersSummary,
   sortRunes,
+  climbGain,
   toRunesUi,
   type RuneFilters,
   type RuneRowUi,
@@ -91,7 +92,7 @@ export function RunesScreen() {
 
 interface Enhancing {
   readonly row: RuneRowUi;
-  readonly step: RuneStep;
+  readonly book: RuneBook;
   readonly held: AvatarRunes;
 }
 
@@ -137,12 +138,10 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
     );
   }
 
-  const enhance = (row: RuneRowUi, step: RuneStep): void =>
-    setEnhancing({ row, step, held: data.held });
+  const enhance = (row: RuneRowUi): void => setEnhancing({ row, book: data.book, held: data.held });
   // The stones just bought, once the avatar's own reading has them.
   const supplied =
     buying === null ? undefined : ui.rows.find((row) => row.id === buying.order.runeId);
-  const next = supplied?.step ?? null;
 
   return (
     <>
@@ -154,7 +153,7 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
         renderItem={({ item }) => (
           <RuneRow
             row={item}
-            onEnhance={(step) => enhance(item, step)}
+            onEnhance={() => enhance(item)}
             onBuy={(order) => setBuying({ order, ncg: data.held.ncg })}
           />
         )}
@@ -214,11 +213,11 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
           onGone={prices.forget}
           onBought={refresh}
           onEnhance={
-            supplied === undefined || next === null
+            supplied === undefined || supplied.steps.length === 0
               ? null
               : () => {
                   setBuying(null);
-                  enhance(supplied, next);
+                  enhance(supplied);
                 }
           }
         />
@@ -227,9 +226,9 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
         <EnhanceSheet
           avatar={avatar}
           name={enhancing.row.name}
-          step={enhancing.step}
+          steps={enhancing.row.steps}
           held={enhancing.held}
-          gain={enhancing.row.gainText}
+          gainOf={(levels) => climbGain(enhancing.book, enhancing.held, enhancing.row.id, levels)}
           onClose={() => setEnhancing(null)}
           onEnhanced={refresh}
         />
@@ -480,11 +479,12 @@ function RuneRow({
   onBuy,
 }: {
   row: RuneRowUi;
-  onEnhance: (step: RuneStep) => void;
+  onEnhance: () => void;
   onBuy: (order: StoneOrder) => void;
 }) {
   const { color } = useTheme();
-  const { step, order } = row;
+  const { steps, order } = row;
+  const top = steps.at(-1);
   return (
     <View style={[styles.row, { borderBottomColor: color.divider }]}>
       {/* One swipe stop for what the rune says; its button is another. */}
@@ -560,13 +560,13 @@ function RuneRow({
           />
         </View>
       )}
-      {step === null ? null : (
+      {top === undefined ? null : (
         <View style={styles.action}>
           <ThemedButton
             label={words.enhance}
-            accessibilityLabel={words.enhanceA11y(row.name, step.from + 1)}
+            accessibilityLabel={words.enhanceA11y(row.name, top.from + top.levels)}
             variant="secondary"
-            onPress={() => onEnhance(step)}
+            onPress={onEnhance}
             testID={`runes-enhance-${row.id}`}
           />
         </View>

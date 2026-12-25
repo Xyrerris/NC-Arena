@@ -2,7 +2,13 @@
 
 import { bytesToHex, encodeBencodex, type BencodexValue } from '../common/bencodex';
 import { RUNE_SHEETS } from '../testing/runeFixtures';
-import { pointsToNextBracket, runeBonusPoints, runeLevelBonus, runeNext } from './runeProgress';
+import {
+  pointsToNextBracket,
+  runeBonusPoints,
+  runeClimbs,
+  runeLevelBonus,
+  runeNext,
+} from './runeProgress';
 import { parseRuneSheets } from './runeSheet';
 import { parseRuneState } from './runeState';
 
@@ -160,6 +166,23 @@ describe('runeNext', () => {
 
   it('stops at the highest level, and says when the sheet has no cost', () => {
     expect(runeNext(fenrir, 3, held(9999, 9999, 9))).toEqual({ kind: 'MAX' });
+  });
+
+  it('adds up the levels that can be paid together', () => {
+    const all = [
+      { stones: 400, crystal: 2000, ncg: 0 },
+      { stones: 460, crystal: 5000, ncg: 0 },
+      { stones: 520, crystal: 8000, ncg: 0 },
+    ];
+    expect(runeClimbs(fenrir, 0, held(9999, 9999, 0))).toEqual(all);
+    expect(runeClimbs(fenrir, 0, held(520, 7999, 0))).toEqual(all.slice(0, 2));
+    expect(runeClimbs(fenrir, 0, held(459, 9999, 0))).toEqual(all.slice(0, 1));
+    expect(runeClimbs(fenrir, 0, held(399, 9999, 0))).toEqual([]);
+    expect(runeClimbs(fenrir, 3, held(9999, 9999, 9))).toEqual([]);
+    expect(runeClimbs(mjolnir, 0, held(9999, 9999, 2.99))).toHaveLength(1);
+    // A level that could be missed ends the climb: it would be paid all the same.
+    const risky = fenrir.costs.map((row) => (row.from === 2 ? { ...row, rate: 9999 } : row));
+    expect(runeClimbs({ ...fenrir, costs: risky }, 0, held(9999, 9999, 0))).toHaveLength(1);
     expect(runeNext({ ...fenrir, costs: [] }, 1, held(1, 1, 1))).toEqual({ kind: 'NO_COST' });
   });
 });

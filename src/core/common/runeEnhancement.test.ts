@@ -79,6 +79,7 @@ const STEP = {
   runeId: 10001,
   ticker: 'RUNESTONE_FENRIR1',
   from: 1,
+  levels: 1,
   stones: 60,
   crystal: 3000,
   ncg: 0,
@@ -154,6 +155,18 @@ describe('runEnhancement', () => {
     expect(staged).toHaveLength(1);
     expect(statuses).toEqual(['prepared:0', 'sent:3']);
     expect(last()).toMatchObject({ productId: `${KEY}1`, itemId: 10001, status: 'sent' });
+  });
+
+  it('signs for the levels chosen, and blocks them all by where they start', async () => {
+    const { run, staged, last } = setup();
+    const shown = { ...STEP, levels: 2, stones: 120, crystal: 6000 };
+    expect(await run({ shown })).toMatchObject({ refusal: { code: 'SHORT' } });
+    const fresh = { ...HELD, stones: new Map([[STEP.ticker, 120]]), crystal: 6000 };
+    expect((await run({ shown, fresh })).kind).toBe('sent');
+    // `u1:t` `u1:2`: the number of levels in the action.
+    expect(Buffer.from(staged[0] ?? []).toString('latin1')).toContain('u1:tu1:2');
+    expect(last()).toMatchObject({ productId: `${KEY}1`, status: 'sent' });
+    expect(await run({ fresh })).toMatchObject({ refusal: { code: 'UNSETTLED' } });
   });
 
   it('sends one when two begin at the same moment', async () => {
