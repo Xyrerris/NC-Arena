@@ -3363,7 +3363,7 @@ built the transaction for a test key, and every check up to the signature passed
 emulator: the button and the sheet, dark at 1× without a keystore, light at 360 dp / 200 % with the passphrase field.
 
 **Not covered.** No enhancement has been sent for real: the first is the owner's, on a cheap level. The live sheet and the
-outcome messages were tested, not seen on a device. Several levels at once, and buying the missing stones (phase 4). Clearing an
+outcome messages were tested, not seen on a device. Buying the missing stones came with ADR-0057, several levels at once with ADR-0058. Clearing an
 enhancement by hand while its transaction is still on its way lets a second one through, and both would climb.
 
 ## ADR-0057 — Buying the stones a level is missing
@@ -3413,7 +3413,7 @@ trimmed from the log, and a payment writes up to 20 of them.
   NCG held. It stops before a level that could be missed, which the chain would charge without climbing it.
 - **One transaction, one passphrase, all or nothing:** the chain sums the costs and refuses the whole if one balance is short.
 - **The record keeps the level it starts from,** as in ADR-0056: one climb from a level blocks any other from it, of any
-  length. The limit per purchase counts on the NCG of all the levels, and is now said before the passphrase.
+  length. It also says from which level to which, to judge one with no known end. The limit per purchase counts on the NCG of all the levels, and is now said before the passphrase.
 - **The choice is locked once something is sent,** and changing it forgets what the last dry run or refusal said.
 
 **Checked (2026-12-25).** lib9c's `RuneEnhancement` read again: target level, sum, final balance. The bytes for eight levels are

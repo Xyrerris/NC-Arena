@@ -65,7 +65,7 @@ export function StonesSheet({
       after={
         onEnhance === null ? null : (
           <ThemedButton
-            label={words.stonesEnhance(order.from + 1)}
+            label={words.stonesEnhance}
             variant="secondary"
             onPress={onEnhance}
             testID="stones-enhance"

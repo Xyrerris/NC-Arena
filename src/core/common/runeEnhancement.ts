@@ -218,6 +218,7 @@ export async function runEnhancement(request: EnhanceRequest): Promise<EnhanceOu
       productId: `${runeKey(avatar, shown.runeId)}${shown.from}`,
       planet: avatar.planet,
       itemId: shown.runeId,
+      what: `Rune ${shown.runeId}, level ${shown.from} to ${shown.from + shown.levels}`,
       price: shown.ncg,
       mode,
       status: 'prepared',

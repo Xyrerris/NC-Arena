@@ -127,7 +127,7 @@ export const runesStrings = {
   stonesUnknown: (message: string, id: string) =>
     `${message} Do not buy these stones again until you have looked at your stones and your ` +
     `balance (transaction ${id}).`,
-  stonesEnhance: (level: number) => `Go on to level ${level}`,
+  stonesEnhance: 'Go on to enhance',
 
   filters: 'Filters',
   filtersBar: 'Filters:',

@@ -165,7 +165,11 @@ describe('runEnhancement', () => {
     expect((await run({ shown, fresh })).kind).toBe('sent');
     // `u1:t` `u1:2`: the number of levels in the action.
     expect(Buffer.from(staged[0] ?? []).toString('latin1')).toContain('u1:tu1:2');
-    expect(last()).toMatchObject({ productId: `${KEY}1`, status: 'sent' });
+    expect(last()).toMatchObject({
+      productId: `${KEY}1`,
+      what: 'Rune 10001, level 1 to 3',
+      status: 'sent',
+    });
     expect(await run({ fresh })).toMatchObject({ refusal: { code: 'UNSETTLED' } });
   });
 
