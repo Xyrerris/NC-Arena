@@ -11,6 +11,7 @@ import {
   filtersSummary,
   sortRunes,
   climbGain,
+  holdUnsettled,
   toRunesUi,
 } from './runesUiState';
 import type { StoneOutcomes } from './useStonePrices';
@@ -220,4 +221,28 @@ describe('with the market read', () => {
     const free = priced(read(CRI), { ...RICH, stones: new Map([[CRI, 10]]) }).rows;
     expect(sortRunes(free, 'BONUS').map((each) => each.id)).toEqual([10035, 10051, 10001]);
   });
+});
+
+it('offers nothing on a rune whose last payment has not been read, and leaves the others', () => {
+  const held: AvatarRunes = {
+    ...HELD,
+    levels: new Map(),
+    stones: new Map([
+      ['RUNESTONE_FENRIR1', 400],
+      ['RUNESTONE_MJOLNIR', 100],
+    ]),
+  };
+  const { rows } = toRunesUi(BOOK, held);
+  expect(holdUnsettled(rows, new Set())).toBe(rows);
+  const after = holdUnsettled(rows, new Set([10001]));
+  const of = (list: typeof rows, id: number) => list.find((each) => each.id === id);
+  expect(of(rows, 10001)?.steps).toHaveLength(1);
+  expect(of(after, 10001)).toMatchObject({
+    steps: [],
+    order: null,
+    settling: true,
+    verdict: 'Updating after your payment…',
+  });
+  expect(of(after, 10051)).toBe(of(rows, 10051));
+  expect(of(after, 10051)?.steps).toHaveLength(1);
 });
