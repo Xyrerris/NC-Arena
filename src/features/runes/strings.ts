@@ -173,6 +173,7 @@ export const runesStrings = {
   priceUnread: 'The price of its stones was not read',
   perNcg: (cp: string, bonus: string) => `${cp} CP per NCG · bonus +${bonus} per 100 NCG`,
   isReady: 'Can be enhanced now',
+  settling: 'Updating after your payment…',
   canReach: (level: number) => `Can reach level ${level} now`,
   isShort: (short: readonly RuneShortage[]) =>
     `Not enough ${short.map((item) => SHORTAGE[item]).join(', ')}`,

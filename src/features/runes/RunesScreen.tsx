@@ -44,6 +44,7 @@ import {
   filtersSummary,
   sortRunes,
   climbGain,
+  holdUnsettled,
   toRunesUi,
   type RuneFilters,
   type RuneRowUi,
@@ -97,7 +98,7 @@ interface Enhancing {
 }
 
 function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
-  const { data, failure, running, refresh } = useRunes(avatar);
+  const { data, failure, running, refresh, settling, unsettled } = useRunes(avatar);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [open, setOpen] = useState(false);
   const [sort, setSort] = useState<RuneSort>('GRADE');
@@ -116,10 +117,11 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
   );
   const prices = useStonePrices(avatar.planet, tickers);
   const outcomes = prices.phase === 'idle' ? null : prices.outcomes;
-  const ui = useMemo(
-    () => (data === null ? null : toRunesUi(data.book, data.held, outcomes)),
-    [data, outcomes],
-  );
+  const ui = useMemo(() => {
+    if (data === null) return null;
+    const read = toRunesUi(data.book, data.held, outcomes);
+    return { ...read, rows: holdUnsettled(read.rows, unsettled) };
+  }, [data, outcomes, unsettled]);
   const rows = useMemo(
     () => (ui === null ? [] : sortRunes(filterRunes(ui.rows, filters), sort)),
     [ui, filters, sort],
@@ -211,7 +213,7 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
           ncg={buying.ncg}
           onClose={() => setBuying(null)}
           onGone={prices.forget}
-          onBought={refresh}
+          settling={settling}
           onEnhance={
             supplied === undefined || supplied.steps.length === 0
               ? null
@@ -230,7 +232,7 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
           held={enhancing.held}
           gainOf={(levels) => climbGain(enhancing.book, enhancing.held, enhancing.row.id, levels)}
           onClose={() => setEnhancing(null)}
-          onEnhanced={refresh}
+          settling={settling}
         />
       )}
     </>
@@ -543,8 +545,12 @@ function RuneRow({
           </ThemedText>
         )}
         <View style={styles.verdict}>
-          {row.ready ? <Icon name="check" tone="accent" size={FOLD} /> : null}
-          <ThemedText variant="label" tone={row.ready ? 'accent' : 'muted'} style={styles.value}>
+          {row.ready && !row.settling ? <Icon name="check" tone="accent" size={FOLD} /> : null}
+          <ThemedText
+            variant="label"
+            tone={row.ready && !row.settling ? 'accent' : 'muted'}
+            style={styles.value}
+          >
             {row.verdict}
           </ThemedText>
         </View>

@@ -10,15 +10,23 @@ import {
 } from '@/core/common/runeEnhancement';
 import type { ViewerAvatar } from '@/core/model';
 
+import type { Settling } from './settling';
 import { useSpend, type Spend, type SpendPlan } from './useSpend';
 
-export const useEnhance = (avatar: ViewerAvatar, step: RuneStep, onEnhanced: () => void): Spend => {
+export const useEnhance = (avatar: ViewerAvatar, step: RuneStep, settling: Settling): Spend => {
   const plan = useMemo<SpendPlan>(
     () => ({
       avatar,
       ticker: step.ticker,
       describeFailure: describeEnhanceFailure,
-      onConfirmed: onEnhanced,
+      onSent: () => settling.sent(step.runeId),
+      onConfirmed: () =>
+        settling.confirmed(
+          step.runeId,
+          (held) => (held.levels.get(step.runeId) ?? 0) >= step.from + step.levels,
+          Date.now(),
+        ),
+      onUnconfirmed: () => settling.dropped(step.runeId),
       act: async ({ purchases, ...tools }) => {
         const recordId = deriveRecordId(tools.at, Math.random());
         const outcome = await runEnhancement({
@@ -32,7 +40,7 @@ export const useEnhance = (avatar: ViewerAvatar, step: RuneStep, onEnhanced: () 
         return { outcome, recordIds: [recordId] };
       },
     }),
-    [avatar, step, onEnhanced],
+    [avatar, step, settling],
   );
   return useSpend(plan);
 };

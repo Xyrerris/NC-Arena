@@ -66,6 +66,7 @@ describe('StonesSheet', () => {
   let held: AvatarRunes;
   let sold: string[];
   let onChainTicker: string;
+  let late: boolean;
   let staged: Uint8Array[];
 
   beforeEach(() => {
@@ -77,6 +78,7 @@ describe('StonesSheet', () => {
     held = heldWith(5);
     sold = [];
     onChainTicker = T;
+    late = false;
     staged = [];
   });
   afterEach(async () => {
@@ -149,7 +151,7 @@ describe('StonesSheet', () => {
                 return Promise.resolve(ok(transactionId(signed)));
               },
               result: () => {
-                held = heldWith(75);
+                if (!late) held = heldWith(75);
                 return Promise.resolve(ok({ status: 'SUCCESS', blockIndex: 9, exceptions: [] }));
               },
             },
@@ -187,12 +189,28 @@ describe('StonesSheet', () => {
     expect(staged).toHaveLength(1);
     expect(parsePurchaseLog(log).records.map((r) => r.status)).toEqual(['confirmed', 'confirmed']);
 
-    await waitFor(() => screen.getByTestId('stones-enhance'));
+    await waitFor(() => screen.getByTestId('stones-enhance'), { timeout: 10_000 });
     await press('stones-enhance');
     expect(screen.queryByTestId('stones-sheet')).toBeNull();
     expect(text('enhance-levels')).toBe('Level 1 to 2');
     expect(staged).toHaveLength(1);
   });
+
+  it('does not offer the stones again before the chain shows the ones just bought', async () => {
+    late = true;
+    await open();
+    await confirm();
+    await said(/Bought 70 stones/);
+    expect(screen.queryByTestId('stones-enhance')).toBeNull();
+    await press('stones-close');
+    // Lot 3 is still on sale and would do as well.
+    expect(screen.queryByTestId('runes-buy-10001')).toBeNull();
+    expect(screen.getByText(words.settling)).toBeTruthy();
+
+    held = heldWith(75);
+    await waitFor(() => screen.getByTestId('runes-enhance-10001'), { timeout: 10_000 });
+    expect(staged).toHaveLength(1);
+  }, 20_000);
 
   it('sends nothing in a dry run', async () => {
     mode = 'dry-run';

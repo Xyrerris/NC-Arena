@@ -59,6 +59,8 @@ export interface RuneRowUi {
   readonly grade: number;
   readonly owned: boolean;
   readonly ready: boolean;
+  /** Something was paid for it that these figures do not have yet: nothing more is offered. */
+  readonly settling: boolean;
   readonly stats: ReadonlySet<string>;
   readonly places: readonly RunePlace[];
   readonly levelText: string;
@@ -218,6 +220,26 @@ const cpGainOf = (
   );
 };
 
+/** The rows, with nothing to pay on those whose last payment has not been read yet. */
+export const holdUnsettled = (
+  rows: readonly RuneRowUi[],
+  unsettled: Pick<ReadonlyMap<number, unknown>, 'has' | 'size'>,
+): readonly RuneRowUi[] =>
+  unsettled.size === 0
+    ? rows
+    : rows.map((row) =>
+        unsettled.has(row.id)
+          ? {
+              ...row,
+              settling: true,
+              steps: [],
+              order: null,
+              verdict: words.settling,
+              a11y: `${row.name}, ${words.settling}`,
+            }
+          : row,
+      );
+
 /** What climbing `levels` levels of a rune gives. */
 export function climbGain(
   book: RuneBook,
@@ -307,6 +329,7 @@ const toRow = (
     grade: rune.grade,
     owned: level > 0,
     ready,
+    settling: false,
     stats: new Set(rune.levels.flatMap((each) => each.stats.map(({ stat }) => stat))),
     places: rune.places,
     levelText,

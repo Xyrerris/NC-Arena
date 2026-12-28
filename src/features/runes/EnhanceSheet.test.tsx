@@ -26,6 +26,7 @@ import { RUNE_SHEETS } from '@/core/testing/runeFixtures';
 
 import { EnhanceSheet } from './EnhanceSheet';
 import { RunesScreen } from './RunesScreen';
+import { Settling } from './settling';
 import { runesStrings as words } from './strings';
 
 jest.mock('@/core/common/purchasePolicy', () => ({
@@ -167,7 +168,7 @@ describe('EnhanceSheet', () => {
     expect(screen.queryByTestId('enhance-real')).toBeNull();
     expect(JSON.stringify(log)).not.toContain(PASSPHRASE);
     // The row behind the sheet was read again.
-    await waitFor(() => expect(screen.queryByTestId('runes-enhance-10001')).toBeNull());
+    await said('Level 2 of 3');
   });
 
   it('opens on the most levels, and the cost follows the choice', async () => {
@@ -193,6 +194,28 @@ describe('EnhanceSheet', () => {
     // What was paid for can no longer be changed.
     expect(screen.queryByTestId('enhance-count')).toBeNull();
   });
+
+  it('offers nothing on the old level, and shows the new one once the chain has it', async () => {
+    held = heldAt(1, 130, 6500);
+    // A node says SUCCESS a block before its state has the result.
+    after = held;
+    await open();
+    await press('enhance-one');
+    await press('enhance-real');
+    await type(PASSPHRASE);
+    await press('enhance-confirm');
+    await said(/the rune is at level 2/);
+    await press('enhance-close');
+    expect(screen.getByText(words.settling)).toBeTruthy();
+    expect(screen.queryByTestId('runes-enhance-10001')).toBeNull();
+
+    held = heldAt(2, 70, 3500);
+    await said('Level 2 of 3');
+    expect(screen.queryByText(words.settling)).toBeNull();
+    await press('runes-enhance-10001');
+    expect(text('enhance-levels')).toBe('Level 2 to 3');
+    expect(staged).toHaveLength(1);
+  }, 20_000);
 
   it('forgets what a dry run said when the levels change', async () => {
     mode = 'dry-run';
@@ -244,7 +267,7 @@ describe('EnhanceSheet', () => {
             held={held}
             gainOf={() => null}
             onClose={() => {}}
-            onEnhanced={() => {}}
+            settling={new Settling()}
           />
         </ArenaDataProvider>
       </SafeAreaProvider>,
@@ -290,6 +313,7 @@ describe('EnhanceSheet', () => {
     await type(PASSPHRASE);
     await press('enhance-confirm');
     await said(words.spendRefused('Odd.'));
+    expect(screen.getByTestId('runes-enhance-10001')).toBeTruthy();
     expect(parsePurchaseLog(log).records.at(-1)?.status).toBe('failed');
   });
 

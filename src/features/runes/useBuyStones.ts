@@ -3,10 +3,16 @@
 import { useMemo } from 'react';
 
 import { deriveActionId, deriveRecordId } from '@/core/common/purchaseFlow';
-import { describeStoneFailure, runStonePurchase, type StoneOrder } from '@/core/common/stoneBuying';
+import {
+  describeStoneFailure,
+  orderStones,
+  runStonePurchase,
+  type StoneOrder,
+} from '@/core/common/stoneBuying';
 import { useArenaData } from '@/core/data';
 import type { ViewerAvatar } from '@/core/model';
 
+import type { Settling } from './settling';
 import { useSpend, type Spend, type SpendPlan } from './useSpend';
 
 export const useBuyStones = (
@@ -14,7 +20,7 @@ export const useBuyStones = (
   order: StoneOrder,
   /** Lots that are bought, sold or not what they seemed. */
   onGone: (productIds: readonly string[]) => void,
-  onBought: () => void,
+  settling: Settling,
 ): Spend => {
   const { stoneOffers } = useArenaData();
   const plan = useMemo<SpendPlan>(() => {
@@ -23,10 +29,17 @@ export const useBuyStones = (
       avatar,
       ticker: order.ticker,
       describeFailure: describeStoneFailure,
+      onSent: () => settling.sent(order.runeId),
       onConfirmed: () => {
         onGone(productIds);
-        onBought();
+        const expected = order.held + orderStones(order.lots);
+        settling.confirmed(
+          order.runeId,
+          (held) => (held.stones.get(order.ticker) ?? 0) >= expected,
+          Date.now(),
+        );
       },
+      onUnconfirmed: () => settling.dropped(order.runeId),
       act: async ({ purchases, ...tools }) => {
         const offers = await stoneOffers?.readOffers(avatar.planet, productIds);
         const recordIds = productIds.map(
@@ -48,6 +61,6 @@ export const useBuyStones = (
         return { outcome, recordIds };
       },
     };
-  }, [avatar, order, onGone, onBought, stoneOffers]);
+  }, [avatar, order, onGone, settling, stoneOffers]);
   return useSpend(plan);
 };

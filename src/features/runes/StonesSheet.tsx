@@ -13,6 +13,7 @@ import type { ViewerAvatar } from '@/core/model';
 import { formatNcg } from '@/core/purchase';
 
 import { SpendSheet } from './SpendSheet';
+import type { Settling } from './settling';
 import { runesStrings as words } from './strings';
 import { useBuyStones } from './useBuyStones';
 
@@ -23,7 +24,7 @@ export interface StonesSheetProps {
   ncg: number;
   onClose: () => void;
   onGone: (productIds: readonly string[]) => void;
-  onBought: () => void;
+  settling: Settling;
   /** Goes on to the enhancement, once the stones have been read on the avatar. */
   onEnhance: (() => void) | null;
 }
@@ -34,7 +35,7 @@ export function StonesSheet({
   ncg,
   onClose,
   onGone,
-  onBought,
+  settling,
   onEnhance,
 }: StonesSheetProps) {
   const { purchases } = useArenaData();
@@ -47,7 +48,7 @@ export function StonesSheet({
       title={words.stonesTitle}
       closeA11y={words.stonesCloseA11y}
       name={order.runeName}
-      spend={useBuyStones(avatar, order, onGone, onBought)}
+      spend={useBuyStones(avatar, order, onGone, settling)}
       own={{ confirmed: (id) => words.stonesDone(stones, id), unknown: words.stonesUnknown }}
       cost={words.ncg(total)}
       labels={{

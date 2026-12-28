@@ -3422,3 +3422,21 @@ rows, and the sheet with two levels, dark at 1× and light at 360 dp / 200 %.
 
 **Not covered.** No enhancement sent for real. The steps of ten and the live sheet were tested, not seen on a device. Buying
 stones still looks at the next level only.
+
+## ADR-0059 — A rune is held until its payment can be read
+
+**Status.** Accepted (2026-12-28, owner: after an enhancement the list still showed the old level). Extends ADR-0056 to ADR-0058.
+
+**Context.** A node answers `SUCCESS` for a transaction of block N, but its state has the result only **from block N + 1**.
+Seen on three enhancements on Heimdall (81 to 82, 174 to 182, 12 to 20): at N the old level, at N + 1 the new one. The
+screen read once, on the confirmation, so it read the old state and kept it. The same held for bought stones, where nothing
+else stopped a second purchase of other lots (the gap noted in ADR-0057).
+
+**Decision.**
+
+- **From the send, the row offers nothing** and says it is updating. The figures stay the old ones until read.
+- **After the confirmation the runes are read again every three seconds** until the reading has what was paid for: the level
+  reached, or the stones held before plus the bought ones. After 90 seconds a reading is believed as it is.
+- **Refused or of unknown end:** the row is freed, and the record in the log guards it, as before.
+- **It is kept outside the screen** (`settling.ts`), so leaving the section and coming back does not lose it. Closing the app
+  does; for an enhancement the log still refuses the level already climbed.

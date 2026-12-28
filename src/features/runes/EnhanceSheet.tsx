@@ -15,6 +15,7 @@ import type { ViewerAvatar } from '@/core/model';
 
 import { SpendSheet } from './SpendSheet';
 import { costOf, enhanceWords, leftAfter } from './enhanceState';
+import type { Settling } from './settling';
 import { canChange } from './spendState';
 import { runesStrings as words } from './strings';
 import { useEnhance } from './useEnhance';
@@ -29,7 +30,7 @@ export interface EnhanceSheetProps {
   /** What that many levels give. */
   gainOf: (levels: number) => string | null;
   onClose: () => void;
-  onEnhanced: () => void;
+  settling: Settling;
 }
 
 export function EnhanceSheet({ steps, ...rest }: EnhanceSheetProps) {
@@ -55,10 +56,10 @@ function Chosen({
   held,
   gainOf,
   onClose,
-  onEnhanced,
+  settling,
 }: ChosenProps) {
   const { purchases } = useArenaData();
-  const spend = useEnhance(avatar, step, onEnhanced);
+  const spend = useEnhance(avatar, step, settling);
   const cost = costOf(step);
   const to = step.from + step.levels;
   const gain = gainOf(step.levels);

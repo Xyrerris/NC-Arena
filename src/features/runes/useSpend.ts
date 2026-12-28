@@ -57,8 +57,11 @@ export interface SpendPlan {
     tools: SpendTools,
   ) => Promise<{ readonly outcome: SpendOutcome; readonly recordIds: readonly string[] }>;
   readonly describeFailure: (exceptions: readonly string[]) => string;
-  /** Told when the chain has confirmed it, even if the sheet was closed meanwhile. */
+  /** Told of what was sent, even if the sheet was closed meanwhile. */
+  readonly onSent: () => void;
   readonly onConfirmed: () => void;
+  /** The chain refused it, or its end is not known. */
+  readonly onUnconfirmed: () => void;
 }
 
 export interface Spend {
@@ -147,6 +150,7 @@ export const useSpend = (plan: SpendPlan): Spend => {
         }
 
         const { transactionId, uncertain } = outcome;
+        plan.onSent();
         show({ kind: 'waiting', transactionId, uncertain });
         const settled = await awaitPurchase({
           planet: plan.avatar.planet,
@@ -160,6 +164,7 @@ export const useSpend = (plan: SpendPlan): Spend => {
         });
         show({ kind: 'settled', transactionId, outcome: settled });
         if (settled.kind === 'confirmed') plan.onConfirmed();
+        else plan.onUnconfirmed();
       };
       void attempt().finally(() => {
         busy.current = false;
