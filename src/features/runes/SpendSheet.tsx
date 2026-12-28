@@ -44,6 +44,8 @@ export interface SpendSheetProps {
   liveNote: string;
   /** Why it cannot be done at all, known before a passphrase is asked. */
   blocked?: string | null;
+  /** Why it cannot be done yet, where the answer is in this sheet. */
+  notYet?: string | null;
   onClose: () => void;
   /** What is asked. */
   children: ReactNode;
@@ -62,6 +64,7 @@ export function SpendSheet({
   labels,
   liveNote,
   blocked = null,
+  notYet = null,
   onClose,
   children,
   after,
@@ -71,7 +74,7 @@ export function SpendSheet({
   const [confirming, setConfirming] = useState(false);
   const status = describeSpend(state, own);
   const live = mode === 'live';
-  const canPress = hasKeystore && status.open && blocked === null;
+  const canPress = hasKeystore && status.open && blocked === null && notYet === null;
   const asking = canPress && (!live || confirming);
 
   const use = (): void => {
@@ -98,6 +101,11 @@ export function SpendSheet({
         </ThemedText>
         {children}
 
+        {notYet === null || !status.open ? null : (
+          <StatusLine kind="negative" testID={`${id}-not-yet`}>
+            {notYet}
+          </StatusLine>
+        )}
         {blocked === null || state.kind !== 'idle' ? null : (
           <StatusLine kind="negative" testID={`${id}-blocked`}>
             {blocked}

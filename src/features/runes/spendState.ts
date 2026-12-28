@@ -51,7 +51,7 @@ export function describeSpend(state: SpendState, own: SpendWords): SpendStatus {
           return {
             tone: 'negative',
             text: outcome.refusal.message,
-            open: outcome.refusal.code === 'NOT_READ',
+            open: outcome.refusal.code === 'NOT_READ' || outcome.refusal.gone !== undefined,
           };
         case 'live-unavailable':
           return { tone: 'negative', text: words.spendUnavailable, open: false };

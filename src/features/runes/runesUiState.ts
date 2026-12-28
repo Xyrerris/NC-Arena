@@ -9,17 +9,15 @@ import {
   runeCp,
   runeLevelBonus,
   runeNext,
-  type LotPurchase,
   type Rune,
   type RuneBook,
   type RunePlace,
 } from '@/core/collection';
-import { statFormatter, type AvatarRunes } from '@/core/common';
+import { statFormatter, type AvatarRunes, type StoneLot } from '@/core/common';
 import type { RuneStep } from '@/core/common/runeEnhancement';
-import type { StoneOrder } from '@/core/common/stoneBuying';
-import { MAX_PRODUCTS } from '@/core/common/transaction';
-import { formatNcg } from '@/core/purchase';
+import { formatNcg, formatUnitNcg } from '@/core/purchase';
 
+import { lotsOnSale } from './stoneChoice';
 import { runesStrings as words } from './strings';
 import type { StoneOutcomes } from './useStonePrices';
 
@@ -73,8 +71,8 @@ export interface RuneRowUi {
   readonly priceText: string | null;
   /** One level, two and so on, as far as can be paid now and is certain to succeed. */
   readonly steps: readonly RuneStep[];
-  /** The stones to buy, when they are all that the next level is missing. */
-  readonly order: StoneOrder | null;
+  /** Its stones are on sale, and there is a level to use them for. */
+  readonly canBuy: boolean;
   /** There are stones to buy, and enough of them on sale. */
   readonly toBuy: boolean;
   readonly worthText: string | null;
@@ -144,12 +142,7 @@ const figuresOf = (rune: Rune, level: number): readonly RuneFigureUi[] => {
   return figures;
 };
 
-const sameAccount = (a: string, b: string): boolean =>
-  a.toLowerCase().replace(/^0x/, '') === b.toLowerCase().replace(/^0x/, '');
-
 interface PriceUi {
-  /** What to buy, or null when nothing is missing or it cannot be had. */
-  readonly purchase: LotPurchase | null;
   readonly text: string;
   readonly toBuy: boolean;
   /** NCG in all, or null when the stones cannot be had. */
@@ -161,31 +154,24 @@ const priceOf = (
   rune: Rune,
   cost: { readonly stones: number; readonly ncg: number },
   held: AvatarRunes,
-  outcomes: StoneOutcomes,
+  /** What is on sale, or null when it was not read. */
+  lots: readonly StoneLot[] | null,
 ): PriceUi => {
   const exact = statFormatter.exact;
   const missing = cost.stones - (held.stones.get(rune.ticker) ?? 0);
   if (missing <= 0) {
     return {
       text: cost.ncg === 0 ? words.nothingToBuy : words.onlyLevelCost(exact(cost.ncg)),
-      purchase: null,
       toBuy: false,
       ncg: cost.ncg,
     };
   }
-  const outcome = outcomes.get(rune.ticker);
-  if (outcome?.kind !== 'ready')
-    return { text: words.priceUnread, purchase: null, toBuy: false, ncg: null };
-  // A purchase from the buyer's own account is refused.
-  const lots = outcome.listings.filter(
-    (lot) => !sameAccount(lot.sellerAgentAddress, held.agentAddress),
-  );
+  if (lots === null) return { text: words.priceUnread, toBuy: false, ncg: null };
   const purchase = stonePurchase(lots, missing);
   if (purchase === null) {
     const onSale = lots.reduce((sum, lot) => sum + lot.quantity, 0);
     return {
       text: onSale === 0 ? words.noneOnSale : words.notEnoughOnSale(exact(onSale)),
-      purchase: null,
       toBuy: false,
       ncg: null,
     };
@@ -193,10 +179,14 @@ const priceOf = (
   const ncg = purchase.ncg + cost.ncg;
   return {
     ncg,
-    purchase,
     toBuy: true,
     text: [
-      words.toBuy(exact(purchase.stones), purchase.lots.length, formatNcg(purchase.ncg)),
+      words.toBuy(
+        exact(purchase.stones),
+        purchase.lots.length,
+        formatNcg(purchase.ncg),
+        formatUnitNcg(purchase.ncg, purchase.stones),
+      ),
       cost.ncg === 0 ? null : words.total(formatNcg(ncg)),
       ncg > held.ncg ? words.overBalance : null,
     ]
@@ -233,7 +223,7 @@ export const holdUnsettled = (
               ...row,
               settling: true,
               steps: [],
-              order: null,
+              canBuy: false,
               verdict: words.settling,
               a11y: `${row.name}, ${words.settling}`,
             }
@@ -307,8 +297,9 @@ const toRow = (
           .filter((part) => part !== null)
           .join(' · ');
 
+  const lots = outcomes === null ? null : lotsOnSale(rune.ticker, held, outcomes);
   const price =
-    outcomes === null || next.kind !== 'COST' ? null : priceOf(rune, next.cost, held, outcomes);
+    outcomes === null || next.kind !== 'COST' ? null : priceOf(rune, next.cost, held, lots);
   // Crystal has no price in NCG: a level it blocks is not ranked as if it were only a matter of NCG.
   const ncg =
     price === null || next.kind !== 'COST' || next.short.includes('CRYSTAL') ? null : price.ncg;
@@ -339,23 +330,8 @@ const toRow = (
     verdict,
     gainText,
     steps,
-    order:
-      price?.purchase != null &&
-      price.ncg !== null &&
-      price.ncg <= held.ncg &&
-      next.kind === 'COST' &&
-      next.short.every((what) => what === 'STONES') &&
-      next.cost.rate === CERTAIN_RATE
-        ? {
-            runeId: rune.id,
-            runeName: rune.name,
-            ticker: rune.ticker,
-            from: level,
-            held: held.stones.get(rune.ticker) ?? 0,
-            lots: price.purchase.lots.slice(0, MAX_PRODUCTS),
-            later: Math.max(0, price.purchase.lots.length - MAX_PRODUCTS),
-          }
-        : null,
+    canBuy:
+      lots !== null && lots.length > 0 && next.kind === 'COST' && next.cost.rate === CERTAIN_RATE,
     priceText: price?.text ?? null,
     toBuy: price?.toBuy ?? false,
     worthText,

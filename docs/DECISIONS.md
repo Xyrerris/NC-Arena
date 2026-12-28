@@ -3369,6 +3369,7 @@ enhancement by hand while its transaction is still on its way lets a second one 
 ## ADR-0057 — Buying the stones a level is missing
 
 **Status.** Accepted (2026-12-24, owner asked for phase 4). Extends ADR-0055 and ADR-0056; the sending rules are ADR-0044's.
+What is offered, and when, is replaced by ADR-0060.
 
 **Context.** `buy_product3` names a lot of stones by product id, price and seller. It says **neither which stone nor how
 many**, and the chain does not compare them: a wrong row in the market service would be signed unseen.
@@ -3421,7 +3422,7 @@ those of a transaction Heimdall executed (ADR-0056). Seen on the throwaway emula
 rows, and the sheet with two levels, dark at 1× and light at 360 dp / 200 %.
 
 **Not covered.** No enhancement sent for real. The steps of ten and the live sheet were tested, not seen on a device. Buying
-stones still looks at the next level only.
+stones still looked at the next level only, until ADR-0060.
 
 ## ADR-0059 — A rune is held until its payment can be read
 
@@ -3440,3 +3441,26 @@ else stopped a second purchase of other lots (the gap noted in ADR-0057).
 - **Refused or of unknown end:** the row is freed, and the record in the log guards it, as before.
 - **It is kept outside the screen** (`settling.ts`), so leaving the section and coming back does not lose it. Closing the app
   does; for an enhancement the log still refuses the level already climbed.
+
+## ADR-0060 — Choosing which lots of stones to buy
+
+**Status.** Accepted (2026-12-28, owner's request). Replaces, in ADR-0057, "offered only when stones are all that is missing"
+and the fixed set of lots. What is checked, recorded and signed is unchanged.
+
+**Context.** The app chose the lots itself, for the next level only. There was no way to buy more of a cheap stone, and the
+price per stone, which is what tells a good lot, was nowhere.
+
+**Decision.**
+
+- **The sheet lists the lots on sale, cheapest per stone first,** ten at a time, each with stones, price and NCG per stone.
+  Tapping one adds it or leaves it out, up to the 20 a payment holds.
+- **It opens on the lots found for the lowest level that lacks stones,** and the level can be raised as far as the stones on
+  sale go. Each level is counted from the one the rune is at. If not even the next level can be filled, nothing is chosen.
+- **`stonePurchase` finds a cheap set, not surely the cheapest** (ADR-0055), so the sheet says "found".
+- **Total, price per stone, NCG left and level reached follow the choice.** The level is told twice when it differs: what the
+  stones are enough for, and what crystal and the NCG left can also pay.
+- **Buy stones shows on any rune with a certain level left and stones on sale,** also with enough stones already or with too
+  little crystal: stocking up is the owner's choice. An empty choice, or one above the balance, is stopped before the passphrase.
+- **A lot found sold or different leaves the choice in the open sheet.** The rest can be tried again, with the new total and
+  the passphrase typed again; nothing is put in its place unasked.
+- **Prices per stone have three significant digits:** at two decimals every lot of a common stone would read the same.

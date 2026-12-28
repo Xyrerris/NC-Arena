@@ -20,3 +20,25 @@ export const formatNcg = (price: number): string => {
   const digits = String(fraction).padStart(2, '0').replace(/0$/, '');
   return `${grouped},${digits}`;
 };
+
+const MAX_UNIT_DECIMALS = 8;
+
+/**
+ * The price of one piece out of `quantity`, with three significant digits at least: `0,00862`. Pieces
+ * cost small fractions of a hundredth, where `formatNcg` would say the same for all of them.
+ */
+export const formatUnitNcg = (price: number, quantity: number): string => {
+  const hundredths = Math.round(price * 100);
+  let decimals = 2;
+  let units = Math.round(hundredths / quantity);
+  while (units < 100 && decimals < MAX_UNIT_DECIMALS) {
+    decimals += 1;
+    units = Math.round((hundredths * 10 ** (decimals - 2)) / quantity);
+  }
+  const scale = 10 ** decimals;
+  const whole = statFormatter.exact(Math.floor(units / scale));
+  const digits = String(units % scale)
+    .padStart(decimals, '0')
+    .replace(/0+$/, '');
+  return digits === '' ? whole : `${whole},${digits}`;
+};

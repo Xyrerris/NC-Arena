@@ -18,7 +18,8 @@ import { useSpend, type Spend, type SpendPlan } from './useSpend';
 export const useBuyStones = (
   avatar: ViewerAvatar,
   order: StoneOrder,
-  /** Lots that are bought, sold or not what they seemed. */
+  onBought: (productIds: readonly string[]) => void,
+  /** Lots that were sold, or not what they seemed: nothing was bought. */
   onGone: (productIds: readonly string[]) => void,
   settling: Settling,
 ): Spend => {
@@ -31,7 +32,7 @@ export const useBuyStones = (
       describeFailure: describeStoneFailure,
       onSent: () => settling.sent(order.runeId),
       onConfirmed: () => {
-        onGone(productIds);
+        onBought(productIds);
         const expected = order.held + orderStones(order.lots);
         settling.confirmed(
           order.runeId,
@@ -61,6 +62,6 @@ export const useBuyStones = (
         return { outcome, recordIds };
       },
     };
-  }, [avatar, order, onGone, settling, stoneOffers]);
+  }, [avatar, order, onBought, onGone, settling, stoneOffers]);
   return useSpend(plan);
 };

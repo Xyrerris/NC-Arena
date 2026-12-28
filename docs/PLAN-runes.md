@@ -1,6 +1,6 @@
 # Plan — Runes: from reading to enhancing
 
-All four phases are built: ADR-0054 to ADR-0057. Several levels at once: ADR-0058. The list after a payment: ADR-0059. **The owner's first real enhancement was confirmed by the chain (reported 2026-12-28); the first real purchase of stones is still to be made, by the owner.** The facts below were
+All four phases are built: ADR-0054 to ADR-0057. Several levels at once: ADR-0058. The list after a payment: ADR-0059. Choosing the lots of stones: ADR-0060. **The owner's first real enhancement was confirmed by the chain (reported 2026-12-28); the first real purchase of stones is still to be made, by the owner.** The facts below were
 read on 2026-12-23 from the chain, the market service and lib9c's `main`.
 
 | Phase | What                                                                               |

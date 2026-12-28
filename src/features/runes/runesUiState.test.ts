@@ -159,25 +159,28 @@ describe('with the market read', () => {
 
   it('prices the missing stones in whole lots, and what the level gives per NCG', () => {
     const rune = at(priced(read(CRI, lot(CRI, 4, 6), lot(CRI, 6, 6))), 10035);
-    expect(rune.priceText).toBe('To buy: 12 stones in 2 lots, 10 NCG');
+    expect(rune.priceText).toBe('To buy: 12 stones in 2 lots, 10 NCG (0,833 per stone)');
     // 70000 of its own, and 3 CRI at 2000 CP a point with the bonus of 513 points.
     expect(rune.worth?.CP).toBeCloseTo((70000 + 6000 * 0.53552) / 10, 0);
     expect(rune.worthText).toBe('7.321 CP per NCG · bonus +4,6% per 100 NCG');
     expect(rune.a11y).toContain('10 NCG');
   });
 
-  it('offers the stones only when they are all that is missing, 20 lots at a time', () => {
-    const order = (outcomes: StoneOutcomes, held = RICH) => at(priced(outcomes, held), 10035).order;
-    expect(order(read(CRI, lot(CRI, 1, 10)))).toMatchObject({ ticker: CRI, from: 0, later: 0 });
-    expect(order(read(CRI, lot(CRI, 1, 4)))).toBeNull();
-    expect(order(read(CRI, lot(CRI, 101, 10)))).toBeNull();
-    expect(order(read(CRI, lot(CRI, 1, 10)), { ...RICH, crystal: 99 })).toBeNull();
+  it('offers stones wherever some are on sale and a level is left to use them for', () => {
+    const canBuy = (outcomes: StoneOutcomes, held = RICH, id = 10035) =>
+      at(priced(outcomes, held), id).canBuy;
+    expect(canBuy(read(CRI, lot(CRI, 1, 10)))).toBe(true);
+    // Too few, over the balance, crystal short, or stones enough already: still one's own choice.
+    expect(canBuy(read(CRI, lot(CRI, 1, 4)))).toBe(true);
+    expect(canBuy(read(CRI, lot(CRI, 101, 10)))).toBe(true);
+    expect(canBuy(read(CRI, lot(CRI, 1, 10)), { ...RICH, crystal: 99 })).toBe(true);
+    expect(canBuy(read(CRI, lot(CRI, 1, 1)), { ...RICH, stones: new Map([[CRI, 10]]) })).toBe(true);
 
-    const cost = BOOK.runes.find((each) => each.id === 10035)?.costs[0]?.stones ?? 0;
-    const none = { ...RICH, stones: new Map([[CRI, cost - 25]]) };
-    const single = Array.from({ length: 30 }, (_, n) => lot(CRI, 1, 1, `f${n}`));
-    expect(order(read(CRI, ...single), none)).toMatchObject({ later: 5 });
-    expect(order(read(CRI, ...single), none)?.lots).toHaveLength(20);
+    expect(canBuy(read(CRI))).toBe(false);
+    expect(canBuy(new Map([[CRI, { kind: 'failed' }]]))).toBe(false);
+    expect(canBuy(read(CRI, lot(CRI, 1, 10, RICH.agentAddress)))).toBe(false);
+    const FENRIR = 'RUNESTONE_FENRIR1';
+    expect(canBuy(read(FENRIR, lot(FENRIR, 1, 10)), RICH, 10001)).toBe(false);
   });
 
   it('leaves out the lots of the same account, however the address is spelled', () => {
@@ -234,15 +237,18 @@ it('offers nothing on a rune whose last payment has not been read, and leaves th
   };
   const { rows } = toRunesUi(BOOK, held);
   expect(holdUnsettled(rows, new Set())).toBe(rows);
-  const after = holdUnsettled(rows, new Set([10001]));
+  const after = holdUnsettled(
+    rows.map((row) => ({ ...row, canBuy: true })),
+    new Set([10001]),
+  );
   const of = (list: typeof rows, id: number) => list.find((each) => each.id === id);
   expect(of(rows, 10001)?.steps).toHaveLength(1);
   expect(of(after, 10001)).toMatchObject({
     steps: [],
-    order: null,
+    canBuy: false,
     settling: true,
     verdict: 'Updating after your payment…',
   });
-  expect(of(after, 10051)).toBe(of(rows, 10051));
+  expect(of(after, 10051)).toEqual({ ...of(rows, 10051), canBuy: true });
   expect(of(after, 10051)?.steps).toHaveLength(1);
 });

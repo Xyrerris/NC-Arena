@@ -20,7 +20,12 @@ import { runesStrings as words } from './strings';
 export type SpendOutcome =
   | {
       readonly kind: 'refused';
-      readonly refusal: { readonly code: string; readonly message: string };
+      readonly refusal: {
+        readonly code: string;
+        readonly message: string;
+        /** What was left out of the request because of it: the rest can be tried. */
+        readonly gone?: readonly string[];
+      };
     }
   | { readonly kind: 'live-unavailable' }
   | Carried;

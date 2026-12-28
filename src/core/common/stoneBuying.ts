@@ -1,5 +1,5 @@
 /**
- * Buying the stones a rune's next level is missing (ADR-0057): several lots, one `buy_product3`, all
+ * Buying stones of a rune (ADR-0057, ADR-0060): several lots, one `buy_product3`, all
  * or nothing. Every rule can only refuse, and the order is the purchases': rules, record, key.
  *
  * What is checked is the lot on the chain against the lot the person saw: the stone, how many, the
@@ -25,7 +25,7 @@ import { MAX_PRODUCTS, addressBytes, buildBuyStones, rawAmount } from './transac
 import type { TransactionSender } from './transactionSender';
 import type { TransactionSource } from './transactionSource';
 
-/** The stones for one level of one rune, as the person saw them. */
+/** The lots chosen for one rune, as the person saw them. */
 export interface StoneOrder {
   readonly runeId: number;
   readonly runeName: string;
@@ -36,8 +36,6 @@ export interface StoneOrder {
   readonly held: number;
   /** At most `MAX_PRODUCTS`. */
   readonly lots: readonly StoneLot[];
-  /** Lots the level needs beyond these. */
-  readonly later: number;
 }
 
 /** What the lots cost, summed in whole hundredths. */
@@ -106,7 +104,7 @@ export function checkStones(input: StonePolicyInput): StoneRefusal | null {
   if (bought.length > 0) {
     return refuse(
       'ALREADY',
-      'A lot here was already bought. The list is updated: close and look again.',
+      'A lot here was already bought. It is now left out: look at the new total.',
       bought,
     );
   }
@@ -128,7 +126,7 @@ export function checkStones(input: StonePolicyInput): StoneRefusal | null {
     return refuse(
       'GONE',
       `${gone.length} of the lots ${gone.length === 1 ? 'was' : 'were'} sold or withdrawn, so ` +
-        'nothing was bought. The list is updated: close and look at the new price.',
+        'nothing was bought. They are now left out: look at the new total.',
       gone,
     );
   }
@@ -149,7 +147,7 @@ export function checkStones(input: StonePolicyInput): StoneRefusal | null {
     return refuse(
       'DIFFERENT',
       'The chain holds a lot that is not the one shown here, so nothing was bought. It is now ' +
-        'left out: close and look again.',
+        'left out: look at the new total.',
       different,
     );
   }

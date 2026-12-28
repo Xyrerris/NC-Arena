@@ -4,15 +4,15 @@
  */
 
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import type { AvatarRunes } from '@/core/common';
 import { limitRefusal } from '@/core/common/purchasePolicy';
 import type { RuneStep } from '@/core/common/runeEnhancement';
 import { useArenaData } from '@/core/data';
-import { FilterChip, IconButton, ThemedText, space } from '@/core/design-system';
+import { ThemedText } from '@/core/design-system';
 import type { ViewerAvatar } from '@/core/model';
 
+import { LevelPicker } from './LevelPicker';
 import { SpendSheet } from './SpendSheet';
 import { costOf, enhanceWords, leftAfter } from './enhanceState';
 import type { Settling } from './settling';
@@ -87,10 +87,13 @@ function Chosen({
         {words.enhanceLevels(step.from, to)}
       </ThemedText>
       {max === 1 || !canChange(spend.state) ? null : (
-        <Levels
-          levels={step.levels}
-          top={step.from + max}
+        <LevelPicker
+          id="enhance"
+          value={step.levels}
           max={max}
+          text={words.enhanceCount(step.levels)}
+          first={{ label: words.enhanceOne, selected: step.levels === 1 }}
+          last={{ label: words.enhanceMax(step.from + max), selected: step.levels === max }}
           onChange={(levels) => {
             spend.reset();
             onLevels(levels);
@@ -111,81 +114,3 @@ function Chosen({
     </SpendSheet>
   );
 }
-
-/** A rune can have hundreds of levels to climb: past this many, the choice also moves by it. */
-const STRIDE = 10;
-
-function Levels({
-  levels,
-  max,
-  top,
-  onChange,
-}: {
-  levels: number;
-  max: number;
-  top: number;
-  onChange: (levels: number) => void;
-}) {
-  const go = (to: number): void => onChange(Math.min(max, Math.max(1, to)));
-  return (
-    <View>
-      <View style={styles.row}>
-        <IconButton
-          icon="minus"
-          accessibilityLabel={words.enhanceFewer}
-          disabled={levels === 1}
-          onPress={() => go(levels - 1)}
-          testID="enhance-fewer"
-        />
-        <ThemedText
-          variant="titleMedium"
-          tone="primary"
-          align="center"
-          style={styles.count}
-          accessibilityLiveRegion="polite"
-          testID="enhance-count"
-        >
-          {words.enhanceCount(levels)}
-        </ThemedText>
-        <IconButton
-          icon="plus"
-          accessibilityLabel={words.enhanceMore}
-          disabled={levels === max}
-          onPress={() => go(levels + 1)}
-          testID="enhance-more"
-        />
-      </View>
-      <View style={styles.row}>
-        <FilterChip
-          label={words.enhanceOne}
-          selected={levels === 1}
-          onPress={() => go(1)}
-          testID="enhance-one"
-        />
-        {max <= STRIDE
-          ? null
-          : [-STRIDE, STRIDE].map((by) => (
-              <FilterChip
-                key={by}
-                label={words.enhanceBy(by)}
-                accessibilityLabel={words.enhanceByA11y(by)}
-                selected={false}
-                onPress={() => go(levels + by)}
-                testID={`enhance-by-${by}`}
-              />
-            ))}
-        <FilterChip
-          label={words.enhanceMax(top)}
-          selected={levels === max}
-          onPress={() => go(max)}
-          testID="enhance-max"
-        />
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[8] },
-  count: { minWidth: space[56] },
-});

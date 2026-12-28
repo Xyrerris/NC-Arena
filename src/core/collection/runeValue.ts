@@ -46,7 +46,8 @@ export interface LotPurchase {
   readonly ncg: number;
 }
 
-const byUnitPrice = (a: StoneLot, b: StoneLot): number =>
+/** Cheapest per stone first; at the same price, the biggest lot. */
+export const byUnitPrice = (a: StoneLot, b: StoneLot): number =>
   a.price * b.quantity - b.price * a.quantity || b.quantity - a.quantity;
 
 /**

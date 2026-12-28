@@ -49,14 +49,15 @@ const heldWith = (stones: number): AvatarRunes => ({
   agentAddress: `0x${TEST_AGENT_ADDRESS}`,
 });
 const lot = (n: number, price: number, quantity: number) => ({
-  productId: `00000000-0000-0000-0000-00000000000${n}`,
+  productId: `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`,
   ticker: T,
   price,
   quantity,
   sellerAgentAddress: 'f0',
 });
 /** 55 stones are missing: lots 1 and 2 for 3 NCG, and lot 3 alone for 9. */
-const LOTS = [lot(1, 2, 50), lot(2, 1, 20), lot(3, 9, 100)];
+const THREE = [lot(1, 2, 50), lot(2, 1, 20), lot(3, 9, 100)];
+let LOTS = THREE;
 
 describe('StonesSheet', () => {
   let handle: TestDatabase;
@@ -72,6 +73,7 @@ describe('StonesSheet', () => {
   beforeEach(() => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     handle = createTestDatabase();
+    LOTS = THREE;
     mode = 'live';
     batchLimit = 50;
     log = null;
@@ -167,6 +169,8 @@ describe('StonesSheet', () => {
     await press('runes-buy-10001');
   };
   const text = (testID: string): unknown => screen.getByTestId(testID).props.children;
+  const id = (n: number): string => lot(n, 0, 0).productId;
+  const row = (n: number): string => `stones-lot-${id(n)}`;
   const said = (what: string | RegExp) =>
     waitFor(() => screen.getByText(what), { timeout: 10_000 });
   const confirm = async (): Promise<void> => {
@@ -179,7 +183,7 @@ describe('StonesSheet', () => {
 
   it('says what is bought and what it leaves, then buys it once and leads to the level', async () => {
     await open();
-    expect(text('stones-total')).toBe('70 stones in 2 lots, 3 NCG');
+    expect(text('stones-total')).toBe('70 stones in 2 lots, 3 NCG · 0,0429 per stone');
     expect(text('stones-left')).toBe('Leaves you 9,7 NCG');
     expect(screen.queryByTestId('stones-passphrase')).toBeNull();
     expect(screen.queryByTestId('stones-enhance')).toBeNull();
@@ -212,6 +216,79 @@ describe('StonesSheet', () => {
     expect(staged).toHaveLength(1);
   }, 20_000);
 
+  it('buys the lots that were tapped, and those alone', async () => {
+    await open();
+    expect(text('stones-reach')).toBe('You will hold 75 stones, enough for level 2');
+    await press(row(1));
+    expect(text('stones-total')).toBe('20 stones in 1 lot, 1 NCG · 0,05 per stone');
+    expect(text('stones-reach')).toBe('You will hold 25 stones, not enough for level 2');
+    await press(row(3));
+    expect(text('stones-total')).toBe('120 stones in 2 lots, 10 NCG · 0,0833 per stone');
+
+    await confirm();
+    await said(/Bought 120 stones/);
+    expect(parsePurchaseLog(log).records.map((r) => r.productId)).toEqual([id(2), id(3)]);
+    // What was sent cannot be changed any more.
+    expect(screen.queryByTestId('stones-count')).toBeNull();
+    expect(screen.queryByTestId(row(1))).toBeNull();
+    await press(row(2));
+    expect(text('stones-total')).toContain('120 stones');
+  });
+
+  it('chooses the lots for a further level', async () => {
+    await open();
+    expect(text('stones-count')).toBe('Level 2');
+    await press('stones-more');
+    expect(text('stones-count')).toBe('Level 3');
+    expect(text('stones-total')).toBe('150 stones in 2 lots, 11 NCG · 0,0733 per stone');
+    // Level 2 takes 3000 of the 4000 crystal.
+    expect(text('stones-reach')).toBe(
+      'You will hold 155 stones, enough for level 3, but the crystal or NCG stop at level 2',
+    );
+  });
+
+  it('asks for no passphrase with no lot, or with more NCG than is held', async () => {
+    mode = 'dry-run';
+    LOTS = [lot(1, 2, 50), lot(2, 1, 20), lot(3, 10, 100)];
+    await open();
+    await press(row(1));
+    await press(row(2));
+    expect(text('stones-total')).toBe(words.stonesNone);
+    expect(text('stones-not-yet')).toBe(words.stonesChoose);
+    expect(screen.queryByTestId('stones-passphrase')).toBeNull();
+    for (const n of [1, 2, 3]) await press(row(n));
+    expect(text('stones-not-yet')).toBe(words.stonesOver);
+    expect(screen.queryByTestId('stones-passphrase')).toBeNull();
+    await press(row(1));
+    expect(screen.getByTestId('stones-passphrase')).toBeTruthy();
+  });
+
+  it('holds 20 lots at most, and shows the rest of the list on request', async () => {
+    LOTS = Array.from({ length: 25 }, (_, n) => lot(n + 1, 0.1, 1));
+    await open();
+    // 55 stones are not on sale: nothing is suggested, and one still can choose.
+    expect(screen.queryByTestId('stones-count')).toBeNull();
+    expect(text('stones-total')).toBe(words.stonesNone);
+    expect(screen.queryByTestId(row(11))).toBeNull();
+    await press('stones-more-lots');
+    await press('stones-more-lots');
+    expect(screen.queryByTestId('stones-more-lots')).toBeNull();
+    for (let n = 1; n <= 21; n += 1) await press(row(n));
+    expect(text('stones-total')).toContain('20 stones in 20 lots');
+    expect(screen.getByTestId('stones-full')).toBeTruthy();
+    expect(screen.getByTestId(row(21)).props.accessibilityState).toMatchObject({
+      checked: false,
+      disabled: true,
+    });
+  });
+
+  it('does not lead to a level that could be paid before anything was bought', async () => {
+    held = heldWith(60);
+    await open();
+    expect(text('stones-count')).toBe('Level 3');
+    expect(screen.queryByTestId('stones-enhance')).toBeNull();
+  });
+
   it('sends nothing in a dry run', async () => {
     mode = 'dry-run';
     await open();
@@ -221,6 +298,9 @@ describe('StonesSheet', () => {
     await press('stones-try');
     await said(/nothing sent/);
     expect(staged).toHaveLength(0);
+    // Another choice is another question.
+    await press(row(1));
+    expect(screen.queryByTestId('stones-status')).toBeNull();
   });
 
   it('buys nothing when a lot was sold, and prices the level again without it', async () => {
@@ -231,9 +311,12 @@ describe('StonesSheet', () => {
     expect(staged).toHaveLength(0);
     expect(log).toBeNull();
 
-    await press('stones-close');
-    await press('runes-buy-10001');
-    expect(text('stones-total')).toBe('100 stones in 1 lot, 9 NCG');
+    // What is left can be bought, or the level filled again, without closing.
+    expect(text('stones-total')).toBe('20 stones in 1 lot, 1 NCG · 0,05 per stone');
+    expect(text('stones-count')).toBe(words.stonesOwn);
+    await press('stones-one');
+    expect(text('stones-total')).toBe('100 stones in 1 lot, 9 NCG · 0,09 per stone');
+    expect(screen.queryByTestId('stones-status')).toBeNull();
   });
 
   it('buys nothing when the chain holds other stones than the market says', async () => {
@@ -250,6 +333,5 @@ describe('StonesSheet', () => {
     expect(text('stones-blocked')).toContain('batch limit');
     expect(screen.queryByTestId('stones-real')).toBeNull();
     expect(screen.getByTestId('stones-open-you')).toBeTruthy();
-    expect(words.stonesLater(20, 3)).toContain('3 more');
   });
 });

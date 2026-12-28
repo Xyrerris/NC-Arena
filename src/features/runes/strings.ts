@@ -71,10 +71,10 @@ export const runesStrings = {
   enhanceLevels: (from: number, to: number) =>
     from === 0 ? `New rune, level ${to}` : `Level ${from} to ${to}`,
   enhanceCount: (levels: number) => `${levels} ${levels === 1 ? 'level' : 'levels'}`,
-  enhanceFewer: 'One level less',
-  enhanceMore: 'One level more',
-  enhanceBy: (levels: number) => (levels < 0 ? `−${-levels}` : `+${levels}`),
-  enhanceByA11y: (levels: number) => `${Math.abs(levels)} levels ${levels < 0 ? 'less' : 'more'}`,
+  levelFewer: 'One level less',
+  levelMore: 'One level more',
+  levelBy: (levels: number) => (levels < 0 ? `−${-levels}` : `+${levels}`),
+  levelByA11y: (levels: number) => `${Math.abs(levels)} levels ${levels < 0 ? 'less' : 'more'}`,
   enhanceOne: '1 level',
   enhanceMax: (level: number) => `Max, level ${level}`,
   climbBonus: (percent: string) => `Rune bonus +${percent}`,
@@ -109,17 +109,34 @@ export const runesStrings = {
     `${message} Do not enhance this rune again until you have looked at its level (transaction ${id}).`,
 
   buyStones: 'Buy stones',
-  buyStonesA11y: (name: string, level: number) =>
-    `Buy the stones ${name} is missing for level ${level}`,
+  buyStonesA11y: (name: string) => `Buy stones for ${name}`,
   stonesTitle: 'Before buying stones',
   stonesCloseA11y: 'Close without buying',
-  stonesTotal: (stones: string, lots: number, ncg: string) =>
-    `${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG`,
+  stonesFor: 'Cheapest lots found for:',
+  stonesLevel: (level: number) => `Level ${level}`,
+  stonesOwn: 'Your own choice',
+  stonesTotal: (stones: string, lots: number, ncg: string, each: string) =>
+    `${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG · ${each} per stone`,
+  stonesNone: 'No lot chosen',
+  stonesReach: (stones: string, next: number, enough: number, payable: number) =>
+    enough < next
+      ? `You will hold ${stones} stones, not enough for level ${next}`
+      : `You will hold ${stones} stones, enough for level ${enough}` +
+        (payable >= enough
+          ? ''
+          : payable < next
+            ? ', but not the crystal or NCG for any level'
+            : `, but the crystal or NCG stop at level ${payable}`),
   stonesLot: (stones: string, ncg: string) => `${stones} stones · ${ncg} NCG`,
-  stonesLater: (now: number, later: number) =>
-    `One payment holds ${now} lots at most. The level needs ${later} more, to buy after these.`,
+  stonesEach: (ncg: string) => `${ncg} per stone`,
+  stonesMore: (hidden: number) => `Show more lots (${hidden})`,
+  stonesFull: (most: number) => `One payment holds ${most} lots at most.`,
+  stonesLater: (later: number) =>
+    `The level needs ${later} more ${later === 1 ? 'lot' : 'lots'}, to buy after these.`,
+  stonesChoose: 'Choose at least one lot.',
+  stonesOver: 'These lots cost more NCG than you hold.',
   stonesTry: 'Try buying (dry run)',
-  stonesReal: 'Buy for real',
+  stonesReal: (ncg: string) => `Buy for real, ${ncg} NCG`,
   stonesConfirm: (ncg: string) => `Pay ${ncg} NCG`,
   stonesLiveNote:
     'Real purchase: one payment for all the lots, or none. Each lot is read again on the chain first.',
@@ -164,8 +181,8 @@ export const runesStrings = {
   cpGain: (cp: string) => `+${cp} CP with the rune bonus, where it is equipped`,
   nothingToBuy: 'Nothing to buy',
   onlyLevelCost: (ncg: string) => `Nothing to buy, ${ncg} NCG for the level`,
-  toBuy: (stones: string, lots: number, ncg: string) =>
-    `To buy: ${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG`,
+  toBuy: (stones: string, lots: number, ncg: string, each: string) =>
+    `To buy: ${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG (${each} per stone)`,
   total: (ncg: string) => `${ncg} NCG in all`,
   overBalance: 'more than you hold',
   noneOnSale: 'No stones on sale',

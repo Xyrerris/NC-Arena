@@ -143,7 +143,6 @@ const ORDER = {
   from: 1,
   held: 5,
   lots: LOTS,
-  later: 0,
 };
 /** The currency of the fake node, byte for byte. */
 const FAKE_NCG = dict([
