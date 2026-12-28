@@ -3464,3 +3464,9 @@ price per stone, which is what tells a good lot, was nowhere.
 - **A lot found sold or different leaves the choice in the open sheet.** The rest can be tried again, with the new total and
   the passphrase typed again; nothing is put in its place unasked.
 - **Prices per stone have three significant digits:** at two decimals every lot of a common stone would read the same.
+
+**Checked (2026-12-28).** Seen on the throwaway emulator with the owner's avatar and real lots, no keystore: rows, a suggestion
+of one lot and of 20 with 8 left for later, a lot tapped out, a lot over the limit; dark at 1× and light at 200 %.
+
+**Not covered.** No stones bought for real yet. The live sheet, a lot sold in the meantime and the locked list after a send were
+tested, not seen on a device.
