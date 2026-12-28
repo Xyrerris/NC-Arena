@@ -25,6 +25,7 @@ import {
   Meter,
   Notice,
   PushedScreen,
+  SearchInput,
   ThemedButton,
   ThemedText,
   layout,
@@ -208,6 +209,8 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
         // A filter that empties the list must not scroll its own panel away.
         maintainVisibleContentPosition={KEEP_OFFSET}
         contentContainerStyle={styles.list}
+        // A row's button works at the first tap with the keyboard open.
+        keyboardShouldPersistTaps="handled"
         testID="runes-list"
       />
       {buying === null ? null : (
@@ -392,7 +395,8 @@ function Filters({
   const summary = filtersSummary(filters);
   const grades = [...new Set(rows.map((row) => row.grade))].sort((a, b) => b - a);
   const stats = [...new Set(rows.flatMap((row) => [...row.stats]))].sort();
-  const changed = summary !== words.filtersNone;
+  // Blanks alone filter nothing, but there is something to clear.
+  const changed = summary !== words.filtersNone || filters.name !== '';
 
   /** One row of chips: "all", then each value. */
   const choice = <T extends string | number>(
@@ -422,6 +426,12 @@ function Filters({
 
   return (
     <View style={[styles.filters, { borderColor: color.divider }]}>
+      <SearchInput
+        value={filters.name}
+        onChangeText={(name) => onChange({ ...filters, name })}
+        placeholder={words.searchName}
+        testID="runes-search"
+      />
       <View style={styles.bar}>
         <Pressable
           accessibilityRole="button"

@@ -146,6 +146,8 @@ export const runesStrings = {
     `balance (transaction ${id}).`,
   stonesEnhance: 'Go on to enhance',
 
+  searchName: 'Search by name',
+  named: (name: string) => `“${name}”`,
   filters: 'Filters',
   filtersBar: 'Filters:',
   filtersNone: 'any',

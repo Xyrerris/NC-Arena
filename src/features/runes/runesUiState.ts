@@ -29,6 +29,8 @@ export type RuneSort = 'GRADE' | 'CP' | 'BONUS';
 export const SORTS: readonly RuneSort[] = ['CP', 'BONUS', 'GRADE'];
 
 export interface RuneFilters {
+  /** What was typed: any part of the name, whatever the case. */
+  readonly name: string;
   readonly status: RuneStatus;
   readonly grade: number | null;
   readonly stat: string | null;
@@ -37,6 +39,7 @@ export interface RuneFilters {
   readonly toBuy: boolean;
 }
 export const NO_FILTERS: RuneFilters = {
+  name: '',
   status: 'ALL',
   grade: null,
   stat: null,
@@ -404,22 +407,35 @@ export const sortRunes = (rows: readonly RuneRowUi[], sort: RuneSort): readonly 
   });
 };
 
+const searched = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
 export const filterRunes = (
   rows: readonly RuneRowUi[],
-  { status, grade, stat, place, toBuy }: RuneFilters,
-): readonly RuneRowUi[] =>
-  rows.filter(
+  { name, status, grade, stat, place, toBuy }: RuneFilters,
+): readonly RuneRowUi[] => {
+  const part = searched(name);
+  return rows.filter(
     (row) =>
+      row.name.toLowerCase().includes(part) &&
       (status === 'ALL' || (status === 'READY' ? row.ready : row.owned === (status === 'OWNED'))) &&
       (!toBuy || row.toBuy) &&
       (grade === null || row.grade === grade) &&
       (stat === null || row.stats.has(stat)) &&
       (place === null || row.places.includes(place)),
   );
+};
 
 /** What the folded filter bar says is in use. */
-export const filtersSummary = ({ status, grade, stat, place, toBuy }: RuneFilters): string => {
+export const filtersSummary = ({
+  name,
+  status,
+  grade,
+  stat,
+  place,
+  toBuy,
+}: RuneFilters): string => {
   const parts = [
+    searched(name) === '' ? null : words.named(name.trim()),
     toBuy ? words.toBuyOnly : null,
     status === 'ALL' ? null : words.status[status],
     grade === null ? null : words.grade(grade),

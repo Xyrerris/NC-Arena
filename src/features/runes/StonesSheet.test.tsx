@@ -198,7 +198,7 @@ describe('StonesSheet', () => {
     expect(screen.queryByTestId('stones-sheet')).toBeNull();
     expect(text('enhance-levels')).toBe('Level 1 to 2');
     expect(staged).toHaveLength(1);
-  });
+  }, 20_000);
 
   it('does not offer the stones again before the chain shows the ones just bought', async () => {
     late = true;

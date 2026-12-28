@@ -131,6 +131,24 @@ describe('RunesScreen', () => {
     expect(text('runes-filters-summary')).toBe(words.filtersNone);
   });
 
+  it('searches by name as it is typed, and Reset clears it', async () => {
+    await mount();
+    const type = (name: string) =>
+      act(async () => {
+        fireEvent.changeText(screen.getByTestId('runes-search'), name);
+      });
+    await type('fenr');
+    expect(screen.getByTestId('runes-row-10001')).toBeTruthy();
+    expect(screen.queryByTestId('runes-row-10035')).toBeNull();
+    expect(text('runes-filters-summary')).toBe('“fenr”');
+    await type('fenrz');
+    expect(screen.getByTestId('runes-empty')).toBeTruthy();
+
+    await press('runes-filters-reset');
+    expect(screen.getByTestId('runes-search').props.value).toBe('');
+    expect(screen.getByTestId('runes-row-10035')).toBeTruthy();
+  });
+
   it('reads the market only when asked, and sorts by what is worth most', async () => {
     await mount();
     expect(scanStones).not.toHaveBeenCalled();

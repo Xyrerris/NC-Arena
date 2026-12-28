@@ -111,11 +111,26 @@ it('filters by status, grade, stat and place, all together', () => {
   expect(ids({ place: 'ARENA', status: 'OWNED', stat: 'HP' })).toEqual([]);
 });
 
+it('finds a rune by any part of its name, whatever the case and the spaces', () => {
+  expect(ids({ name: 'RUNE' })).toEqual([10035, 10001]);
+  expect(ids({ name: '  hp   ru' })).toEqual([10001]);
+  expect(ids({ name: '   ' })).toHaveLength(3);
+  expect(ids({ name: 'odin' })).toEqual([]);
+  expect(ids({ name: 'rune', status: 'MISSING' })).toEqual([10035]);
+});
+
 it('says which filters are in use', () => {
   expect(filtersSummary(NO_FILTERS)).toBe('any');
   expect(
-    filtersSummary({ toBuy: true, status: 'READY', grade: 9, stat: 'HP', place: 'ARENA' }),
-  ).toBe('Stones to buy · Can enhance · Grade 9 · HP · Arena');
+    filtersSummary({
+      name: ' Thor ',
+      toBuy: true,
+      status: 'READY',
+      grade: 9,
+      stat: 'HP',
+      place: 'ARENA',
+    }),
+  ).toBe('“Thor” · Stones to buy · Can enhance · Grade 9 · HP · Arena');
 });
 
 it('says how far a rune can go with what is held, and what that gives', () => {
