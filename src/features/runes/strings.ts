@@ -179,8 +179,8 @@ export const runesStrings = {
   ncg: (amount: string) => `${amount} NCG`,
   gain: (bonus: string) => `Rune bonus +${bonus} at the next level`,
   cpGain: (cp: string) => `+${cp} CP with the rune bonus, where it is equipped`,
-  nothingToBuy: 'Nothing to buy',
-  onlyLevelCost: (ncg: string) => `Nothing to buy, ${ncg} NCG for the level`,
+  nothingToBuy: 'No stones missing',
+  onlyLevelCost: (ncg: string) => `No stones missing, ${ncg} NCG for the level`,
   toBuy: (stones: string, lots: number, ncg: string, each: string) =>
     `To buy: ${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG (${each} per stone)`,
   total: (ncg: string) => `${ncg} NCG in all`,

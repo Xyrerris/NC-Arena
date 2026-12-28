@@ -148,6 +148,34 @@ export function StonesSheet({
           />
         )
       }
+      below={
+        <>
+          <View testID="stones-lots">
+            {visible.map((lot) => {
+              const selected = chosen.has(lot.productId);
+              return (
+                <LotRow
+                  key={lot.productId}
+                  lot={lot}
+                  selected={selected}
+                  disabled={!open || (full && !selected)}
+                  onPress={() => toggle(lot.productId)}
+                />
+              );
+            })}
+          </View>
+          {!open || hidden === 0 ? null : (
+            <View style={styles.more}>
+              <ThemedButton
+                label={words.stonesMore(hidden)}
+                variant="quiet"
+                onPress={() => setShown((now) => now + PAGE)}
+                testID="stones-more-lots"
+              />
+            </View>
+          )}
+        </>
+      }
     >
       {!open || target === undefined || first === undefined ? null : (
         <>
@@ -186,30 +214,6 @@ export function StonesSheet({
         <ThemedText variant="bodySmall" tone="muted" testID="stones-full">
           {words.stonesFull(MAX_PRODUCTS)}
         </ThemedText>
-      )}
-      <View testID="stones-lots">
-        {visible.map((lot) => {
-          const selected = chosen.has(lot.productId);
-          return (
-            <LotRow
-              key={lot.productId}
-              lot={lot}
-              selected={selected}
-              disabled={!open || (full && !selected)}
-              onPress={() => toggle(lot.productId)}
-            />
-          );
-        })}
-      </View>
-      {!open || hidden === 0 ? null : (
-        <View style={styles.more}>
-          <ThemedButton
-            label={words.stonesMore(hidden)}
-            variant="quiet"
-            onPress={() => setShown((now) => now + PAGE)}
-            testID="stones-more-lots"
-          />
-        </View>
       )}
     </SpendSheet>
   );

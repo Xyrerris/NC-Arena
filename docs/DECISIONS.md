@@ -3463,6 +3463,7 @@ price per stone, which is what tells a good lot, was nowhere.
   little crystal: stocking up is the owner's choice. An empty choice, or one above the balance, is stopped before the passphrase.
 - **A lot found sold or different leaves the choice in the open sheet.** The rest can be tried again, with the new total and
   the passphrase typed again; nothing is put in its place unasked.
+- **The lots come last in the sheet,** under the passphrase and the outcome, which a long list would push off the screen.
 - **Prices per stone have three significant digits:** at two decimals every lot of a common stone would read the same.
 
 **Checked (2026-12-28).** Seen on the throwaway emulator with the owner's avatar and real lots, no keystore: rows, a suggestion

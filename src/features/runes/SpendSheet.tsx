@@ -51,6 +51,8 @@ export interface SpendSheetProps {
   children: ReactNode;
   /** After the outcome. */
   after?: ReactNode;
+  /** Last, as it can be long: the passphrase and the outcome must not end up under it. */
+  below?: ReactNode;
 }
 
 export function SpendSheet({
@@ -68,6 +70,7 @@ export function SpendSheet({
   onClose,
   children,
   after,
+  below,
 }: SpendSheetProps) {
   const router = useRouter();
   const [passphrase, setPassphrase] = useState('');
@@ -167,6 +170,7 @@ export function SpendSheet({
             {live ? liveNote : words.spendDryNote}
           </ThemedText>
         ) : null}
+        {below}
       </View>
 
       {live && canPress ? (
