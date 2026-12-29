@@ -108,6 +108,8 @@ export const runesStrings = {
   enhanceUnknown: (message: string, id: string) =>
     `${message} Do not enhance this rune again until you have looked at its level (transaction ${id}).`,
 
+  findStones: 'Find stones',
+  findStonesA11y: (name: string) => `Find the stones of ${name} on the market`,
   buyStones: 'Buy stones',
   buyStonesA11y: (name: string) => `Buy stones for ${name}`,
   stonesTitle: 'Before buying stones',
@@ -182,6 +184,7 @@ export const runesStrings = {
   gain: (bonus: string) => `Rune bonus +${bonus} at the next level`,
   cpGain: (cp: string) => `+${cp} CP with the rune bonus, where it is equipped`,
   nothingToBuy: 'No stones missing',
+  noneToStock: 'none on sale',
   onlyLevelCost: (ncg: string) => `No stones missing, ${ncg} NCG for the level`,
   toBuy: (stones: string, lots: number, ncg: string, each: string) =>
     `To buy: ${stones} stones in ${lots} ${lots === 1 ? 'lot' : 'lots'}, ${ncg} NCG (${each} per stone)`,

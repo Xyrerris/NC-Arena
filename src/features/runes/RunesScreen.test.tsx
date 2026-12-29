@@ -163,6 +163,75 @@ describe('RunesScreen', () => {
     expect(screen.queryByTestId('runes-prices-status')).toBeNull();
   });
 
+  it('finds the stones of one rune and opens its sheet, with no word on the others', async () => {
+    await mount();
+    await press('runes-find-10051');
+    expect(scanStones.mock.calls.map((call: unknown[]) => call[1])).toEqual(['RUNESTONE_MJOLNIR']);
+    expect(text('stones-total')).toContain('500 stones in 1 lot, 5 NCG');
+
+    await press('stones-close');
+    expect(screen.getByTestId('runes-buy-10051')).toBeTruthy();
+    expect(screen.queryByTestId('runes-find-10051')).toBeNull();
+    expect(screen.getByTestId('runes-find-10001')).toBeTruthy();
+    expect(screen.getByTestId('runes-row-10001').props.accessibilityLabel).not.toContain(
+      'stones missing',
+    );
+    // All of them can still be read.
+    expect(screen.queryByTestId('runes-sort-CP')).toBeNull();
+    await press('runes-prices-read');
+    expect(scanStones).toHaveBeenCalledTimes(4);
+    expect(screen.queryByTestId('runes-find-10001')).toBeNull();
+  });
+
+  it('says in the row when one search fails or finds nothing, and opens no sheet', async () => {
+    await mount();
+    scanStones.mockResolvedValueOnce(err({ reason: 'OFFLINE', message: 'x' }));
+    await press('runes-find-10051');
+    const said = () => screen.getByTestId('runes-row-10051').props.accessibilityLabel as string;
+    expect(said()).toContain(words.priceUnread);
+    expect(screen.queryByTestId('runes-prices-failed')).toBeNull();
+
+    scanStones.mockResolvedValueOnce(ok([]));
+    await press('runes-find-10051');
+    expect(said()).toContain(words.noneOnSale);
+    expect(screen.queryByTestId('runes-find-10051')).toBeNull();
+    scanStones.mockResolvedValueOnce(ok([]));
+    await press('runes-find-10001');
+    expect(screen.getByTestId('runes-row-10001').props.accessibilityLabel).toContain(
+      words.noneToStock,
+    );
+    expect(screen.queryByTestId('stones-sheet')).toBeNull();
+  });
+
+  it('looks for one at a time, and opens nothing over another sheet', async () => {
+    let answer: (lots: unknown) => void = () => undefined;
+    scanStones.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    await mount();
+    await press('runes-find-10051');
+    const state = (id: number) =>
+      screen.getByTestId(`runes-find-${id}`).props.accessibilityState as object;
+    expect(state(10051)).toMatchObject({ busy: true, disabled: true });
+    expect(state(10035)).toMatchObject({ busy: false, disabled: true });
+    await press('runes-enhance-10001');
+    await act(async () => {
+      answer(
+        ok([
+          {
+            productId: 'x',
+            ticker: 'RUNESTONE_MJOLNIR',
+            price: 5,
+            quantity: 500,
+            sellerAgentAddress: 'f0',
+          },
+        ]),
+      );
+    });
+    expect(screen.queryByTestId('stones-sheet')).toBeNull();
+    expect(screen.getByTestId('enhance-sheet')).toBeTruthy();
+    await press('enhance-close');
+    expect(screen.getByTestId('runes-buy-10051')).toBeTruthy();
+  });
+
   it('shows only the stones to buy, and all again', async () => {
     await mount();
     expect(screen.queryByTestId('runes-to-buy')).toBeNull();

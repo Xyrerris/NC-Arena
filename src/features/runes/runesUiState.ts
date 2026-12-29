@@ -76,6 +76,8 @@ export interface RuneRowUi {
   readonly steps: readonly RuneStep[];
   /** Its stones are on sale, and there is a level to use them for. */
   readonly canBuy: boolean;
+  /** Its stones were not read, and there is a level to use them for. */
+  readonly canFind: boolean;
   /** There are stones to buy, and enough of them on sale. */
   readonly toBuy: boolean;
   readonly worthText: string | null;
@@ -164,7 +166,12 @@ const priceOf = (
   const missing = cost.stones - (held.stones.get(rune.ticker) ?? 0);
   if (missing <= 0) {
     return {
-      text: cost.ncg === 0 ? words.nothingToBuy : words.onlyLevelCost(exact(cost.ncg)),
+      text: [
+        cost.ncg === 0 ? words.nothingToBuy : words.onlyLevelCost(exact(cost.ncg)),
+        lots?.length === 0 ? words.noneToStock : null,
+      ]
+        .filter((part) => part !== null)
+        .join(' · '),
       toBuy: false,
       ncg: cost.ncg,
     };
@@ -227,6 +234,7 @@ export const holdUnsettled = (
               settling: true,
               steps: [],
               canBuy: false,
+              canFind: false,
               verdict: words.settling,
               a11y: `${row.name}, ${words.settling}`,
             }
@@ -300,6 +308,7 @@ const toRow = (
           .filter((part) => part !== null)
           .join(' · ');
 
+  const usable = next.kind === 'COST' && next.cost.rate === CERTAIN_RATE;
   const lots = outcomes === null ? null : lotsOnSale(rune.ticker, held, outcomes);
   const price =
     outcomes === null || next.kind !== 'COST' ? null : priceOf(rune, next.cost, held, lots);
@@ -333,8 +342,8 @@ const toRow = (
     verdict,
     gainText,
     steps,
-    canBuy:
-      lots !== null && lots.length > 0 && next.kind === 'COST' && next.cost.rate === CERTAIN_RATE,
+    canBuy: usable && lots !== null && lots.length > 0,
+    canFind: usable && lots === null,
     priceText: price?.text ?? null,
     toBuy: price?.toBuy ?? false,
     worthText,
@@ -360,11 +369,15 @@ const toRow = (
   };
 };
 
-/** `outcomes` is what the market answered, or null when it was never asked. */
+/**
+ * `outcomes` is what the market answered, or null when it was never asked. When only single stones
+ * were asked about (`whole` false), the other runes say nothing of prices.
+ */
 export function toRunesUi(
   book: RuneBook,
   held: AvatarRunes,
   outcomes: StoneOutcomes | null = null,
+  whole = true,
 ): RunesUi {
   const points = runeBonusPoints(book.runes, held.levels);
   const bonus = runeLevelBonus(book.bonus, points);
@@ -375,7 +388,7 @@ export function toRunesUi(
         rune,
         held,
         { now: bonus, next: runeLevelBonus(book.bonus, points + rune.bonusCoef) },
-        outcomes,
+        whole || outcomes?.has(rune.ticker) ? outcomes : null,
       ),
     )
     .sort((a, b) => b.grade - a.grade || a.id - b.id);

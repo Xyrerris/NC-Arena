@@ -3471,3 +3471,21 @@ of one lot and of 20 with 8 left for later, a lot tapped out, a lot over the lim
 
 **Not covered.** No stones bought for real yet. The live sheet, a lot sold in the meantime and the locked list after a send were
 tested, not seen on a device.
+
+## ADR-0061 — Finding the stones of one rune
+
+**Status.** Accepted (2026-12-29, owner's request). Extends ADR-0055 and ADR-0060.
+
+**Context.** The market was read for every rune or for none: about fifty requests to buy the stones of one.
+
+**Decision.**
+
+- **A rune whose stones were not read has Find stones.** It asks about that stone alone, then opens the sheet Buy stones opens;
+  from then on the row has its prices and Buy stones. The others say nothing of prices until they are asked about.
+- **One search at a time,** and none while all are being read. If another sheet was opened meanwhile, or something was paid for
+  the rune, no sheet opens by itself.
+- **A failure or an empty market is said in the row,** with no sheet; after a failure the button stays.
+- **Ranking and its filter still need the reading of all,** which starts afresh.
+
+**Checked (2026-12-29).** Seen on the throwaway emulator with the owner's avatar: one search, its sheet with real lots, and the
+row after it. A failed search, an empty market and a sheet opened meanwhile were tested, not seen on a device.

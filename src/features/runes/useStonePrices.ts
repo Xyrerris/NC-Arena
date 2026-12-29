@@ -1,8 +1,8 @@
 /**
  * Reads the market for the stones of every rune that can still grow, a few at a time (ADR-0055).
  *
- * Only when asked: it is about fifty requests to a public service. What was read stays until the
- * next reading or until the screen is left.
+ * Only when asked: it is about fifty requests to a public service. One stone can be asked about on
+ * its own (ADR-0061). What was read stays until the next reading or until the screen is left.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -23,6 +23,10 @@ export interface StonePrices {
   readonly start: () => void;
   readonly stop: () => void;
   readonly retryFailed: () => void;
+  /** The one stone being asked about on its own. */
+  readonly finding: string | null;
+  /** Asks about one stone, and gives what it found; null when it was not asked or was left. */
+  readonly find: (ticker: string) => Promise<StoneOutcomes | null>;
   /** Drops lots that are no longer to be had, so the prices are worked out from the others. */
   readonly forget: (productIds: readonly string[]) => void;
 }
@@ -41,7 +45,15 @@ export const useStonePrices = (planet: Planet, tickers: readonly string[]): Ston
   const [outcomes, setOutcomes] = useState(NOTHING_READ);
   const [total, setTotal] = useState(0);
   const run = useRef<AbortController | null>(null);
-  useEffect(() => () => run.current?.abort(), []);
+  const [finding, setFinding] = useState<string | null>(null);
+  const single = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      run.current?.abort();
+      single.current?.abort();
+    },
+    [],
+  );
 
   const read = useCallback(
     (wanted: readonly string[], kept: StoneOutcomes) => {
@@ -62,6 +74,34 @@ export const useStonePrices = (planet: Planet, tickers: readonly string[]): Ston
       ).then(() => {
         if (!controller.signal.aborted) setPhase('done');
       });
+    },
+    [stoneMarket, planet],
+  );
+
+  const find = useCallback(
+    async (ticker: string): Promise<StoneOutcomes | null> => {
+      // Set at the press and not at the next render, so two quick presses are one question.
+      if (single.current !== null) return null;
+      const controller = new AbortController();
+      single.current = controller;
+      setFinding(ticker);
+      const found = new Map<string, MaterialOutcome<StoneLot>>();
+      try {
+        await readMaterialMarket(
+          [ticker],
+          (each, signal) => stoneMarket.scanStones(planet, each, { signal }),
+          {
+            signal: controller.signal,
+            onSettled: (each, outcome) => found.set(each, outcome),
+          },
+        );
+      } finally {
+        single.current = null;
+        setFinding(null);
+      }
+      if (controller.signal.aborted) return null;
+      setOutcomes((before) => new Map([...before, ...found]));
+      return found;
     },
     [stoneMarket, planet],
   );
@@ -91,6 +131,8 @@ export const useStonePrices = (planet: Planet, tickers: readonly string[]): Ston
     total,
     failed: failed.length,
     forget,
+    finding,
+    find,
     start: () => read(tickers, NOTHING_READ),
     stop: () => {
       run.current?.abort();

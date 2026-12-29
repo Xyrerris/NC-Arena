@@ -253,7 +253,7 @@ it('offers nothing on a rune whose last payment has not been read, and leaves th
   const { rows } = toRunesUi(BOOK, held);
   expect(holdUnsettled(rows, new Set())).toBe(rows);
   const after = holdUnsettled(
-    rows.map((row) => ({ ...row, canBuy: true })),
+    rows.map((row) => ({ ...row, canBuy: true, canFind: true })),
     new Set([10001]),
   );
   const of = (list: typeof rows, id: number) => list.find((each) => each.id === id);
@@ -261,9 +261,10 @@ it('offers nothing on a rune whose last payment has not been read, and leaves th
   expect(of(after, 10001)).toMatchObject({
     steps: [],
     canBuy: false,
+    canFind: false,
     settling: true,
     verdict: 'Updating after your payment…',
   });
-  expect(of(after, 10051)).toEqual({ ...of(rows, 10051), canBuy: true });
+  expect(of(after, 10051)).toEqual({ ...of(rows, 10051), canBuy: true, canFind: true });
   expect(of(after, 10051)?.steps).toHaveLength(1);
 });

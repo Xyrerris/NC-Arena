@@ -2,14 +2,14 @@
  * The Runes section (ADR-0054): every rune of the game with the viewer's level, what it gives now
  * and at the next level, and whether that level can be paid; on request, what its stones cost
  * on the market and which level is worth most (ADR-0055). A level that can be paid is enhanced from
- * its row (ADR-0056); its stones are bought there too (ADR-0057,
- * ADR-0060). The whole reading is one unit, so a balance that did not come back is a failure and
+ * its row (ADR-0056); its stones are found and bought there
+ * too (ADR-0057, ADR-0060, ADR-0061). The whole reading is one unit, so a balance that did not come back is a failure and
  * never a "cannot".
  */
 
 import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { RuneBook } from '@/core/collection';
@@ -118,12 +118,25 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
     [data],
   );
   const prices = useStonePrices(avatar.planet, tickers);
-  const outcomes = prices.phase === 'idle' ? null : prices.outcomes;
+  const { outcomes } = prices;
+  const whole = prices.phase !== 'idle';
   const ui = useMemo(() => {
     if (data === null) return null;
-    const read = toRunesUi(data.book, data.held, outcomes);
+    const read = toRunesUi(
+      data.book,
+      data.held,
+      whole || outcomes.size > 0 ? outcomes : null,
+      whole,
+    );
     return { ...read, rows: holdUnsettled(read.rows, unsettled) };
-  }, [data, outcomes, unsettled]);
+  }, [data, outcomes, whole, unsettled]);
+  // What the screen is like when a search ends, not when it was asked for.
+  const now = useRef<{ data: typeof data; free: boolean; unsettled: typeof unsettled } | null>(
+    null,
+  );
+  useEffect(() => {
+    now.current = { data, free: buying === null && enhancing === null, unsettled };
+  });
   const rows = useMemo(
     () => (ui === null ? [] : sortRunes(filterRunes(ui.rows, filters), sort)),
     [ui, filters, sort],
@@ -143,6 +156,17 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
   }
 
   const enhance = (row: RuneRowUi): void => setEnhancing({ row, book: data.book, held: data.held });
+  const find = async (row: RuneRowUi): Promise<void> => {
+    const rune = data.book.runes.find((each) => each.id === row.id);
+    const found = rune === undefined ? null : await prices.find(rune.ticker);
+    const { current } = now;
+    // Another sheet was opened meanwhile, or something was paid: the row now has its own button.
+    if (found === null || !current?.free || current.data === null) return;
+    if (current.unsettled.has(row.id)) return;
+    const shop = stoneShop(current.data.book, current.data.held, found, row.id);
+    if (shop !== null && shop.lots.length > 0) setBuying(shop);
+  };
+  const seeking = data.book.runes.find((rune) => rune.ticker === prices.finding)?.id;
   // The stones just bought, once the avatar's own reading has them.
   const supplied = buying === null ? undefined : ui.rows.find((row) => row.id === buying.rune.id);
 
@@ -157,11 +181,11 @@ function RunesBody({ avatar }: { avatar: ViewerAvatar }) {
           <RuneRow
             row={item}
             onEnhance={() => enhance(item)}
-            onBuy={() =>
-              setBuying(
-                outcomes === null ? null : stoneShop(data.book, data.held, outcomes, item.id),
-              )
-            }
+            onBuy={() => setBuying(stoneShop(data.book, data.held, outcomes, item.id))}
+            // While all are being read, its turn comes.
+            onFind={prices.phase === 'running' ? null : () => void find(item)}
+            finding={seeking === item.id}
+            waiting={seeking !== undefined}
           />
         )}
         ListHeaderComponent={
@@ -334,7 +358,7 @@ function Prices({
           testID="runes-prices-status"
         />
       ) : null}
-      {failed > 0 && phase !== 'running' ? (
+      {failed > 0 && (phase === 'done' || phase === 'stopped') ? (
         <Notice
           text={words.pricesFailed(failed)}
           tone="warning"
@@ -492,14 +516,23 @@ function RuneRow({
   row,
   onEnhance,
   onBuy,
+  onFind,
+  finding,
+  waiting,
 }: {
   row: RuneRowUi;
   onEnhance: () => void;
   onBuy: () => void;
+  onFind: (() => void) | null;
+  /** Its own stones are being looked for. */
+  finding: boolean;
+  /** Some stones are: one search at a time. */
+  waiting: boolean;
 }) {
   const { color } = useTheme();
   const { steps } = row;
   const top = steps.at(-1);
+  const canFind = row.canFind && onFind !== null;
   return (
     <View style={[styles.row, { borderBottomColor: color.divider }]}>
       {/* One swipe stop for what the rune says; its button is another. */}
@@ -568,26 +601,37 @@ function RuneRow({
           </ThemedText>
         </View>
       </View>
-      {!row.canBuy ? null : (
+      {top === undefined && !row.canBuy && !canFind ? null : (
         <View style={styles.action}>
-          <ThemedButton
-            label={words.buyStones}
-            accessibilityLabel={words.buyStonesA11y(row.name)}
-            variant="secondary"
-            onPress={onBuy}
-            testID={`runes-buy-${row.id}`}
-          />
-        </View>
-      )}
-      {top === undefined ? null : (
-        <View style={styles.action}>
-          <ThemedButton
-            label={words.enhance}
-            accessibilityLabel={words.enhanceA11y(row.name, top.from + top.levels)}
-            variant="secondary"
-            onPress={onEnhance}
-            testID={`runes-enhance-${row.id}`}
-          />
+          {top === undefined ? null : (
+            <ThemedButton
+              label={words.enhance}
+              accessibilityLabel={words.enhanceA11y(row.name, top.from + top.levels)}
+              variant="secondary"
+              onPress={onEnhance}
+              testID={`runes-enhance-${row.id}`}
+            />
+          )}
+          {!row.canBuy ? null : (
+            <ThemedButton
+              label={words.buyStones}
+              accessibilityLabel={words.buyStonesA11y(row.name)}
+              variant="secondary"
+              onPress={onBuy}
+              testID={`runes-buy-${row.id}`}
+            />
+          )}
+          {!canFind ? null : (
+            <ThemedButton
+              label={words.findStones}
+              accessibilityLabel={words.findStonesA11y(row.name)}
+              variant="secondary"
+              busy={finding}
+              disabled={waiting && !finding}
+              onPress={onFind}
+              testID={`runes-find-${row.id}`}
+            />
+          )}
         </View>
       )}
     </View>
@@ -614,7 +658,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     gap: space[8],
   },
-  action: { flexDirection: 'row' },
+  // Side by side; at a large text size the second goes under the first.
+  action: { flexDirection: 'row', flexWrap: 'wrap', gap: space[8] },
   bar: { flexDirection: 'row', alignItems: 'center', gap: space[8] },
   toggle: {
     flex: 1,

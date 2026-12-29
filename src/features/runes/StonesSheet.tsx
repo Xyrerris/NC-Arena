@@ -271,6 +271,7 @@ const styles = StyleSheet.create({
     gap: space[8],
     minHeight: layout.minTouchTarget,
     paddingVertical: space[4],
+    paddingHorizontal: space[10],
     borderBottomWidth: 1,
   },
   check: { width: CHECK },
